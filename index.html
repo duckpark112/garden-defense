@@ -95,9 +95,12 @@ button:disabled{opacity:.42}
 </div>
 <script>
 {
-/* ===== 그림 교체 칸 =====
-   이미지 파일 경로를 적으면 그 식물/벌레는 이미지로 그려지고, 비워두면 기본 그림을 씁니다.
-   예) cactus:'art/cactus.png', cater:'art/caterpillar.png'  (정사각형 투명 PNG 권장) */
+/* ===== 그림 교체 =====
+   게임 파일 옆 art 폴더에 아래 이름의 PNG를 넣으면 자동으로 그 그림을 씁니다. 없으면 기본 그림.
+   식물: cactus_1~4, lavender_1~4, pumpkin_1~4, pepper_1~4, dandy_1~4, sun_1~4, trap_1~4 (단계별)
+   벌레: cater, aphid, snail, moth, ant, beetle, stag, wasp, mole, king (오른쪽을 보는 모습)
+   기타: grass (풀밭 한 칸), shot_water, shot_wind, shot_fire, shot_bolt (공격 효과)
+   다른 경로를 쓰려면 여기에 적으세요. 예) cactus_1:'my/cactus.png' */
 const ART={};
 
 const COLS=9,ROWS=13,LAST=20,LV=4;
@@ -181,7 +184,9 @@ try{meta=JSON.parse(localStorage.getItem('garden-meta'))||meta}catch(e){}
 const saveMeta=()=>{try{localStorage.setItem('garden-meta',JSON.stringify(meta))}catch(e){}};
 const star=k=>meta.star[k]||1;
 const stars=n=>'★'.repeat(n)+'☆'.repeat(MAXSTAR-n);
-const IMG={};for(const k in ART){const im=new Image();im.onload=()=>{IMG[k]=im};im.src=ART[k]}
+const IMG={};
+for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),'grass',...Object.keys(EL).map(e=>'shot_'+e)]){
+  const im=new Image();im.onload=()=>{IMG[k]=im};im.src=ART[k]||`art/${k}.png`}
 
 function reset(stage){
   S={stage,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,state:'play',won:false,t:0};
@@ -272,7 +277,7 @@ function circ(x,y,r,f){cx.beginPath();cx.arc(x,y,r,0,7);fo(f)}
 function ell(x,y,a,b,rot,f){cx.beginPath();cx.ellipse(x,y,a,b,rot,0,7);fo(f)}
 function sprite(k,x,y,size,flip){const im=IMG[k];if(!im)return false;cx.save();cx.translate(x,y);if(flip<0)cx.scale(-1,1);cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();return true}
 function drawMap(){
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){cx.fillStyle=(r+c)%2?'#4c6e44':'#52764a';cx.fillRect(c,r,1,1)}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(IMG.grass)cx.drawImage(IMG.grass,c,r,1.01,1.01);else{cx.fillStyle=(r+c)%2?'#4c6e44':'#52764a';cx.fillRect(c,r,1,1)}}
   for(const[x,y,k]of tuft){cx.strokeStyle='#3d5c37';cx.lineWidth=.04;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-.06,y-.14);cx.moveTo(x+.05,y);cx.lineTo(x+.08,y-.12);cx.stroke();if(k===0)circ(x+.12,y-.1,.05,'#f4e3a1');if(k===1)circ(x-.1,y-.05,.045,'#f0b7c8')}
   cx.lineCap='round';cx.lineJoin='round';
   const line=(w,col)=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();PATH.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()};
@@ -295,7 +300,7 @@ function drawPlant(type,lvl,x,y,kick){
   ell(x,y+.36,.3*sc,.08*sc,0,'#0003');
   cx.save();cx.translate(x,y+.38);cx.scale(sc,sc);cx.translate(0,-.38);
   if(lvl>=3){const a=cx.globalAlpha;cx.globalAlpha=a*(lvl===LV?.35+.1*Math.sin(S.t*3):.2);circ(0,-.12,.4,lvl===LV?'#ffe08a':'#fff3b0');cx.globalAlpha=a}
-  OL=.03;if(!sprite(type,0,b,.9))vecPlant(type,b,kick);
+  OL=.03;if(!sprite(type+'_'+lvl,0,b-.05,.95))vecPlant(type,b,kick);
   for(let k=0;k<lvl;k++)circ(-(lvl-1)*.04+k*.08,.24,.03,lvl===LV?'#ffd75e':'#f7e4b5');
   OL=0;cx.restore();
   if(T[type].el)badge(T[type].el,x-.34,y-.36,.15);
@@ -336,7 +341,7 @@ function draw(){
   [...S.towers].sort((a,b)=>a.r-b.r).forEach(t=>{const ghost=dl&&drag.from===t;if(ghost)cx.globalAlpha=.3;drawPlant(t.type,t.lvl,t.c+.5,t.r+.5,t.kick||0);cx.globalAlpha=1});
   [...S.en].sort((a,b)=>a.y-b.y).forEach(drawEnemy);
   if(dl&&drag.c!=null){const v=dropKind(),lv=v==='merge'?dl+1:dl;rangeCircle(drag.c,drag.r,stat({type:drag.type,lvl:lv}).range,v==='bad'?'#ff6060':v==='merge'?'#ffd75e':'#ffffff');cx.globalAlpha=.8;drawPlant(drag.type,lv,drag.c+.5,drag.r+.5,0);cx.globalAlpha=1}
-  for(const p of S.shots)circ(p.x,p.y,(p.splash?.09:.06)*(1+(p.big-1)*.2),p.col);
+  for(const p of S.shots)if(!sprite('shot_'+p.el,p.x,p.y,.4*(1+(p.big-1)*.2),1))circ(p.x,p.y,(p.splash?.09:.06)*(1+(p.big-1)*.2),p.col);
   for(const f of S.fx){
     cx.globalAlpha=Math.min(1,f.life*3);
     if(f.k==='ring'){cx.strokeStyle=f.col;cx.lineWidth=.05;cx.beginPath();cx.arc(f.x,f.y,f.r*(1-f.life),0,7);cx.stroke()}
