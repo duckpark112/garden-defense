@@ -25,6 +25,7 @@ header{display:flex;gap:6px;padding:8px 2px 6px}
 #stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
 canvas{display:block;border-radius:14px;box-shadow:0 0 0 4px #3a5a3f,0 10px 30px #0008;touch-action:none}
 #panel{background:var(--wood);border-radius:14px;margin:8px 0 4px;padding:7px}
+svg.el{width:18px;height:18px;border-radius:50%;padding:3px;vertical-align:-4px;flex:none}
 #irow{display:flex;gap:6px;align-items:center;height:32px;margin:0 2px 6px}
 #info{flex:1;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sell{min-height:32px;padding:2px 12px;flex-direction:row;gap:5px;flex:none;background:#6b4a3a}#sell[hidden]{display:none}
@@ -41,7 +42,7 @@ button:active{transform:scale(.96)}
 button:disabled{opacity:.42}
 .n{font:15px/1.1 "Do Hyeon",sans-serif}
 .c{font-size:12px;color:var(--acc)}
-.seed i{width:16px;height:16px;border-radius:50%;flex:none}
+.seed svg.el{width:22px;height:22px;padding:4px}.seed i{width:22px;height:22px;border-radius:50%;flex:none}
 #ctrl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-bottom:8px}
 #go{background:var(--acc);color:#2a1a08}
 #go.idle{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 5px #f2a03d66}}
@@ -66,6 +67,7 @@ button:disabled{opacity:.42}
 .tabs{position:sticky;top:-16px;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#132018;margin:0 -4px 10px;padding:10px 4px 8px}
 .tabs button{font:18px "Do Hyeon",sans-serif;background:#2b4232}.tabs button.on{background:var(--acc);color:#2a1a08}
 .help{text-align:left;margin-top:12px;color:var(--dim);font-size:14px}.help summary{cursor:pointer;padding:8px 0;font-family:"Do Hyeon",sans-serif;font-size:16px;color:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:13px;margin-top:4px}
 .card .seeds{font:20px "Do Hyeon",sans-serif;color:#ffd75e;margin:0 0 4px}
 #toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#f2a03d;color:#2a1a08;font:17px "Do Hyeon",sans-serif;padding:6px 14px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
 #toast.on{opacity:1}
@@ -120,28 +122,38 @@ const posAt=d=>{for(const g of SEG)if(d<=g.s+g.l){const t=(d-g.s)/g.l;return[g.a
 
 /* ===== 식물: at = 열리는 웨이브, giant = 4단계(거대) 특수 효과 ===== */
 const T={
-  cactus:{name:'선인장',cost:50,range:2.3,dmg:9,rate:.55,col:'#6fae5f',at:1,desc:'빠른 가시 연사',giant:{multi:2,txt:'가시 두 줄기'}},
-  lavender:{name:'라벤더',cost:70,range:1.7,dmg:4,rate:.6,slow:1,col:'#a58fe0',at:1,desc:'주변 벌레를 느리게',giant:{txt:'70% 감속'}},
+  cactus:{el:'water',name:'선인장',cost:50,range:2.3,dmg:9,rate:.55,col:'#6fae5f',at:1,desc:'빠른 가시 연사',giant:{multi:2,txt:'가시 두 줄기'}},
+  lavender:{el:'wind',name:'라벤더',cost:70,range:1.7,dmg:4,rate:.6,slow:1,col:'#a58fe0',at:1,desc:'주변 벌레를 느리게',giant:{txt:'70% 감속'}},
   pumpkin:{name:'호박',cost:60,range:0,col:'#e98a35',at:3,income:1,desc:'웨이브마다 코인을 줘요',giant:{txt:'대풍년'}},
-  pepper:{name:'고추',cost:100,range:2.1,dmg:22,rate:1.3,splash:1.1,col:'#e2553f',at:4,desc:'터지는 범위 공격',giant:{splash:1.7,txt:'큰 폭발'}},
-  dandy:{name:'민들레',cost:110,range:2.5,dmg:10,rate:.9,multi:3,col:'#f1efe4',at:6,desc:'씨앗으로 셋을 동시에',giant:{multi:6,txt:'씨앗 여섯 개'}},
-  sun:{name:'해바라기',cost:140,range:4.2,dmg:70,rate:2.2,col:'#f2c230',at:8,desc:'멀리 강한 한 방',giant:{splash:.9,txt:'빛 폭발'}},
-  trap:{name:'파리지옥',cost:160,range:1.3,dmg:130,rate:1.8,pierce:1,col:'#c9474f',at:12,desc:'가까이서 껍질째 한입',giant:{splash:.7,txt:'주변까지 한입'}}
+  pepper:{el:'fire',name:'고추',cost:100,range:2.1,dmg:22,rate:1.3,splash:1.1,col:'#e2553f',at:4,desc:'터지는 범위 공격',giant:{splash:1.7,txt:'큰 폭발'}},
+  dandy:{el:'wind',name:'민들레',cost:110,range:2.5,dmg:10,rate:.9,multi:3,col:'#f1efe4',at:6,desc:'씨앗으로 셋을 동시에',giant:{multi:6,txt:'씨앗 여섯 개'}},
+  sun:{el:'bolt',name:'해바라기',cost:140,range:4.2,dmg:70,rate:2.2,col:'#f2c230',at:8,desc:'멀리 강한 한 방',giant:{splash:.9,txt:'빛 폭발'}},
+  trap:{el:'water',name:'파리지옥',cost:160,range:1.3,dmg:130,rate:1.8,pierce:1,col:'#c9474f',at:12,desc:'가까이서 껍질째 한입',giant:{splash:.7,txt:'주변까지 한입'}}
 };
 /* 단계별 배율 (1~4단계). 합체할수록 한 칸에 더 큰 힘 */
+/* ===== 속성 상성: 식물 속성이 벌레 약점과 같으면 피해 1.75배 ===== */
+const WEAK=1.75;
+const EL={
+  water:{name:'물',col:'#4aa3df',d:'M12 3C9.5 7.5 6 10.5 6 15a6 6 0 0 0 12 0c0-4.5-3.5-7.5-6-12z'},
+  wind:{name:'바람',col:'#5fc29a',d:'M3 7h10a3 3 0 1 0-3-3H8a5 5 0 1 1 5 5H3zM3 11h14a4 4 0 1 1-4 4h2a2 2 0 1 0 2-2H3zM3 15h6v2H3z'},
+  fire:{name:'불',col:'#ef6a3a',d:'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 2-7 1 2 2 3 3 3 0-3-1-5 1-8z'},
+  bolt:{name:'번개',col:'#e8b31e',d:'M14 2L5 14h6l-2 8 10-13h-6z'}
+};
+for(const k in EL)EL[k].p=new Path2D(EL[k].d);
+const elSvg=k=>`<svg class="el" viewBox="0 0 24 24" style="background:${EL[k].col}"><path d="${EL[k].d}" fill="#fff"/></svg>`;
 const DM=[1,2.1,4.4,9.2],RT=[1,.92,.85,.78],SLOW=[.35,.45,.55,.7],INC=[12,28,64,150],SC=[1.35,1.5,1.7,1.95],ES=1.5;
 /* ===== 벌레: at = 처음 나오는 웨이브 ===== */
 const E={
-  cater:{name:'애벌레',hp:18,spd:.9,gold:4,r:.24,col:'#b8dc7a',at:1},
-  aphid:{name:'진딧물',hp:14,spd:1.6,gold:4,r:.2,col:'#9ccc65',at:1},
-  snail:{name:'달팽이',hp:60,spd:.7,gold:8,r:.32,col:'#d9b48c',at:3},
-  moth:{name:'나방',hp:35,spd:2.2,gold:6,r:.26,col:'#e2d6bb',at:5,gap:.45},
-  ant:{name:'개미',hp:30,spd:1.5,gold:5,r:.22,col:'#a4483a',at:7,gap:.35},
-  beetle:{name:'딱정벌레',hp:110,spd:1,gold:12,r:.3,armor:4,col:'#4d6d92',at:9},
-  stag:{name:'사슴벌레',hp:230,spd:.85,gold:20,r:.34,armor:8,col:'#5b3b2a',at:13},
-  wasp:{name:'말벌',hp:90,spd:2,gold:13,r:.28,armor:1,col:'#f0c03a',at:15,gap:.5},
-  mole:{name:'두더지',hp:700,spd:.55,gold:65,r:.46,armor:2,col:'#86675a',hurt:5,boss:1},
-  king:{name:'두더지 대장',hp:1800,spd:.45,gold:150,r:.56,armor:6,col:'#5e463d',hurt:10,boss:1}
+  cater:{weak:'fire',name:'애벌레',hp:18,spd:.9,gold:4,r:.24,col:'#b8dc7a',at:1},
+  aphid:{weak:'water',name:'진딧물',hp:14,spd:1.6,gold:4,r:.2,col:'#9ccc65',at:1},
+  snail:{weak:'bolt',name:'달팽이',hp:60,spd:.7,gold:8,r:.32,col:'#d9b48c',at:3},
+  moth:{weak:'wind',name:'나방',hp:35,spd:2.2,gold:6,r:.26,col:'#e2d6bb',at:5,gap:.45},
+  ant:{weak:'water',name:'개미',hp:30,spd:1.5,gold:5,r:.22,col:'#a4483a',at:7,gap:.35},
+  beetle:{weak:'bolt',name:'딱정벌레',hp:110,spd:1,gold:12,r:.3,armor:4,col:'#4d6d92',at:9},
+  stag:{weak:'fire',name:'사슴벌레',hp:230,spd:.85,gold:20,r:.34,armor:8,col:'#5b3b2a',at:13},
+  wasp:{weak:'wind',name:'말벌',hp:90,spd:2,gold:13,r:.28,armor:1,col:'#f0c03a',at:15,gap:.5},
+  mole:{weak:'water',name:'두더지',hp:700,spd:.55,gold:65,r:.46,armor:2,col:'#86675a',hurt:5,boss:1},
+  king:{weak:'bolt',name:'두더지 대장',hp:1800,spd:.45,gold:150,r:.56,armor:6,col:'#5e463d',hurt:10,boss:1}
 };
 const stat=t=>{const b=T[t.type],k=t.lvl-1,g=t.lvl===LV?b.giant:{},m=star(t.type)-1,f=1+.15*m;return{range:b.range?b.range+.3*k+.1*m:0,dmg:(b.dmg||0)*DM[k]*f,rate:(b.rate||1)*RT[k],slow:b.slow&&Math.min(.8,SLOW[k]+.03*m),splash:g.splash||b.splash,multi:g.multi||b.multi,income:b.income&&Math.round(INC[k]*f)}};
 const hpMul=w=>(1+.12*(w-1)+.008*(w-1)**2)*STAGES[Math.min(S.stage,STAGES.length)-1]*(1+.15*Math.max(0,S.stage-STAGES.length));
@@ -195,22 +207,22 @@ function startWave(){
   const bonus=10+S.wave*3+(early?10:0);S.gold+=bonus;
   float(COLS/2,ROWS/2,'+'+bonus+' 웨이브 보너스','#f2a03d');
   for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d')}
-  const newE=Object.keys(E).filter(k=>E[k].at===S.wave).map(k=>E[k].name),newT=Object.keys(T).filter(k=>T[k].at===S.wave+1).map(k=>T[k].name);
-  const boss=S.wave%10===0?(S.wave%20===0?'두더지 대장':'두더지'):'';
+  const newE=Object.keys(E).filter(k=>E[k].at===S.wave).map(k=>`${E[k].name}(약점 ${EL[E[k].weak].name})`),newT=Object.keys(T).filter(k=>T[k].at===S.wave+1).map(k=>T[k].name);
+  const boss=S.wave%10===0?(S.wave%20===0?`두더지 대장(약점 ${EL[E.king.weak].name})`:`두더지(약점 ${EL[E.mole.weak].name})`):'';
   const msg=[newE.length&&'새 벌레: '+newE.join(', '),boss&&boss+' 출현!',newT.length&&'다음 웨이브에 '+newT.join(', ')+' 열림'].filter(Boolean);
   if(msg.length)toast(msg.join(' · '));
   if(!early)S.spawnT=0;dirty=true;
 }
 
 function float(x,y,txt,col){S.fx.push({k:'txt',x,y,txt,col,life:1.1})}
-function hit(e,d,pierce){e.hp-=Math.max(1,d-(pierce?0:E[e.t].armor||0))}
-function splashAt(x,y,r,d,pierce){for(const e of S.en)if(Math.hypot(e.x-x,e.y-y)<=r)hit(e,d,pierce);S.fx.push({k:'boom',x,y,r,life:.35})}
+function hit(e,d,pierce,el){if(el&&E[e.t].weak===el){d*=WEAK;e.wk=.2}e.hp-=Math.max(1,d-(pierce?0:E[e.t].armor||0))}
+function splashAt(x,y,r,d,pierce,el){for(const e of S.en)if(Math.hypot(e.x-x,e.y-y)<=r)hit(e,d,pierce,el);S.fx.push({k:'boom',x,y,r,life:.35})}
 
 function update(dt){
   S.t+=dt;
   if(S.q.length){S.spawnT-=dt;if(S.spawnT<=0){const s=S.q.shift(),hp=Math.round(E[s.t].hp*hpMul(s.w)),[x,y]=posAt(0);S.en.push({t:s.t,hp,max:hp,d:0,slowT:0,slowF:0,x,y,dir:1});S.spawnT=s.gap}}
   for(const e of S.en){
-    e.slowT-=dt;e.d+=E[e.t].spd*(e.slowT>0?1-e.slowF:1)*dt;
+    e.slowT-=dt;e.wk=(e.wk||0)-dt;e.d+=E[e.t].spd*(e.slowT>0?1-e.slowF:1)*dt;
     const[x,y,dx]=posAt(e.d);e.x=x;e.y=y;if(dx)e.dir=Math.sign(dx);
     if(e.d>=TOTAL){e.gone=true;S.lives-=E[e.t].hurt||1;dirty=true}
   }
@@ -220,16 +232,16 @@ function update(dt){
     if(t.cd>0)continue;
     const inR=S.en.filter(e=>!e.gone&&e.hp>0&&Math.hypot(e.x-x0,e.y-y0)<=s.range);
     if(!inR.length)continue;
-    t.cd=s.rate;t.kick=.15;inR.sort((a,b)=>b.d-a.d);const tg=inR[0];
-    if(t.type==='lavender'){for(const e of inR){hit(e,s.dmg);e.slowF=Math.max(e.slowT>0?e.slowF:0,s.slow);e.slowT=1.2}S.fx.push({k:'ring',x:x0,y:y0,r:s.range,life:.5,col:'#b9a4f0'})}
-    else if(t.type==='sun'){S.fx.push({k:'beam',x:x0,y:y0-.15,x2:tg.x,y2:tg.y,life:.25,w:t.lvl});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg):hit(tg,s.dmg)}
-    else if(t.type==='trap'){S.fx.push({k:'chomp',x:tg.x,y:tg.y,life:.3});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,1):hit(tg,s.dmg,1)}
-    else for(const e of inR.slice(0,s.multi||1))S.shots.push({x:x0,y:y0-.2,tg:e,tx:e.x,ty:e.y,dmg:s.dmg,splash:s.splash,col:T[t.type].col,spd:t.type==='pepper'?6:t.type==='dandy'?7:10,big:t.lvl});
+    const el=T[t.type].el;t.cd=s.rate;t.kick=.15;inR.sort((a,b)=>b.d-a.d);const tg=inR[0];
+    if(t.type==='lavender'){for(const e of inR){hit(e,s.dmg,0,el);e.slowF=Math.max(e.slowT>0?e.slowF:0,s.slow);e.slowT=1.2}S.fx.push({k:'ring',x:x0,y:y0,r:s.range,life:.5,col:'#b9a4f0'})}
+    else if(t.type==='sun'){S.fx.push({k:'beam',x:x0,y:y0-.15,x2:tg.x,y2:tg.y,life:.25,w:t.lvl});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,0,el):hit(tg,s.dmg,0,el)}
+    else if(t.type==='trap'){S.fx.push({k:'chomp',x:tg.x,y:tg.y,life:.3});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,1,el):hit(tg,s.dmg,1,el)}
+    else for(const e of inR.slice(0,s.multi||1))S.shots.push({x:x0,y:y0-.2,tg:e,tx:e.x,ty:e.y,dmg:s.dmg,splash:s.splash,col:T[t.type].col,spd:t.type==='pepper'?6:t.type==='dandy'?7:10,big:t.lvl,el});
   }
   for(const p of S.shots){
     if(p.tg.hp>0&&!p.tg.gone){p.tx=p.tg.x;p.ty=p.tg.y}
     const dx=p.tx-p.x,dy=p.ty-p.y,L=Math.hypot(dx,dy),m=p.spd*dt;
-    if(L<=m){p.done=true;if(p.splash)splashAt(p.tx,p.ty,p.splash,p.dmg);else if(p.tg.hp>0&&!p.tg.gone)hit(p.tg,p.dmg)}
+    if(L<=m){p.done=true;if(p.splash)splashAt(p.tx,p.ty,p.splash,p.dmg,0,p.el);else if(p.tg.hp>0&&!p.tg.gone)hit(p.tg,p.dmg,0,p.el)}
     else{p.x+=dx/L*m;p.y+=dy/L*m}
   }
   for(const e of S.en)if(e.hp<=0&&!e.gone){e.gone=true;const g=E[e.t].gold;S.gold+=g;dirty=true;float(e.x,e.y-.3,'+'+g,'#f2a03d');S.fx.push({k:'pop',x:e.x,y:e.y,life:.3,col:E[e.t].col})}
@@ -286,6 +298,7 @@ function drawPlant(type,lvl,x,y,kick){
   OL=.03;if(!sprite(type,0,b,.9))vecPlant(type,b,kick);
   for(let k=0;k<lvl;k++)circ(-(lvl-1)*.04+k*.08,.24,.03,lvl===LV?'#ffd75e':'#f7e4b5');
   OL=0;cx.restore();
+  if(T[type].el)badge(T[type].el,x-.34,y-.36,.15);
 }
 function eyes(x,y,s,dir){const ol=OL;OL=0;for(const o of[-1,1]){circ(x+dir*.04+o*s*.55,y,s*.42,'#fff');circ(x+dir*.06+o*s*.55,y+.005,s*.22,'#2b2018')}OL=ol}
 function vecEnemy(e,b,x,y,d,fl){
@@ -307,8 +320,11 @@ function drawEnemy(e){
   cx.save();cx.translate(x,y);cx.scale(ES,ES);cx.translate(-x,-y);OL=.035;
   if(!sprite(e.t,x,y,b.r*2.4,d))vecEnemy(e,b,x,y,d,fl);
   OL=0;cx.restore();
+  if(e.wk>0){cx.strokeStyle='#ffe066';cx.lineWidth=.07;cx.beginPath();cx.arc(x,y,R+.08,0,7);cx.stroke()}
+  badge(b.weak,x+R*.75,e.y-R*.75,.14);
   if(e.hp<e.max){const w=Math.max(.5,R*2);rr(x-w/2,e.y-R-.14,w,.08,.04);cx.fillStyle='#000a';cx.fill();rr(x-w/2,e.y-R-.14,w*Math.max(0,e.hp/e.max),.08,.04);cx.fillStyle=e.hp/e.max>.4?'#9be07a':'#f08a5d';cx.fill()}
 }
+function badge(k,x,y,r){if(!k)return;circ(x,y,r,EL[k].col);cx.strokeStyle='#241a12';cx.lineWidth=.025;cx.stroke();cx.save();cx.translate(x-r*.7,y-r*.7);cx.scale(r*1.4/24,r*1.4/24);cx.fillStyle='#fff';cx.fill(EL[k].p);cx.restore()}
 function rangeCircle(c,r,rg,col){cx.fillStyle=col+'22';cx.beginPath();cx.arc(c+.5,r+.5,rg||.5,0,7);cx.fill();cx.strokeStyle=col+'88';cx.lineWidth=.03;cx.stroke()}
 function draw(){
   cx.setTransform(dpr*tile,0,0,dpr*tile,0,0);
@@ -384,13 +400,13 @@ function panel(){
   const key='tray'+Math.max(1,S.wave);
   if(key!==pkey){pkey=key;box.innerHTML='';
     {
-      for(const k in T){const d=T[k],b=btn(`<i style="background:${d.col}"></i><span><span class="n">${d.name}</span><span class="c">${open(k)?d.cost+' · ★'+star(k):'W'+d.at+' 열림'}</span></span>`,'seed');b.dataset.k=k;
+      for(const k in T){const d=T[k],b=btn(`${d.el?elSvg(d.el):`<i style="background:${d.col}"></i>`}<span><span class="n">${d.name}</span><span class="c">${open(k)?d.cost+' · ★'+star(k):'W'+d.at+' 열림'}</span></span>`,'seed');b.dataset.k=k;
         b.onpointerdown=ev=>{if(S.state!=='play')return;if(!open(k)){toast(`${d.name}은(는) 웨이브 ${d.at}부터 심을 수 있어요`);return}ev.preventDefault();drag={type:k,from:null,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};S.sel=null};
         box.append(b)}
     }
   }
   if(t){const s=stat(t),d=T[t.type];
-    info.innerHTML=`<b>${t.lvl===LV?'거대 ':''}${d.name} ${t.lvl}단계 ★${star(t.type)}</b> · `+(s.income?`웨이브마다 코인 +${s.income}`:`공격 ${Math.round(s.dmg)} · 사거리 ${s.range.toFixed(1)}`+(s.slow?` · 감속 ${Math.round(s.slow*100)}%`:'')+(s.multi?` · ${s.multi}마리 동시`:'')+(d.pierce?' · 껍질 무시':'')+(s.splash?' · 범위':''))+(t.lvl<LV?' · 같은 단계와 겹치면 합체':` · ${d.giant.txt}`);
+    info.innerHTML=`<b>${t.lvl===LV?'거대 ':''}${d.name} ${t.lvl}단계 ★${star(t.type)}</b> · `+(d.el?EL[d.el].name+' 속성 · ':'')+(s.income?`웨이브마다 코인 +${s.income}`:`공격 ${Math.round(s.dmg)} · 사거리 ${s.range.toFixed(1)}`+(s.slow?` · 감속 ${Math.round(s.slow*100)}%`:'')+(s.multi?` · ${s.multi}마리 동시`:'')+(d.pierce?' · 껍질 무시':'')+(s.splash?' · 범위':''))+(t.lvl<LV?' · 같은 단계와 겹치면 합체':` · ${d.giant.txt}`);
     $('sell').innerHTML=`<span class="n">팔기</span><span class="c">+${Math.round(t.spent*.7)}</span>`;$('sell').hidden=false;
   }else $('sell').hidden=true;
   {
@@ -399,7 +415,7 @@ function panel(){
     if(!t)info.innerHTML=a?`<b>${a.name}</b> · ${a.desc} · 빈 칸이나 같은 1단계 ${a.name}을 누르세요`:S.wave?`다음 웨이브 ${S.wave+1}: ${preview(S.wave+1)}`:'식물을 끌어다 심고, 같은 식물끼리 겹치면 합체해요';
   }
 }
-function preview(w){const c={};for(const s of makeWave(w))c[s.t]=(c[s.t]||0)+1;return Object.entries(c).map(([k,n])=>E[k].name+' '+n).join(', ')}
+function preview(w){const c={};for(const s of makeWave(w))c[s.t]=(c[s.t]||0)+1;return Object.entries(c).map(([k,n])=>elSvg(E[k].weak)+E[k].name+' '+n).join(' ')}
 let last={};
 function hud(){
   const v={lives:S.lives,gold:S.gold,wave:S.won?S.wave:S.wave+'/'+LAST};
@@ -427,13 +443,13 @@ function menu(tab){
   $('tb-s').onclick=()=>menu('s');$('tb-g').onclick=()=>menu('g');
   const body=$('tabbody');
   if(tab==='s'){
-    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 4단계는 거대 식물로 특수 효과가 생겨요</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li></ul></details>`;
+    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 4단계는 거대 식물로 특수 효과가 생겨요</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요</li></ul><div class="wk">${Object.values(E).map(b=>`<span>${elSvg(b.weak)} ${b.name}</span>`).join('')}</div></details>`;
     const n=Math.max(STAGES.length,cleared+1);
     for(let s=1;s<=n;s++){const b=btn((s<=cleared?'✓ ':'')+'스테이지 '+s,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
   }else{
     body.innerHTML=`<p class="seeds">씨앗 ${meta.seeds}</p><p style="font-size:13px">스테이지를 깨면 씨앗을 얻어요. 1성 오를 때마다 공격·수확 +15%, 사거리 +0.1.</p><div class="plist" id="plist"></div>`;
     for(const k in T){const d=T[k],n=star(k),cost=STAR_COST[n-1],row=document.createElement('div');row.className='prow';
-      row.innerHTML=`<i style="background:${d.col}"></i><span><b>${d.name} <span class="st">${stars(n)}</span></b><small>${d.desc}</small></span>`;
+      row.innerHTML=`<i style="background:${d.col}"></i><span><b>${d.el?elSvg(d.el)+' ':''}${d.name} <span class="st">${stars(n)}</span></b><small>${d.desc}</small></span>`;
       const b=btn(n>=MAXSTAR?'최대':`<span class="n">강화</span><span class="c">씨앗 ${cost}</span>`,'',()=>{if(meta.seeds<cost)return;meta.seeds-=cost;meta.star[k]=n+1;saveMeta();pkey='';menu('g')});
       b.disabled=n>=MAXSTAR||meta.seeds<cost;row.append(b);$('plist').append(row)}
   }
