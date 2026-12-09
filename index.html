@@ -98,7 +98,8 @@ button:disabled{opacity:.42}
 /* ===== 그림 교체 =====
    게임 파일 옆 art 폴더에 아래 이름의 PNG를 넣으면 자동으로 그 그림을 씁니다. 없으면 기본 그림.
    식물: cactus_1~4, lavender_1~4, pumpkin_1~4, pepper_1~4, dandy_1~4, sun_1~4, trap_1~4 (단계별)
-   벌레: cater, aphid, snail, moth, ant, beetle, stag, wasp, mole, king (오른쪽을 보는 모습)
+   벌레: cater, aphid, snail, moth, ant, beetle, stag, wasp, mantis, mole, king (왼쪽을 보는 모습)
+   (나중 모드용으로 이름만 예약: 벌레이름_awake 각성, 벌레이름_boss 보스)
    기타: grass (풀밭 한 칸), shot_water, shot_wind, shot_fire, shot_bolt (공격 효과)
    다른 경로를 쓰려면 여기에 적으세요. 예) cactus_1:'my/cactus.png' */
 const ART={};
@@ -155,6 +156,7 @@ const E={
   beetle:{weak:'bolt',name:'딱정벌레',hp:110,spd:1,gold:12,r:.3,armor:4,col:'#4d6d92',at:9},
   stag:{weak:'fire',name:'사슴벌레',hp:230,spd:.85,gold:20,r:.34,armor:8,col:'#5b3b2a',at:13},
   wasp:{weak:'wind',name:'말벌',hp:90,spd:2,gold:13,r:.28,armor:1,col:'#f0c03a',at:15,gap:.5},
+  mantis:{weak:'wind',name:'사마귀',hp:170,spd:1.3,gold:17,r:.32,armor:3,col:'#7cc35a',at:17},
   mole:{weak:'water',name:'두더지',hp:700,spd:.55,gold:65,r:.46,armor:2,col:'#86675a',hurt:5,boss:1},
   king:{weak:'bolt',name:'두더지 대장',hp:1800,spd:.45,gold:150,r:.56,armor:6,col:'#5e463d',hurt:10,boss:1}
 };
@@ -314,6 +316,7 @@ function vecEnemy(e,b,x,y,d,fl){
   if(e.t==='ant'){for(let k=1;k>=-1;k--)circ(x+d*k*.13,y,k?.09:.07,b.col);eyes(x+d*.15,y-.03,.045,d)}
   if(e.t==='beetle'){ell(x,y,.3,.25,0,b.col);cx.strokeStyle='#2b3f57';cx.lineWidth=.03;cx.beginPath();cx.moveTo(x-d*.1,y-.24);cx.lineTo(x-d*.1,y+.24);cx.stroke();circ(x+d*.24,y,.13,'#2f4560');eyes(x+d*.28,y-.03,.06,d)}
   if(e.t==='stag'){cx.strokeStyle='#3a2418';cx.lineWidth=.06;for(const s of[-1,1]){cx.beginPath();cx.moveTo(x+d*.3,y+s*.05);cx.quadraticCurveTo(x+d*.55,y+s*.2,x+d*.52,y);cx.stroke()}ell(x,y,.33,.27,0,b.col);ell(x-d*.05,y-.08,.2,.07,0,'#7a5640');circ(x+d*.26,y,.14,'#432a1d');eyes(x+d*.28,y-.04,.06,d)}
+  if(e.t==='mantis'){ell(x-d*.12,y+.02,.24,.11,0,b.col);circ(x+d*.18,y-.1,.12,'#8fd16a');cx.strokeStyle='#4f8f3a';cx.lineWidth=.05;for(const s of[-1,1]){cx.beginPath();cx.moveTo(x+d*.1,y+s*.03);cx.lineTo(x+d*.32,y+.1+s*.04);cx.lineTo(x+d*.26,y-.05+s*.04);cx.stroke()}eyes(x+d*.2,y-.13,.06,d)}
   if(e.t==='wasp'){for(const s of[-1,1])ell(x-d*.02,y-.2,.08,.18*(.6+.4*fl),s*.6,'#e8f2f7cc');ell(x,y,.28,.18,0,b.col);cx.fillStyle='#3a2e1f';for(const k of[-.1,.06])cx.fillRect(x-d*k-.035,y-.17,.07,.34);circ(x+d*.24,y,.11,'#3a2e1f');eyes(x+d*.27,y-.03,.055,d)}
   if(b.boss){const s=b.r/.46;circ(x,y,b.r,b.col);circ(x+d*.1*s,y+.1*s,.2*s,'#a88a7a');circ(x+d*.32*s,y+.02*s,.07*s,'#f08fa0');eyes(x+d*.12*s,y-.12*s,.08*s,d);for(const k of[-1,1])ell(x+k*.3*s,y+.32*s,.12*s,.07*s,0,'#f2d7c8');if(e.t==='king'){cx.strokeStyle='#d9c08a';cx.lineWidth=.04;cx.beginPath();cx.arc(x,y,b.r-.02,3.7,5.7);cx.stroke()}}
 }
@@ -323,7 +326,7 @@ function drawEnemy(e){
   ell(x,e.y+R*.8,R*.9,R*.25,0,'#0004');
   if(e.slowT>0){cx.strokeStyle='#c9b6ff';cx.lineWidth=.05;cx.beginPath();cx.arc(x,y,R+.05,0,7);cx.stroke()}
   cx.save();cx.translate(x,y);cx.scale(ES,ES);cx.translate(-x,-y);OL=.035;
-  if(!sprite(e.t,x,y,b.r*2.4,d))vecEnemy(e,b,x,y,d,fl);
+  if(!sprite(e.t,x,y,b.r*2.4,-d))vecEnemy(e,b,x,y,d,fl);
   OL=0;cx.restore();
   if(e.wk>0){cx.strokeStyle='#ffe066';cx.lineWidth=.07;cx.beginPath();cx.arc(x,y,R+.08,0,7);cx.stroke()}
   badge(b.weak,x+R*.75,e.y-R*.75,.14);
