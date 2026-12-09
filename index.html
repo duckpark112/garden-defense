@@ -340,7 +340,7 @@ function draw(){
   if(dl)for(const t of S.towers)if(t!==drag.from&&t.type===drag.type&&t.lvl===dl&&t.lvl<LV){cx.strokeStyle='#ffd75e';cx.lineWidth=.07;rr(t.c+.06,t.r+.06,.88,.88,.18);cx.stroke()}
   [...S.towers].sort((a,b)=>a.r-b.r).forEach(t=>{const ghost=dl&&drag.from===t;if(ghost)cx.globalAlpha=.3;drawPlant(t.type,t.lvl,t.c+.5,t.r+.5,t.kick||0);cx.globalAlpha=1});
   [...S.en].sort((a,b)=>a.y-b.y).forEach(drawEnemy);
-  if(dl&&drag.c!=null){const v=dropKind(),lv=v==='merge'?dl+1:dl;rangeCircle(drag.c,drag.r,stat({type:drag.type,lvl:lv}).range,v==='bad'?'#ff6060':v==='merge'?'#ffd75e':'#ffffff');cx.globalAlpha=.8;drawPlant(drag.type,lv,drag.c+.5,drag.r+.5,0);cx.globalAlpha=1}
+  if(dl&&drag.c!=null){const v=dropKind(),lv=v==='merge'?dl+1:dl;rangeCircle(drag.c,drag.r,stat({type:drag.type,lvl:lv}).range,v==='bad'?'#ff6060':v==='merge'?'#ffd75e':v==='swap'?'#7fd0ff':'#ffffff');if(v==='swap'){cx.strokeStyle='#7fd0ff';cx.lineWidth=.07;cx.setLineDash([.12,.08]);rr(drag.from.c+.06,drag.from.r+.06,.88,.88,.18);cx.stroke();cx.setLineDash([]);const o=towerAt(drag.c,drag.r);cx.globalAlpha=.6;drawPlant(o.type,o.lvl,drag.from.c+.5,drag.from.r+.5,0);cx.globalAlpha=1}cx.globalAlpha=.8;drawPlant(drag.type,lv,drag.c+.5,drag.r+.5,0);cx.globalAlpha=1}
   for(const p of S.shots)if(!sprite('shot_'+p.el,p.x,p.y,.4*(1+(p.big-1)*.2),1))circ(p.x,p.y,(p.splash?.09:.06)*(1+(p.big-1)*.2),p.col);
   for(const f of S.fx){
     cx.globalAlpha=Math.min(1,f.life*3);
@@ -363,7 +363,7 @@ const open=k=>T[k].at<=Math.max(1,S.wave);
 const dragLvl=()=>drag.from?drag.from.lvl:1;
 function dropKind(){
   const t=towerAt(drag.c,drag.r);
-  if(t&&t!==drag.from)return t.type===drag.type&&t.lvl===dragLvl()&&t.lvl<LV?'merge':'bad';
+  if(t&&t!==drag.from)return t.type===drag.type&&t.lvl===dragLvl()&&t.lvl<LV?'merge':drag.from?'swap':'bad';
   if(t===drag.from&&t)return 'same';
   return canPlace(drag.c,drag.r)?'place':'bad';
 }
@@ -394,6 +394,7 @@ addEventListener('pointerup',()=>{if(!drag)return;const d=drag,k=d.moved&&d.c!=n
   if(!d.moved){if(d.from){if(S.arm&&S.arm===d.from.type&&d.from.lvl===1&&d.from.lvl<LV)merge(null,d.from);else S.sel=S.sel&&S.sel.c===d.from.c&&S.sel.r===d.from.r?null:{c:d.from.c,r:d.from.r};S.arm=null}else{S.arm=S.arm===d.type?null:d.type;S.sel=null}}
   else if(k==='merge')merge(d.from,towerAt(d.c,d.r));
   else if(k==='place'){if(d.from){d.from.c=d.c;d.from.r=d.r;S.sel=null}else plant(d.type,d.c,d.r)}
+  else if(k==='swap'){const o=towerAt(d.c,d.r);[o.c,o.r,d.from.c,d.from.r]=[d.from.c,d.from.r,o.c,o.r];S.sel=null;S.fx.push({k:'pop',x:o.c+.5,y:o.r+.5,life:.3,col:'#7fd0ff88'})}
   else if(k==='bad'&&towerAt(d.c,d.r))toast('같은 식물, 같은 단계끼리만 합칠 수 있어요');
   drag=null;dirty=true});
 addEventListener('pointercancel',()=>{drag=null});
@@ -448,7 +449,7 @@ function menu(tab){
   $('tb-s').onclick=()=>menu('s');$('tb-g').onclick=()=>menu('g');
   const body=$('tabbody');
   if(tab==='s'){
-    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 4단계는 거대 식물로 특수 효과가 생겨요</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요</li></ul><div class="wk">${Object.values(E).map(b=>`<span>${elSvg(b.weak)} ${b.name}</span>`).join('')}</div></details>`;
+    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 4단계는 거대 식물로 특수 효과가 생겨요</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요</li></ul><div class="wk">${Object.values(E).map(b=>`<span>${elSvg(b.weak)} ${b.name}</span>`).join('')}</div></details>`;
     const n=Math.max(STAGES.length,cleared+1);
     for(let s=1;s<=n;s++){const b=btn((s<=cleared?'✓ ':'')+'스테이지 '+s,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
   }else{
