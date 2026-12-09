@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>해질녘 정원 지키기</title>
+<meta name="claude:search" content="휴대폰 세로 화면용 타워 디펜스 게임. 해질녘 정원에 화분 식물을 끌어다 심고, 같은 식물끼리 겹쳐 합체시키면 더 커지고 강해진다. 애벌레부터 사슴벌레, 말벌, 두더지 대장까지 점점 강해지는 벌레를 막으며 스테이지를 하나씩 깨 나간다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 아기자기한 저녁 정원, 어른 취향의 절제된 귀여움
+   IDEA: 해질녘 텃밭 화단, 아래는 모종 상자
+   PICTURE: 게임판 자체 (흙길, 화분 식물, 동글한 벌레들)
+   COLOUR/TYPE: 짙은 숲초록 틀, 크림 글씨, 노을 주황 포인트 / Do Hyeon + Gowun Dodum
+   LAYOUT: 위 상태바, 가운데 게임판, 아래 모종 상자(끌어다 심기)와 조작 버튼 */
+:root{color-scheme:dark;--bg:#1d2f24;--wood:#2b4232;--ink:#f4ead2;--dim:#b9c4a8;--acc:#f2a03d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Gowun Dodum",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+header{display:flex;gap:6px;padding:8px 2px 6px}
+.stat{flex:1;background:var(--wood);border-radius:12px;padding:4px 8px;display:flex;flex-direction:column;align-items:center}
+.stat small{font-size:12px;color:var(--dim)}
+.stat b{font:21px/1.05 "Do Hyeon",sans-serif;font-weight:400}
+#lives{color:#ff9a86}#gold{color:var(--acc)}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+canvas{display:block;border-radius:14px;box-shadow:0 0 0 4px #3a5a3f,0 10px 30px #0008;touch-action:none}
+#panel{background:var(--wood);border-radius:14px;margin:8px 0 4px;padding:7px}
+#info{font-size:14px;color:var(--dim);margin:0 2px 6px;min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info b{color:var(--ink);font-weight:400;font-family:"Do Hyeon",sans-serif;font-size:16px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#btns{min-height:97px}.row.two button{min-height:97px}
+button{font:inherit;color:var(--ink);background:#3b5a42;border:0;border-radius:11px;min-height:46px;padding:4px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.seed{touch-action:none;flex-direction:row;gap:5px;justify-content:flex-start;padding-left:7px}
+.seed span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.seed.poor{opacity:.5}.seed.lock{opacity:.35;background:#2f4936}.seed.arm{box-shadow:inset 0 0 0 3px var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.42}
+.n{font:15px/1.1 "Do Hyeon",sans-serif}
+.c{font-size:12px;color:var(--acc)}
+.seed i{width:16px;height:16px;border-radius:50%;flex:none}
+#ctrl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-bottom:8px}
+#go{background:var(--acc);color:#2a1a08}
+#go.idle{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 5px #f2a03d66}}
+#go .n{font-size:18px}#go .c{color:#5a3a10}
+#ov{position:absolute;inset:0;display:flex;background:#132018e6;border-radius:14px;padding:16px;overflow:auto}
+#ov[hidden]{display:none}
+.card{max-width:340px;width:100%;text-align:center;margin:auto}
+.card h1{font:36px/1.05 "Do Hyeon",sans-serif;font-weight:400;margin:0 0 10px;color:var(--acc);text-wrap:balance}
+.card p{margin:0 0 10px;color:var(--dim)}
+.card ul{text-align:left;padding-left:18px;margin:0 0 14px;font-size:14px}
+.card .main{width:100%;background:var(--acc);color:#2a1a08;font:20px "Do Hyeon",sans-serif;margin-top:6px}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stages button{font:17px "Do Hyeon",sans-serif}
+.stages button.done{background:#4d7a55}
+.plist{display:grid;gap:6px;margin:6px 0 4px;text-align:left}
+.prow{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center;background:#2b4232;border-radius:11px;padding:6px 6px 6px 10px}
+.prow i{width:14px;height:14px;border-radius:50%}
+.prow b{font:16px "Do Hyeon",sans-serif;font-weight:400;display:block}
+.prow small{color:var(--dim);font-size:12px}
+.prow .st{color:#ffd75e;letter-spacing:1px}
+.prow button{min-height:44px;padding:4px 10px;background:#4d7a55}
+.card .seeds{font:20px "Do Hyeon",sans-serif;color:#ffd75e;margin:0 0 4px}
+#toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#f2a03d;color:#2a1a08;font:17px "Do Hyeon",sans-serif;padding:6px 14px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#go.idle{animation:none}button:active{transform:none}#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="stat"><small>생명</small><b id="lives">20</b></div>
+    <div class="stat"><small>코인</small><b id="gold">150</b></div>
+    <div class="stat"><small id="stg">웨이브</small><b id="wave">0/20</b></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+    <div id="ov"><div class="card" id="card"></div></div>
+  </div>
+  <div id="panel"><div id="info"></div><div id="btns" class="row"></div></div>
+  <div id="ctrl">
+    <button id="go"><span class="n">다음 웨이브</span><span class="c" id="goSub">시작!</span></button>
+    <button id="spd"><span class="n">1배속</span></button>
+    <button id="pause"><span class="n">일시정지</span></button>
+  </div>
+</div>
+<script>
+{
+/* ===== 그림 교체 칸 =====
+   이미지 파일 경로를 적으면 그 식물/벌레는 이미지로 그려지고, 비워두면 기본 그림을 씁니다.
+   예) cactus:'art/cactus.png', cater:'art/caterpillar.png'  (정사각형 투명 PNG 권장) */
+const ART={};
+
+const COLS=9,ROWS=13,LAST=20,LV=4;
+/* ===== 맵 (스테이지마다 돌아가며 사용). 칸 좌표, 마지막 점이 출구(아래쪽) ===== */
+const MAPS=[
+  [[-1,1],[6,1],[6,4],[2,4],[2,7],[7,7],[7,10],[4,10],[4,13.6]],
+  [[2,-1.6],[2,3],[7,3],[7,6],[1,6],[1,10],[6,10],[6,13.6]],
+  [[-1,2],[7,2],[7,5],[1,5],[1,8],[7,8],[7,11],[2,11],[2,13.6]]
+];
+/* ===== 스테이지: 벌레 체력 배율 ===== */
+const STAGES=[.9,1.05,1.2,1.35,1.5,1.7];
+
+let PATH,SEG,TOTAL,onPath,tuft,exitX;
+function loadMap(i){
+  PATH=MAPS[i].map(([x,y])=>[x+.5,y+.5]);SEG=[];TOTAL=0;onPath=new Set();tuft=[];
+  for(let j=0;j<PATH.length-1;j++){const[a,b]=PATH[j],[c,d]=PATH[j+1],l=Math.hypot(c-a,d-b);SEG.push({a,b,c,d,l,s:TOTAL});TOTAL+=l}
+  for(const g of SEG)for(let s=0;s<=g.l*4;s++){const t=s/(g.l*4);onPath.add(Math.floor(g.a+(g.c-g.a)*t)+','+Math.floor(g.b+(g.d-g.b)*t))}
+  for(let k=0;k<60;k++){const x=(k*37%97)/97*COLS,y=(k*53%89)/89*ROWS;if(!onPath.has(Math.floor(x)+','+Math.floor(y)))tuft.push([x,y,k%5])}
+  exitX=PATH[PATH.length-1][0];
+}
+const posAt=d=>{for(const g of SEG)if(d<=g.s+g.l){const t=(d-g.s)/g.l;return[g.a+(g.c-g.a)*t,g.b+(g.d-g.b)*t,g.c-g.a]}const g=SEG[SEG.length-1];return[g.c,g.d,0]};
+
+/* ===== 식물: at = 열리는 웨이브, giant = 4단계(거대) 특수 효과 ===== */
+const T={
+  cactus:{name:'선인장',cost:50,range:2.3,dmg:9,rate:.55,col:'#6fae5f',at:1,desc:'빠른 가시 연사',giant:{multi:2,txt:'가시 두 줄기'}},
+  lavender:{name:'라벤더',cost:70,range:1.7,dmg:4,rate:.6,slow:1,col:'#a58fe0',at:1,desc:'주변 벌레를 느리게',giant:{txt:'70% 감속'}},
+  pumpkin:{name:'호박',cost:60,range:0,col:'#e98a35',at:3,income:1,desc:'웨이브마다 코인을 줘요',giant:{txt:'대풍년'}},
+  pepper:{name:'고추',cost:100,range:2.1,dmg:22,rate:1.3,splash:1.1,col:'#e2553f',at:4,desc:'터지는 범위 공격',giant:{splash:1.7,txt:'큰 폭발'}},
+  dandy:{name:'민들레',cost:110,range:2.5,dmg:10,rate:.9,multi:3,col:'#f1efe4',at:6,desc:'씨앗으로 셋을 동시에',giant:{multi:6,txt:'씨앗 여섯 개'}},
+  sun:{name:'해바라기',cost:140,range:4.2,dmg:70,rate:2.2,col:'#f2c230',at:8,desc:'멀리 강한 한 방',giant:{splash:.9,txt:'빛 폭발'}},
+  trap:{name:'파리지옥',cost:160,range:1.3,dmg:130,rate:1.8,pierce:1,col:'#c9474f',at:12,desc:'가까이서 껍질째 한입',giant:{splash:.7,txt:'주변까지 한입'}}
+};
+/* 단계별 배율 (1~4단계). 합체할수록 한 칸에 더 큰 힘 */
+const DM=[1,2.1,4.4,9.2],RT=[1,.92,.85,.78],SLOW=[.35,.45,.55,.7],INC=[12,28,64,150],SC=[.85,1.05,1.3,1.6];
+/* ===== 벌레: at = 처음 나오는 웨이브 ===== */
+const E={
+  cater:{name:'애벌레',hp:18,spd:.9,gold:4,r:.24,col:'#b8dc7a',at:1},
+  aphid:{name:'진딧물',hp:14,spd:1.6,gold:4,r:.2,col:'#9ccc65',at:1},
+  snail:{name:'달팽이',hp:60,spd:.7,gold:8,r:.32,col:'#d9b48c',at:3},
+  moth:{name:'나방',hp:35,spd:2.2,gold:6,r:.26,col:'#e2d6bb',at:5,gap:.45},
+  ant:{name:'개미',hp:30,spd:1.5,gold:5,r:.22,col:'#a4483a',at:7,gap:.35},
+  beetle:{name:'딱정벌레',hp:110,spd:1,gold:12,r:.3,armor:4,col:'#4d6d92',at:9},
+  stag:{name:'사슴벌레',hp:230,spd:.85,gold:20,r:.34,armor:8,col:'#5b3b2a',at:13},
+  wasp:{name:'말벌',hp:90,spd:2,gold:13,r:.28,armor:1,col:'#f0c03a',at:15,gap:.5},
+  mole:{name:'두더지',hp:700,spd:.55,gold:65,r:.46,armor:2,col:'#86675a',hurt:5,boss:1},
+  king:{name:'두더지 대장',hp:1800,spd:.45,gold:150,r:.56,armor:6,col:'#5e463d',hurt:10,boss:1}
+};
+const stat=t=>{const b=T[t.type],k=t.lvl-1,g=t.lvl===LV?b.giant:{},m=star(t.type)-1,f=1+.15*m;return{range:b.range?b.range+.3*k+.1*m:0,dmg:(b.dmg||0)*DM[k]*f,rate:(b.rate||1)*RT[k],slow:b.slow&&Math.min(.8,SLOW[k]+.03*m),splash:g.splash||b.splash,multi:g.multi||b.multi,income:b.income&&Math.round(INC[k]*f)}};
+const hpMul=w=>(1+.12*(w-1)+.008*(w-1)**2)*STAGES[Math.min(S.stage,STAGES.length)-1]*(1+.15*Math.max(0,S.stage-STAGES.length));
+
+function makeWave(w){
+  let seed=w*9301+49297+S.stage*7;const rnd=()=>(seed=(seed*233280+12345)%2147483647)/2147483647;
+  const kinds=Object.keys(E).filter(k=>!E[k].boss&&E[k].at<=w);
+  const wt=kinds.map(k=>{const age=w-E[k].at;return Math.max(.25,1-age/12)*(age<3?1.6:1)});
+  const sum=wt.reduce((a,b)=>a+b),q=[],n=6+Math.floor(w*1.2);
+  const newest=kinds.filter(k=>E[k].gap).pop();
+  if(w%5===0&&w%10&&newest)for(let i=0;i<n+6;i++)q.push(newest);
+  else for(let i=0;i<n;i++){let r=rnd()*sum,j=0;while((r-=wt[j])>0)j++;q.push(kinds[j])}
+  if(w%10===0)q.push(w%20===0?'king':'mole');
+  return q.map(t=>({t,w,gap:E[t].gap||(E[t].boss?1.6:.75)}));
+}
+
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+let S,tile=40,dpr=1,cleared=0,dirty=true,drag=null,pkey='';
+try{cleared=+localStorage.getItem('garden-cleared')||0}catch(e){}
+/* ===== 판 밖 성장: 씨앗으로 식물 성급(1~5성) 올리기, 휴대폰 브라우저에 저장 ===== */
+const MAXSTAR=5,STAR_COST=[5,10,20,35];
+let meta={seeds:0,star:{}};
+try{meta=JSON.parse(localStorage.getItem('garden-meta'))||meta}catch(e){}
+const saveMeta=()=>{try{localStorage.setItem('garden-meta',JSON.stringify(meta))}catch(e){}};
+const star=k=>meta.star[k]||1;
+const stars=n=>'★'.repeat(n)+'☆'.repeat(MAXSTAR-n);
+const IMG={};for(const k in ART){const im=new Image();im.onload=()=>{IMG[k]=im};im.src=ART[k]}
+
+function reset(stage){
+  S={stage,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,state:'play',won:false,t:0};
+  loadMap((stage-1)%MAPS.length);dirty=true;pkey='';drag=null;
+  $('spd').firstChild.textContent='1배속';$('pause').firstChild.textContent='일시정지';$('stg').textContent='스테이지 '+stage;
+}
+
+function fit(){
+  const st=$('stage');tile=Math.floor(Math.min(st.clientWidth/COLS,st.clientHeight/ROWS));
+  dpr=window.devicePixelRatio||1;cv.width=tile*COLS*dpr;cv.height=tile*ROWS*dpr;
+  cv.style.width=tile*COLS+'px';cv.style.height=tile*ROWS+'px';
+}
+const stageRO=new ResizeObserver(fit);stageRO.observe($('stage'));
+
+let toastT;
+function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400)}
+
+/* ===== 게임 규칙 ===== */
+function startWave(){
+  if(S.state!=='play'||!$('ov').hidden)return;
+  const early=S.q.length||S.en.length;
+  S.wave++;S.q.push(...makeWave(S.wave));
+  const bonus=10+S.wave*3+(early?10:0);S.gold+=bonus;
+  float(COLS/2,ROWS/2,'+'+bonus+' 웨이브 보너스','#f2a03d');
+  for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d')}
+  const newE=Object.keys(E).filter(k=>E[k].at===S.wave).map(k=>E[k].name),newT=Object.keys(T).filter(k=>T[k].at===S.wave+1).map(k=>T[k].name);
+  const boss=S.wave%10===0?(S.wave%20===0?'두더지 대장':'두더지'):'';
+  const msg=[newE.length&&'새 벌레: '+newE.join(', '),boss&&boss+' 출현!',newT.length&&'다음 웨이브에 '+newT.join(', ')+' 열림'].filter(Boolean);
+  if(msg.length)toast(msg.join(' · '));
+  if(!early)S.spawnT=0;dirty=true;
+}
+
+function float(x,y,txt,col){S.fx.push({k:'txt',x,y,txt,col,life:1.1})}
+function hit(e,d,pierce){e.hp-=Math.max(1,d-(pierce?0:E[e.t].armor||0))}
+function splashAt(x,y,r,d,pierce){for(const e of S.en)if(Math.hypot(e.x-x,e.y-y)<=r)hit(e,d,pierce);S.fx.push({k:'boom',x,y,r,life:.35})}
+
+function update(dt){
+  S.t+=dt;
+  if(S.q.length){S.spawnT-=dt;if(S.spawnT<=0){const s=S.q.shift(),hp=Math.round(E[s.t].hp*hpMul(s.w)),[x,y]=posAt(0);S.en.push({t:s.t,hp,max:hp,d:0,slowT:0,slowF:0,x,y,dir:1});S.spawnT=s.gap}}
+  for(const e of S.en){
+    e.slowT-=dt;e.d+=E[e.t].spd*(e.slowT>0?1-e.slowF:1)*dt;
+    const[x,y,dx]=posAt(e.d);e.x=x;e.y=y;if(dx)e.dir=Math.sign(dx);
+    if(e.d>=TOTAL){e.gone=true;S.lives-=E[e.t].hurt||1;dirty=true}
+  }
+  for(const t of S.towers){
+    if(t.type==='pumpkin'||(drag&&drag.from===t&&drag.moved))continue;
+    const s=stat(t),x0=t.c+.5,y0=t.r+.5;t.cd-=dt;
+    if(t.cd>0)continue;
+    const inR=S.en.filter(e=>!e.gone&&e.hp>0&&Math.hypot(e.x-x0,e.y-y0)<=s.range);
+    if(!inR.length)continue;
+    t.cd=s.rate;t.kick=.15;inR.sort((a,b)=>b.d-a.d);const tg=inR[0];
+    if(t.type==='lavender'){for(const e of inR){hit(e,s.dmg);e.slowF=Math.max(e.slowT>0?e.slowF:0,s.slow);e.slowT=1.2}S.fx.push({k:'ring',x:x0,y:y0,r:s.range,life:.5,col:'#b9a4f0'})}
+    else if(t.type==='sun'){S.fx.push({k:'beam',x:x0,y:y0-.15,x2:tg.x,y2:tg.y,life:.25,w:t.lvl});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg):hit(tg,s.dmg)}
+    else if(t.type==='trap'){S.fx.push({k:'chomp',x:tg.x,y:tg.y,life:.3});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,1):hit(tg,s.dmg,1)}
+    else for(const e of inR.slice(0,s.multi||1))S.shots.push({x:x0,y:y0-.2,tg:e,tx:e.x,ty:e.y,dmg:s.dmg,splash:s.splash,col:T[t.type].col,spd:t.type==='pepper'?6:t.type==='dandy'?7:10,big:t.lvl});
+  }
+  for(const p of S.shots){
+    if(p.tg.hp>0&&!p.tg.gone){p.tx=p.tg.x;p.ty=p.tg.y}
+    const dx=p.tx-p.x,dy=p.ty-p.y,L=Math.hypot(dx,dy),m=p.spd*dt;
+    if(L<=m){p.done=true;if(p.splash)splashAt(p.tx,p.ty,p.splash,p.dmg);else if(p.tg.hp>0&&!p.tg.gone)hit(p.tg,p.dmg)}
+    else{p.x+=dx/L*m;p.y+=dy/L*m}
+  }
+  for(const e of S.en)if(e.hp<=0&&!e.gone){e.gone=true;const g=E[e.t].gold;S.gold+=g;dirty=true;float(e.x,e.y-.3,'+'+g,'#f2a03d');S.fx.push({k:'pop',x:e.x,y:e.y,life:.3,col:E[e.t].col})}
+  S.en=S.en.filter(e=>!e.gone);S.shots=S.shots.filter(p=>!p.done);
+  for(const f of S.fx){f.life-=dt;if(f.k==='txt')f.y-=dt*.6}
+  S.fx=S.fx.filter(f=>f.life>0);
+  for(const t of S.towers)t.kick=Math.max(0,(t.kick||0)-dt);
+  if(S.lives<=0){S.lives=0;end(false)}
+  else if(S.wave>=LAST&&!S.won&&!S.q.length&&!S.en.length){S.won=true;end(true)}
+}
+
+function end(win){
+  S.state=win?'won':'over';drag=null;
+  const first=win&&S.stage>cleared,got=win?4+S.stage*2+(first?5:0):Math.floor(S.wave/4);
+  meta.seeds+=got;saveMeta();
+  if(first){cleared=S.stage;try{localStorage.setItem('garden-cleared',cleared)}catch(e){}}
+  const seedTxt=`<p class="seeds">씨앗 +${got}${first?' (첫 클리어 보너스 포함)':''}</p>`;
+  if(win)showCard(`스테이지 ${S.stage} 클리어`,'정원을 지켜냈어요. 다음 스테이지는 길이 바뀌고 벌레가 더 단단해져요.',
+    [['다음 스테이지',()=>{reset(S.stage+1);hideCard()}],['이 판 계속하기 (끝없이)',()=>{S.state='play';hideCard()}],['식물 강화 · 스테이지 선택',menu]],seedTxt);
+  else showCard('정원이 털렸어요',`스테이지 ${S.stage}, 웨이브 ${S.wave}에서 멈췄어요.`,[['다시 하기',()=>{reset(S.stage);hideCard()}],['식물 강화 · 스테이지 선택',menu]],seedTxt);
+}
+
+/* ===== 그리기 (ART에 이미지가 있으면 이미지, 없으면 아래 기본 그림) ===== */
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
+function circ(x,y,r,f){cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=f;cx.fill()}
+function ell(x,y,a,b,rot,f){cx.beginPath();cx.ellipse(x,y,a,b,rot,0,7);cx.fillStyle=f;cx.fill()}
+function sprite(k,x,y,size,flip){const im=IMG[k];if(!im)return false;cx.save();cx.translate(x,y);if(flip<0)cx.scale(-1,1);cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();return true}
+function drawMap(){
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){cx.fillStyle=(r+c)%2?'#6f9a55':'#76a15b';cx.fillRect(c,r,1,1)}
+  for(const[x,y,k]of tuft){cx.strokeStyle='#5c8646';cx.lineWidth=.04;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-.06,y-.14);cx.moveTo(x+.05,y);cx.lineTo(x+.08,y-.12);cx.stroke();if(k===0)circ(x+.12,y-.1,.05,'#f4e3a1');if(k===1)circ(x-.1,y-.05,.045,'#f0b7c8')}
+  cx.lineCap='round';cx.lineJoin='round';
+  const line=(w,col)=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();PATH.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()};
+  line(.9,'#c9ad7a');line(.74,'#e6d2a3');
+  for(let i=0;i<TOTAL;i+=.9){const[x,y]=posAt(i+.3);circ(x+((i*13)%5-2)*.07,y+((i*7)%5-2)*.07,.035,'#cbb282')}
+  cx.fillStyle='#8a5a3b';for(let x=0;x<COLS;x+=.5)if(Math.abs(x+.25-exitX)>.6){rr(x+.08,ROWS-.22,.34,.22,.05);cx.fill()}
+}
+function vecPlant(type,b,kick){
+  if(type==='cactus'){rr(-.13,-.32+b,.26,.5,.13);cx.fillStyle='#5c9c52';cx.fill();rr(-.3,-.12+b,.12,.22,.06);cx.fill();rr(.18,-.2+b,.12,.22,.06);cx.fill();for(const[a,c]of[[-.05,-.2],[.05,-.05],[-.05,.05]])circ(a,c+b,.022,'#e9f3c7');circ(0,-.33+b,.05,'#f08fb0')}
+  if(type==='lavender'){cx.strokeStyle='#5f8a4e';cx.lineWidth=.04;for(const a of[-.12,0,.12]){cx.beginPath();cx.moveTo(a*.4,.1);cx.lineTo(a,-.2+b);cx.stroke();for(let k=0;k<4;k++)circ(a,-.2-k*.06+b,.055-k*.008,k%2?'#b8a3ee':'#9178d4')}}
+  if(type==='pumpkin'){ell(0,-.05,.26,.2,0,'#e98a35');ell(-.1,-.05,.1,.19,0,'#f39b45');ell(.1,-.05,.1,.19,0,'#d97a2b');rr(-.03,-.3,.06,.1,.02);cx.fillStyle='#5f8a4e';cx.fill();ell(.1,-.27,.08,.04,.4,'#6fae5f')}
+  if(type==='pepper'){circ(0,-.08+b,.22,'#4f8a43');for(const s of[-1,1])ell(s*.1,-.02+b,.07,.16,s*.3,'#e2553f');circ(-.02,-.27+b,.04,'#3e7036')}
+  if(type==='dandy'){cx.strokeStyle='#5f8a4e';cx.lineWidth=.04;cx.beginPath();cx.moveTo(0,.1);cx.lineTo(0,-.18);cx.stroke();circ(0,-.26+b,.2,'#f6f4ea');cx.strokeStyle='#d8d4c2';cx.lineWidth=.015;for(let k=0;k<12;k++){const a=k/12*6.283;cx.beginPath();cx.moveTo(0,-.26+b);cx.lineTo(Math.cos(a)*.19,-.26+b+Math.sin(a)*.19);cx.stroke()}circ(0,-.26+b,.04,'#c9b98a')}
+  if(type==='sun'){cx.strokeStyle='#5f8a4e';cx.lineWidth=.05;cx.beginPath();cx.moveTo(0,.1);cx.lineTo(0,-.2);cx.stroke();for(let k=0;k<10;k++){const a=k/10*6.283+S.t*.3;circ(Math.cos(a)*.17,-.25+Math.sin(a)*.17+b,.08,'#f2c230')}circ(0,-.25+b,.12,'#7b4a2a')}
+  if(type==='trap'){const o=.12+kick*.6;for(const s of[-1,1]){cx.save();cx.translate(0,-.1);cx.rotate(s*o);ell(s*.02,-.1,.2,.11,0,'#6aa356');ell(s*.02,-.09,.15,.06,0,'#c9474f');cx.fillStyle='#e8f0c8';for(let k=-2;k<=2;k++){cx.beginPath();cx.moveTo(k*.07-.02,-.1-s*.1);cx.lineTo(k*.07,-.1-s*.17);cx.lineTo(k*.07+.02,-.1-s*.1);cx.fill()}cx.restore()}}
+  cx.fillStyle='#c46a43';cx.beginPath();cx.moveTo(-.22,.08);cx.lineTo(.22,.08);cx.lineTo(.16,.36);cx.lineTo(-.16,.36);cx.fill();rr(-.25,.04,.5,.09,.03);cx.fillStyle='#d98157';cx.fill();
+}
+function drawPlant(type,lvl,x,y,kick){
+  const b=-kick*.4,sc=SC[lvl-1];
+  ell(x,y+.36,.3*sc,.08*sc,0,'#0003');
+  cx.save();cx.translate(x,y+.38);cx.scale(sc,sc);cx.translate(0,-.38);
+  if(lvl>=3){const a=cx.globalAlpha;cx.globalAlpha=a*(lvl===LV?.35+.1*Math.sin(S.t*3):.2);circ(0,-.12,.4,lvl===LV?'#ffe08a':'#fff3b0');cx.globalAlpha=a}
+  if(!sprite(type,0,b,.9))vecPlant(type,b,kick);
+  for(let k=0;k<lvl;k++)circ(-(lvl-1)*.04+k*.08,.24,.03,lvl===LV?'#ffd75e':'#f7e4b5');
+  cx.restore();
+}
+function eyes(x,y,s,dir){for(const o of[-1,1]){circ(x+dir*.04+o*s*.55,y,s*.42,'#fff');circ(x+dir*.06+o*s*.55,y+.005,s*.22,'#2b2018')}}
+function vecEnemy(e,b,x,y,d,fl){
+  if(e.t==='cater'){for(let k=3;k>=0;k--)circ(x-d*k*.11,y+(k%2)*.03,.12-k*.012,k?'#a9d06c':b.col);eyes(x+d*.03,y-.04,.055,d)}
+  if(e.t==='aphid'){circ(x,y,b.r,b.col);eyes(x+d*.06,y-.04,.07,d)}
+  if(e.t==='snail'){ell(x+d*.05,y+.14,.34,.11,0,'#e8cfae');circ(x-d*.06,y-.02,.24,'#b07b52');cx.strokeStyle='#e6c7a0';cx.lineWidth=.04;cx.beginPath();cx.arc(x-d*.06,y-.02,.12,0,5);cx.stroke();eyes(x+d*.3,y,.06,d)}
+  if(e.t==='moth'){const f=.55+.45*fl;for(const s of[-1,1])ell(x+s*.16*f,y-.05,.17*f,.13,s*.4,'#f3ead7');circ(x,y,.1,'#b8a586');eyes(x+d*.03,y-.04,.05,d)}
+  if(e.t==='ant'){for(let k=1;k>=-1;k--)circ(x+d*k*.13,y,k?.09:.07,b.col);eyes(x+d*.15,y-.03,.045,d)}
+  if(e.t==='beetle'){ell(x,y,.3,.25,0,b.col);cx.strokeStyle='#2b3f57';cx.lineWidth=.03;cx.beginPath();cx.moveTo(x-d*.1,y-.24);cx.lineTo(x-d*.1,y+.24);cx.stroke();circ(x+d*.24,y,.13,'#2f4560');eyes(x+d*.28,y-.03,.06,d)}
+  if(e.t==='stag'){cx.strokeStyle='#3a2418';cx.lineWidth=.06;for(const s of[-1,1]){cx.beginPath();cx.moveTo(x+d*.3,y+s*.05);cx.quadraticCurveTo(x+d*.55,y+s*.2,x+d*.52,y);cx.stroke()}ell(x,y,.33,.27,0,b.col);ell(x-d*.05,y-.08,.2,.07,0,'#7a5640');circ(x+d*.26,y,.14,'#432a1d');eyes(x+d*.28,y-.04,.06,d)}
+  if(e.t==='wasp'){for(const s of[-1,1])ell(x-d*.02,y-.2,.08,.18*(.6+.4*fl),s*.6,'#e8f2f7cc');ell(x,y,.28,.18,0,b.col);cx.fillStyle='#3a2e1f';for(const k of[-.1,.06])cx.fillRect(x-d*k-.035,y-.17,.07,.34);circ(x+d*.24,y,.11,'#3a2e1f');eyes(x+d*.27,y-.03,.055,d)}
+  if(b.boss){const s=b.r/.46;circ(x,y,b.r,b.col);circ(x+d*.1*s,y+.1*s,.2*s,'#a88a7a');circ(x+d*.32*s,y+.02*s,.07*s,'#f08fa0');eyes(x+d*.12*s,y-.12*s,.08*s,d);for(const k of[-1,1])ell(x+k*.3*s,y+.32*s,.12*s,.07*s,0,'#f2d7c8');if(e.t==='king'){cx.strokeStyle='#d9c08a';cx.lineWidth=.04;cx.beginPath();cx.arc(x,y,b.r-.02,3.7,5.7);cx.stroke()}}
+}
+function drawEnemy(e){
+  const b=E[e.t],x=e.x,d=e.dir,y=e.y+Math.sin(S.t*10+e.d*3)*.02,fl=Math.abs(Math.sin(S.t*14+e.d));
+  ell(x,e.y+b.r*.8,b.r*.9,b.r*.25,0,'#0003');
+  if(e.slowT>0){cx.strokeStyle='#b9a4f0aa';cx.lineWidth=.04;cx.beginPath();cx.arc(x,y,b.r+.06,0,7);cx.stroke()}
+  if(!sprite(e.t,x,y,b.r*2.4,d))vecEnemy(e,b,x,y,d,fl);
+  if(e.hp<e.max){const w=Math.max(.4,b.r*2);rr(x-w/2,e.y-b.r-.16,w,.07,.035);cx.fillStyle='#0007';cx.fill();rr(x-w/2,e.y-b.r-.16,w*Math.max(0,e.hp/e.max),.07,.035);cx.fillStyle=e.hp/e.max>.4?'#9be07a':'#f08a5d';cx.fill()}
+}
+function rangeCircle(c,r,rg,col){cx.fillStyle=col+'22';cx.beginPath();cx.arc(c+.5,r+.5,rg||.5,0,7);cx.fill();cx.strokeStyle=col+'88';cx.lineWidth=.03;cx.stroke()}
+function draw(){
+  cx.setTransform(dpr*tile,0,0,dpr*tile,0,0);
+  drawMap();
+  const sel=S.sel;
+  if(sel){cx.strokeStyle='#fff9';cx.lineWidth=.05;rr(sel.c+.04,sel.r+.04,.92,.92,.15);cx.stroke();rangeCircle(sel.c,sel.r,stat(towerAt(sel.c,sel.r)).range,'#ffffff')}
+  const dl=drag&&drag.moved&&dragLvl();
+  if(dl)for(const t of S.towers)if(t!==drag.from&&t.type===drag.type&&t.lvl===dl&&t.lvl<LV){cx.strokeStyle='#ffd75e';cx.lineWidth=.07;rr(t.c+.06,t.r+.06,.88,.88,.18);cx.stroke()}
+  [...S.towers].sort((a,b)=>a.r-b.r).forEach(t=>{const ghost=dl&&drag.from===t;if(ghost)cx.globalAlpha=.3;drawPlant(t.type,t.lvl,t.c+.5,t.r+.5,t.kick||0);cx.globalAlpha=1});
+  [...S.en].sort((a,b)=>a.y-b.y).forEach(drawEnemy);
+  if(dl&&drag.c!=null){const v=dropKind(),lv=v==='merge'?dl+1:dl;rangeCircle(drag.c,drag.r,stat({type:drag.type,lvl:lv}).range,v==='bad'?'#ff6060':v==='merge'?'#ffd75e':'#ffffff');cx.globalAlpha=.8;drawPlant(drag.type,lv,drag.c+.5,drag.r+.5,0);cx.globalAlpha=1}
+  for(const p of S.shots)circ(p.x,p.y,(p.splash?.09:.06)*(1+(p.big-1)*.2),p.col);
+  for(const f of S.fx){
+    cx.globalAlpha=Math.min(1,f.life*3);
+    if(f.k==='ring'){cx.strokeStyle=f.col;cx.lineWidth=.05;cx.beginPath();cx.arc(f.x,f.y,f.r*(1-f.life),0,7);cx.stroke()}
+    if(f.k==='beam'){cx.strokeStyle='#fff3b0';cx.lineWidth=(.08+.04*f.w)*f.life*4;cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo(f.x2,f.y2);cx.stroke()}
+    if(f.k==='boom')circ(f.x,f.y,f.r*(1-f.life*2),'#ff9a5a66');
+    if(f.k==='chomp'){cx.strokeStyle='#c9474f';cx.lineWidth=.07;cx.beginPath();cx.arc(f.x,f.y,.25+.3*(.3-f.life),0,7);cx.stroke()}
+    if(f.k==='pop')circ(f.x,f.y,(f.r||.4)*(1-f.life*3),f.col);
+    if(f.k==='star'){cx.strokeStyle='#ffd75e';cx.lineWidth=.08;cx.beginPath();cx.arc(f.x,f.y,1.2*(1-f.life/.6),0,7);cx.stroke()}
+    if(f.k==='txt'){cx.save();cx.setTransform(dpr,0,0,dpr,0,0);cx.font=Math.round(tile*.36)+'px "Do Hyeon",sans-serif';cx.textAlign='center';cx.fillStyle='#0008';cx.fillText(f.txt,f.x*tile+1,f.y*tile+1);cx.fillStyle=f.col;cx.fillText(f.txt,f.x*tile,f.y*tile);cx.restore()}
+    cx.globalAlpha=1;
+  }
+}
+
+/* ===== 조작: 끌어다 심기, 같은 식물·같은 단계끼리 겹치면 합체, 빈 칸으로 끌면 옮기기 ===== */
+const towerAt=(c,r)=>S.towers.find(t=>t.c===c&&t.r===r);
+const inGrid=(c,r)=>c>=0&&r>=0&&c<COLS&&r<ROWS;
+const canPlace=(c,r)=>inGrid(c,r)&&!onPath.has(c+','+r)&&!towerAt(c,r);
+const open=k=>T[k].at<=Math.max(1,S.wave);
+const dragLvl=()=>drag.from?drag.from.lvl:1;
+function dropKind(){
+  const t=towerAt(drag.c,drag.r);
+  if(t&&t!==drag.from)return t.type===drag.type&&t.lvl===dragLvl()&&t.lvl<LV?'merge':'bad';
+  if(t===drag.from&&t)return 'same';
+  return canPlace(drag.c,drag.r)?'place':'bad';
+}
+function plant(type,c,r){
+  const d=T[type];if(!canPlace(c,r))return false;
+  if(S.gold<d.cost){toast('코인이 모자라요');return false}
+  S.gold-=d.cost;S.towers.push({type,c,r,lvl:1,cd:0,spent:d.cost});S.fx.push({k:'pop',x:c+.5,y:r+.5,life:.3,col:'#ffffff55'});dirty=true;return true;
+}
+function merge(src,dst){
+  if(!src){if(S.gold<T[dst.type].cost){toast('코인이 모자라요');return}S.gold-=T[dst.type].cost;dst.spent+=T[dst.type].cost}
+  else{dst.spent+=src.spent;S.towers=S.towers.filter(x=>x!==src)}
+  dst.lvl++;dst.cd=0;S.fx.push({k:'star',x:dst.c+.5,y:dst.r+.5,life:.6},{k:'pop',x:dst.c+.5,y:dst.r+.5,life:.3,col:'#ffe08a',r:.9});
+  float(dst.c+.5,dst.r-.1,dst.lvl===LV?`거대 ${T[dst.type].name}!`:`합체! ${dst.lvl}단계`,'#ffe08a');
+  if(dst.lvl===LV)toast(`거대 ${T[dst.type].name}: ${T[dst.type].giant.txt}`);
+  S.sel={c:dst.c,r:dst.r};dirty=true;
+}
+function tileAt(ev,lift){const b=cv.getBoundingClientRect();return[Math.floor((ev.clientX-b.left)/tile),Math.floor((ev.clientY-b.top-lift)/tile)]}
+cv.addEventListener('pointerdown',ev=>{
+  if(S.state!=='play'||drag||!$('ov').hidden)return;
+  const[c,r]=tileAt(ev,0),t=towerAt(c,r);
+  if(t){drag={type:t.type,from:t,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};return}
+  if(S.arm)plant(S.arm,c,r);
+  S.arm=null;S.sel=null;dirty=true;
+});
+addEventListener('pointermove',ev=>{if(!drag)return;if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>10)drag.moved=true;
+  if(drag.moved){const[c,r]=tileAt(ev,ev.pointerType==='mouse'?0:tile*.8);drag.c=inGrid(c,r)?c:null;drag.r=r}});
+addEventListener('pointerup',()=>{if(!drag)return;const d=drag,k=d.moved&&d.c!=null?dropKind():null;
+  if(!d.moved){if(d.from){if(S.arm&&S.arm===d.from.type&&d.from.lvl===1&&d.from.lvl<LV)merge(null,d.from);else S.sel=S.sel&&S.sel.c===d.from.c&&S.sel.r===d.from.r?null:{c:d.from.c,r:d.from.r};S.arm=null}else{S.arm=S.arm===d.type?null:d.type;S.sel=null}}
+  else if(k==='merge')merge(d.from,towerAt(d.c,d.r));
+  else if(k==='place'){if(d.from){d.from.c=d.c;d.from.r=d.r;S.sel={c:d.c,r:d.r}}else plant(d.type,d.c,d.r)}
+  else if(k==='bad'&&towerAt(d.c,d.r))toast('같은 식물, 같은 단계끼리만 합칠 수 있어요');
+  drag=null;dirty=true});
+addEventListener('pointercancel',()=>{drag=null});
+
+function btn(html,cls,fn){const b=document.createElement('button');b.className=cls||'';b.innerHTML=html;if(fn)b.onclick=fn;return b}
+function panel(){
+  const info=$('info'),box=$('btns'),t=S.sel&&towerAt(S.sel.c,S.sel.r);
+  if(S.sel&&!t)S.sel=null;
+  const key=t?'t'+S.sel.c+','+S.sel.r:'tray'+Math.max(1,S.wave);
+  if(key!==pkey){pkey=key;box.innerHTML='';
+    if(t){box.className='row two';
+      box.append(btn('<span class="n">팔기</span><span class="c" id="sc"></span>','',()=>{S.gold+=Math.round(t.spent*.7);S.towers=S.towers.filter(x=>x!==t);S.sel=null;dirty=true}));
+      box.append(btn('<span class="n">닫기</span>','',()=>{S.sel=null;dirty=true}));
+    }else{box.className='row';
+      for(const k in T){const d=T[k],b=btn(`<i style="background:${d.col}"></i><span><span class="n">${d.name}</span><span class="c">${open(k)?d.cost+' · ★'+star(k):'W'+d.at+' 열림'}</span></span>`,'seed');b.dataset.k=k;
+        b.onpointerdown=ev=>{if(S.state!=='play')return;if(!open(k)){toast(`${d.name}은(는) 웨이브 ${d.at}부터 심을 수 있어요`);return}ev.preventDefault();drag={type:k,from:null,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};S.sel=null};
+        box.append(b)}
+    }
+  }
+  if(t){const s=stat(t),d=T[t.type];
+    info.innerHTML=`<b>${t.lvl===LV?'거대 ':''}${d.name} ${t.lvl}단계 ★${star(t.type)}</b> · `+(s.income?`웨이브마다 코인 +${s.income}`:`공격 ${Math.round(s.dmg)} · 사거리 ${s.range.toFixed(1)}`+(s.slow?` · 감속 ${Math.round(s.slow*100)}%`:'')+(s.multi?` · ${s.multi}마리 동시`:'')+(d.pierce?' · 껍질 무시':'')+(s.splash?' · 범위':''))+(t.lvl<LV?' · 같은 단계와 겹치면 합체':` · ${d.giant.txt}`);
+    $('sc').textContent='+'+Math.round(t.spent*.7);
+  }else{
+    for(const b of box.children){const k=b.dataset.k;b.classList.toggle('lock',!open(k));b.classList.toggle('poor',open(k)&&S.gold<T[k].cost);b.classList.toggle('arm',S.arm===k)}
+    const a=S.arm&&T[S.arm];
+    info.innerHTML=a?`<b>${a.name}</b> · ${a.desc} · 빈 칸이나 같은 1단계 ${a.name}을 누르세요`:S.wave?`다음 웨이브 ${S.wave+1}: ${preview(S.wave+1)}`:'식물을 끌어다 심고, 같은 식물끼리 겹치면 합체해요';
+  }
+}
+function preview(w){const c={};for(const s of makeWave(w))c[s.t]=(c[s.t]||0)+1;return Object.entries(c).map(([k,n])=>E[k].name+' '+n).join(', ')}
+let last={};
+function hud(){
+  const v={lives:S.lives,gold:S.gold,wave:S.won?S.wave:S.wave+'/'+LAST};
+  for(const k in v)if(last[k]!==v[k]){$(k).textContent=v[k];last[k]=v[k]}
+  const g=(S.q.length||S.en.length)?'미리 부르면 +10':S.wave?'준비되면 눌러요':'시작!';if(last.go!==g)$('goSub').textContent=last.go=g;
+  $('go').classList.toggle('idle',S.state==='play'&&!S.q.length&&!S.en.length);
+}
+$('go').onclick=startWave;
+$('spd').onclick=()=>{S.speed=S.speed%3+1;$('spd').firstChild.textContent=S.speed+'배속'};
+$('pause').onclick=()=>{S.paused=!S.paused;$('pause').firstChild.textContent=S.paused?'계속':'일시정지'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!S.paused&&(S.q.length||S.en.length))$('pause').click()});
+
+function showCard(h,p,btns,extra){
+  $('card').innerHTML=`<h1>${h}</h1><p>${p}</p>${extra||''}`;
+  btns.forEach(([l,fn],i)=>{const b=btn(l,i?'':'main',fn);if(i)b.style.cssText='width:100%;margin-top:6px';$('card').append(b)});
+  $('ov').hidden=false;
+}
+function hideCard(){$('ov').hidden=true;dirty=true}
+function menu(){
+  S.state='menu';
+  showCard('해질녘 정원 지키기','저녁마다 벌레가 정원으로 몰려와요. 스테이지마다 20웨이브를 막아내세요.',[],
+    `<ul><li>스테이지를 깨면 씨앗을 얻고, 씨앗으로 식물을 1~5성까지 미리 강화할 수 있어요</li><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li><b>같은 식물, 같은 단계</b>끼리 끌어다 겹치면 합체해서 커져요. 4단계는 거대 식물로 특수 효과가 생겨요</li><li>심은 식물을 빈 칸으로 끌면 옮겨져요</li><li>스테이지가 오를수록 길이 바뀌고 벌레가 단단해져요</li></ul><div class="stages" id="stg-list"></div>`);
+  const n=Math.max(STAGES.length,cleared+1);
+  for(let s=1;s<=n;s++){const b=btn('스테이지 '+s,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
+  const g=btn(`식물 강화 (씨앗 ${meta.seeds})`,'main',garden);$('card').append(g);
+}
+function garden(){
+  S.state='menu';
+  showCard('식물 강화','스테이지를 깨고 모은 씨앗으로 식물을 미리 키워요. 1성 오를 때마다 공격·수확 +15%, 사거리 +0.1.',[['돌아가기',menu]],`<p class="seeds">씨앗 ${meta.seeds}</p><div class="plist" id="plist"></div>`);
+  for(const k in T){const d=T[k],n=star(k),cost=STAR_COST[n-1],row=document.createElement('div');row.className='prow';
+    row.innerHTML=`<i style="background:${d.col}"></i><span><b>${d.name} <span class="st">${stars(n)}</span></b><small>${d.desc}</small></span>`;
+    const b=btn(n>=MAXSTAR?'최대':`<span class="n">강화</span><span class="c">씨앗 ${cost}</span>`,'',()=>{if(meta.seeds<cost)return;meta.seeds-=cost;meta.star[k]=n+1;saveMeta();pkey='';garden()});
+    b.disabled=n>=MAXSTAR||meta.seeds<cost;row.append(b);$('plist').append(row)}
+}
+
+let prev=0,acc=0;
+function loop(ts){
+  const dt=Math.min(.05,(ts-prev)/1000||0);prev=ts;
+  if(S.state==='play'&&!S.paused&&$('ov').hidden)for(let i=0;i<S.speed;i++)update(dt);
+  acc+=dt;if(dirty||acc>.25){panel();dirty=false;acc=0}
+  hud();draw();requestAnimationFrame(loop);
+}
+reset(Math.min(cleared+1,STAGES.length));fit();menu();
+requestAnimationFrame(loop);
+window.__G={meta,garden,menu,get S(){return S},update,startWave,T,E,makeWave,stat,plant,merge,reset};
+}
+</script>
+</body>
+</html>
