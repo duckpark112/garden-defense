@@ -44,7 +44,7 @@ button:disabled{opacity:.42}
 #go{background:var(--acc);color:#2a1a08}
 #go.idle{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 5px #f2a03d66}}
 #go .n{font-size:18px}#go .c{color:#5a3a10}
-#ov{position:absolute;inset:0;display:flex;background:#132018e6;border-radius:14px;padding:16px;overflow:auto}
+#ov{position:absolute;inset:0;display:flex;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#132018e6;border-radius:14px;padding:16px;overflow:auto}
 #ov[hidden]{display:none}
 .card{max-width:340px;width:100%;text-align:center;margin:auto}
 .card h1{font:36px/1.05 "Do Hyeon",sans-serif;font-weight:400;margin:0 0 10px;color:var(--acc);text-wrap:balance}
@@ -61,6 +61,8 @@ button:disabled{opacity:.42}
 .prow small{color:var(--dim);font-size:12px}
 .prow .st{color:#ffd75e;letter-spacing:1px}
 .prow button{min-height:44px;padding:4px 10px;background:#4d7a55}
+.back{position:sticky;top:-16px;z-index:2;margin:-16px -4px 8px;padding:12px 4px 8px;background:#132018;display:flex;justify-content:space-between;align-items:center}
+.back button{min-height:44px;padding:4px 14px;background:#4d7a55;font:17px "Do Hyeon",sans-serif;flex-direction:row}
 .card .seeds{font:20px "Do Hyeon",sans-serif;color:#ffd75e;margin:0 0 4px}
 #toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#f2a03d;color:#2a1a08;font:17px "Do Hyeon",sans-serif;padding:6px 14px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
 #toast.on{opacity:1}
@@ -420,7 +422,9 @@ function menu(){
 }
 function garden(){
   S.state='menu';
-  showCard('식물 강화','스테이지를 깨고 모은 씨앗으로 식물을 미리 키워요. 1성 오를 때마다 공격·수확 +15%, 사거리 +0.1.',[['돌아가기',menu]],`<p class="seeds">씨앗 ${meta.seeds}</p><div class="plist" id="plist"></div>`);
+  showCard('식물 강화','스테이지를 깨고 모은 씨앗으로 식물을 미리 키워요. 1성 오를 때마다 공격·수확 +15%, 사거리 +0.1.',[['돌아가기',menu]],`<div class="plist" id="plist"></div>`);
+  const top=document.createElement('div');top.className='back';top.innerHTML=`<span class="seeds" style="font:20px 'Do Hyeon',sans-serif;color:#ffd75e">씨앗 ${meta.seeds}</span>`;
+  top.prepend(btn('← 닫기','',menu));$('card').prepend(top);$('ov').scrollTop=0;
   for(const k in T){const d=T[k],n=star(k),cost=STAR_COST[n-1],row=document.createElement('div');row.className='prow';
     row.innerHTML=`<i style="background:${d.col}"></i><span><b>${d.name} <span class="st">${stars(n)}</span></b><small>${d.desc}</small></span>`;
     const b=btn(n>=MAXSTAR?'최대':`<span class="n">강화</span><span class="c">씨앗 ${cost}</span>`,'',()=>{if(meta.seeds<cost)return;meta.seeds-=cost;meta.star[k]=n+1;saveMeta();pkey='';garden()});
