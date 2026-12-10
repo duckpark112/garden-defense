@@ -181,6 +181,16 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 대표 캐릭터 */
 #say{position:absolute;left:10px;right:10px;top:8px;z-index:7;display:flex;align-items:flex-end;gap:4px;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s}
 #say.on{opacity:1;transform:none}
+/* 게임을 멈추는 설명: 화면 가운데에 크게, 누르면 닫힘 */
+#say.stop{pointer-events:auto;top:0;bottom:0;transform:none;flex-direction:column;align-items:center;justify-content:center;gap:0}
+#say.stop::before{content:'';position:fixed;inset:0;background:#0007;z-index:-1}
+#say.stop img{width:120px;height:120px}
+#say.stop span{margin:0;font-size:18px;line-height:1.5;padding:14px 18px;border-radius:18px;border-width:3px;text-align:center;max-width:320px}
+#say em{display:block;font-style:normal;font-size:13px;color:#b07a3a;margin-top:8px;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.35}}
+#panel.hl,#go.hl{position:relative;z-index:8;animation:hlg 1s infinite}
+#panel.hl::after,#go.hl::after{content:'⬇';position:absolute;left:50%;top:-44px;margin-left:-16px;font-size:32px;color:#ffd75e;text-shadow:0 2px 0 #7a4f2a;animation:hla .7s infinite alternate}
+@keyframes hlg{50%{box-shadow:0 0 0 4px #ffd75e,0 0 22px 6px #ffd75ecc}}
+@keyframes hla{to{transform:translateY(8px)}}
 #say img{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 2px #0004)}
 #say span{background:#fff8e6;border:2px solid #7a4f2a;border-radius:14px 14px 14px 4px;padding:6px 10px;font:14px/1.35 "Gowun Dodum",sans-serif;color:#4a2f16;box-shadow:0 3px 0 #7a4f2a55;margin-bottom:22px}
 .cch{display:block;width:110px;height:110px;object-fit:contain;margin:0 auto -4px;filter:drop-shadow(0 3px 3px #0005);animation:cbob 2s ease-in-out infinite}
@@ -467,7 +477,7 @@ let PAT={};
 const pat=(k,tiles)=>PAT[k]||(PAT[k]=(()=>{const p=cx.createPattern(IMG[k],'repeat');p.setTransform(new DOMMatrix([tiles/IMG[k].width,0,0,tiles/IMG[k].width,0,0]));return p})());
 
 function reset(stage){
-  S={stage,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,item:null,glues:[],boost:0,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
+  sayQ=[];$('say')?.classList?.remove('on','stop');S={stage,hold:0,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,item:null,glues:[],boost:0,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
   const D=sdef(stage);loadMap(stageLayout(stage),stageBg(stage),D.lay==='fit'?STAGE_FIT[1]:null);S.rr=0;S.gold+=80*ROUTES.filter(r=>!r.burrow).length-80;
   S.peakT=0;S.sold=0;S.usedItem=0;S.madeGiant=0;S.rocks=[];const L=D.lim||{};if(L.half)S.gold=Math.round(S.gold/2);
   if(L.rock){let sd=stage*131;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,c=[];for(let r=1;r<ROWS-1;r++)for(let q=1;q<COLS-1;q++)if(canPlace(q,r)&&[...onPath].some(k=>{const[x,y]=k.split(',').map(Number);return Math.abs(x-q)+Math.abs(y-r)===1}))c.push([q,r]);
@@ -487,7 +497,14 @@ const stageRO=new ResizeObserver(fit);stageRO.observe($('stage'));
 
 let toastT;
 /* 대표 캐릭터 말풍선: art/char_<이름>.webp */
-let sayT;function say(ch,m,ms){const el=$('say'),[im,tx]=el.children;if(!tx)return;im.src='art/char_'+ch+'.webp';tx.innerHTML=m;el.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>el.classList.remove('on'),ms||3200)}
+let sayT,sayQ=[];function say(ch,m,ms,stop){const el=$('say'),[im,tx]=el.children;if(!tx)return;
+  /* stop: 전투가 진행 중이면 게임을 멈추고, 화면을 누르면 닫히며 다시 진행 */
+  /* stop에 버튼 id를 주면 그 버튼을 반짝이며 화살표로 짚어 줌 */
+  const tg=typeof stop==='string'?stop:null;stop=stop&&S.state==='play'&&$('ov').hidden;
+  if(S.hold){if(stop)sayQ.push([ch,m,ms,tg||stop]);return}
+  im.src='art/char_'+ch+'.webp';tx.innerHTML=m+(stop?'<em>화면을 누르면 계속 ▶</em>':'');el.classList.add('on');el.classList.toggle('stop',!!stop);clearTimeout(sayT);
+  if(stop){S.hold=1;if(tg)$(tg)?.classList.add('hl')}else sayT=setTimeout(()=>el.classList.remove('on'),ms||3200)}
+function sayClose(){const el=$('say');el.classList.remove('on','stop');S.hold=0;document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));const q=sayQ.shift();if(q)setTimeout(()=>say(...q),250)}
 const chImg=ch=>charImg(ch);
 function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400)}
 
@@ -500,10 +517,10 @@ function startWave(){
   float(COLS/2,ROWS/2,'+'+bonus+' 웨이브 보너스','#f2a03d');
   for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d');if(t.lvl===LV&&S.lives<20){S.lives++;float(t.c+.5,t.r-.4,'생명 +1','#9be07a')}}
   const newE=Object.keys(E).filter(k=>E[k].at===S.wave&&bugOn(k)).map(k=>`${E[k].name}(약점 ${EL[weakOf(k)].name}${AB[k]?', '+AB[k]:''})`);
-  const ru=rule(),lt=layTxt(S.stage);if(S.wave===1&&S.stage>1)say('cactus_happy',ru.i+' '+ru.n+': '+ru.txt+(lt?'<br>'+lt:''));
+  const ru=rule(),lt=layTxt(S.stage);if(S.wave===1&&S.stage>1)say('cactus_happy',ru.i+' '+ru.n+': '+ru.txt+(lt?'<br>'+lt:''),0,1);
   const boss=S.wave%10===0?(S.wave%20===0?`두더지 대장(약점 ${EL[weakOf('king')].name})`:`두더지(약점 ${EL[weakOf('mole')].name})`):'';
   const msg=[newE.length&&'새 벌레: '+newE.join(', '),boss&&'보스 웨이브! '+boss+(S.stage>=3?' + 대장 벌레':'')+' 출현',S.wave===1&&S.stage>1&&stageBugs(S.stage).length&&'이번 스테이지 새 벌레: '+stageBugs(S.stage).join(', ')].filter(Boolean);
-  if(msg.length)setTimeout(()=>say('cactus_surprise',msg.join('<br>'),4000),S.wave===1&&S.stage>1?3300:0);
+  if(msg.length)setTimeout(()=>say('cactus_surprise',msg.join('<br>'),4000,1),S.wave===1&&S.stage>1?3300:0);
   if(!early)S.spawnT=0;dirty=true;
 }
 
@@ -752,7 +769,7 @@ function plant(type,c,r){
   if(!allowed(type)){toast(`이번 판은 ${limTxt(L)}`);return false}
   if(L.cap&&S.towers.length>=L.cap){toast(`이번 판은 식물 최대 ${L.cap}개 (합체로 키워요)`);return false}
   if(S.gold<d.cost){toast('코인이 모자라요');return false}
-  S.gold-=d.cost;S.towers.push({type,c,r,lvl:1,cd:0,spent:d.cost});S.peakT=Math.max(S.peakT,S.towers.length);if(S.stage===1&&(meta.guide||{}).b1===1){guide(2);setTimeout(()=>guide(3),7200)}S.fx.push({k:'pop',x:c+.5,y:r+.5,life:.3,col:'#ffffff55'});dirty=true;return true;
+  S.gold-=d.cost;S.towers.push({type,c,r,lvl:1,cd:0,spent:d.cost});S.peakT=Math.max(S.peakT,S.towers.length);if(S.stage===1&&(meta.guide||{}).b1===1){guide(2);guide(3)}/* 3번은 2번을 닫으면 바로 이어서 */S.fx.push({k:'pop',x:c+.5,y:r+.5,life:.3,col:'#ffffff55'});dirty=true;return true;
 }
 function merge(src,dst){
   if(!src){if(S.gold<T[dst.type].cost){toast('코인이 모자라요');return}S.gold-=T[dst.type].cost;dst.spent+=T[dst.type].cost}
@@ -897,7 +914,7 @@ function playStory(id,done){const st=STORY[id];(meta.story=meta.story||{})[id]=1
 const GUIDE=['cat_stand','아래 식물 카드를 <b>꾹 눌러</b> 길 옆 풀밭에 <b>끌어다 놓으면</b> 심어져요!',
   'cactus_happy','심은 식물은 가까이 온 벌레를 <b>자동으로 공격</b>해요. 식물 아이콘 색이 벌레 머리 위 <b>약점</b>과 같으면 더 아파요!',
   'cactus_surprise','벌레가 길 끝까지 가면 <b>생명</b>이 줄어요. 준비되면 <b>다음 웨이브</b>를 눌러 막아 봐요!'];
-function guide(n){const g=meta.guide=meta.guide||{};if(g.b1>=n||S.stage!==1)return;g.b1=n;saveMeta();say(GUIDE[n*2-2],GUIDE[n*2-1],7000)}
+function guide(n){const g=meta.guide=meta.guide||{};if(g.b1>=n||S.stage!==1)return;g.b1=n;saveMeta();say(GUIDE[n*2-2],GUIDE[n*2-1],7000,[0,'panel',1,'go'][n])}
 /* ===================== 기능 해금 =====================
    at = 이 스테이지 번호(1-1=1, 1-10=10)를 처음 깨면 열려요. 숫자만 바꾸면 조건이 바뀌어요.
    keep(): 이미 쓰고 있던 저장 데이터면 잠그지 않음. intro: 처음 열릴 때 한 번 보여줄 안내 */
@@ -988,10 +1005,11 @@ function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;$('fsun').
 let prev=0,acc=0;
 function loop(ts){
   const dt=Math.min(.05,(ts-prev)/1000||0);prev=ts;
-  if(S.state==='play'&&$('ov').hidden)for(let i=0;i<S.speed;i++)update(dt);
+  if(S.state==='play'&&$('ov').hidden&&!S.hold)for(let i=0;i<S.speed;i++)update(dt);
   acc+=dt;if(dirty||acc>.25){panel();dirty=false;acc=0}
   hud();draw();requestAnimationFrame(loop);
 }
+$('say').onclick=()=>{if(S.hold)sayClose()};
 reset(cleared+1);fit();menu();
 {/* 그림을 다 불러오면 시작 버튼이 켜져요 (최대 6초). 그동안 애벌레가 기어가요 */
   const ready=()=>{const b=$('startBtn');if(!b||!b.disabled)return;b.disabled=false;b.textContent='시작하기';$('crawl').classList.add('done')};
