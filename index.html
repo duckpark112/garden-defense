@@ -344,7 +344,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 </div>
 <script>
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
-const BUILD='12.10-k';
+const BUILD='12.10-l';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -953,8 +953,8 @@ function menu(tab){
       h+=`<div class="nlab ${side}" style="left:${x/3}%;top:${y/H*100}%;max-width:calc(${side==='r'?100-x/3:x/3}% - 48px)"><b>${chName(st)} ${ru.i} ${ru.n}</b>${layTxt(st)?`<span class="pv">${layTxt(st)}</span>`:''}${limTxt(sdef(st).lim)?`<span class="lim">⚠️ ${limTxt(sdef(st).lim)}</span>`:''}<span class="ms">${(meta.mis||{})[st]?'✅':'🎯'} ${misTxt(sdef(st).mis)}</span>${done?`<span class="rt">${'⭐'.repeat(rt)}${bw>LAST?' · 최고 '+bw:''}</span>`:''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
     body.innerHTML=h+'</div>'+`<details class="help"><summary><img class="hch" src="art/char_cat_stand.webp" alt="">게임 방법 <small>(눌러서 자세히)</small></summary><ul><li data-more="식물 카드를 풀밭으로 끌어다 놓으면 그 자리에 심어져요.<br>카드를 톡 누르면 알아서 심어져요.<br>같은 식물 1단계 옆자리를 먼저, 없으면 길 가까운 곳을 골라요. 연타하면 계속 심어져요.">카드를 끌거나 톡! 누르면 심어요</li><li data-more="같은 식물, 같은 단계끼리 겹치면 합체해서 커져요.<br>3단계: 속성 효과 (물 느려짐 · 불 화상 · 바람 밀기 · 번개 튐)<br>4단계: 거대 식물, 노란 게이지가 차면 필살기">같은 식물끼리 겹치면 합체!</li><li data-more="심은 식물을 빈 칸으로 끌면 옮겨져요.<br>다른 식물 위로 끌면 자리를 바꿔요.<br>누르면 팔 수 있어요.">끌면 옮기고, 누르면 팔아요</li><li data-more="스테이지를 깨면 햇살을 얻어요.<br>식물 강화 탭에서 햇살로 별을 올려 미리 키워요.">깨면 햇살! 강화 탭에서 키워요</li><li data-more="처음엔 식물 3종으로 시작해요.<br>스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요.">깰 때마다 새 식물·벌레 등장</li><li data-more="💧 물뿌리개: 누르면 10초 동안 공격 속도 2배<br>🌱 비료: 누르고 식물 선택, 1단계 업<br>🍯 끈끈이: 누르고 길 선택, 벌레 6마리를 2초 붙잡기<br>깰 때마다 하나씩 받고, 강화 탭에서 살 수 있어요.">💧빨리 쏘기 🌱레벨업 🍯붙잡기</li><li data-more="식물마다 속성(물·바람·불·번개)이 있어요.<br>벌레 머리 위 아이콘과 둘레 색이 약점이에요.<br>약점을 맞히면 피해 1.75배. 약점은 스테이지마다 바뀌어요.">약점 색을 맞히면 1.75배!</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
     body.querySelectorAll('.node').forEach(b=>b.onclick=()=>{reset(+b.dataset.s);hideCard()});
-    const rb=btn('기록 초기화 (처음부터)','',()=>showCard('기록을 모두 지울까요?','클리어한 스테이지, 햇살, 별 강화, 아이템, 최고 기록이 전부 지워지고 1스테이지부터 다시 시작해요. 되돌릴 수 없어요.',[['취소',()=>menu()],['모두 지우고 처음부터',()=>{['garden-meta','garden-cleared'].forEach(k=>localStorage.removeItem(k));location.reload()}]],'','cat_sleep'));
-    rb.style.cssText='width:100%;margin-top:14px;font-size:13px;opacity:.75';body.append(rb);body.insertAdjacentHTML('beforeend',`<p class="ver">버전 ${BUILD}</p>`);
+    body.insertAdjacentHTML('beforeend',`<p class="ver" id="ver">버전 ${BUILD}${localStorage.getItem(DEVBAK)?' · 🔧 개발자 모드':''}</p>`);
+    {let n=0,t;$('ver').onclick=()=>{clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n>=5){n=0;devPanel()}}}/* 버전 글자 5번 톡 */
     setTimeout(()=>{const c=body.querySelector('.node.cur')||[...body.querySelectorAll('.node.done')].pop();if(c)c.scrollIntoView({block:'center'})},0);
     return;
   }else{
@@ -1009,6 +1009,19 @@ const FEATURES={
 const featOpen=k=>{const f=FEATURES[k];return cleared>=f.at||!!(f.keep&&f.keep())};
 const featNew=()=>Object.keys(FEATURES).find(k=>featOpen(k)&&!(meta.feat||{})[k]);/* 열렸지만 아직 안내 안 한 기능 */
 const featSeen=k=>{(meta.feat=meta.feat||{})[k]=1;saveMeta()};
+/* 개발자 모드: 지도 맨 아래 버전 글자를 5번 톡 → 모두 열기 / 원래대로 / 텃밭 빠르게 / 기록 초기화 */
+const DEVBAK='garden-devbak',DKEYS=['garden-meta','garden-cleared','garden-farm'];
+function devPanel(){const bak=localStorage.getItem(DEVBAK),go=f=>()=>{f();location.reload()};
+  showCard('🔧 개발자 모드','테스트용 기능이에요.',[
+    ['🔓 모두 열기',go(()=>{if(!bak)localStorage.setItem(DEVBAK,JSON.stringify(Object.fromEntries(DKEYS.map(k=>[k,localStorage.getItem(k)]))));
+      localStorage.setItem('garden-cleared',Math.max(cleared,CH));
+      meta.story=Object.fromEntries(Object.keys(STORY).map(k=>[k,1]));meta.feat=Object.fromEntries(Object.keys(FEATURES).map(k=>[k,1]));meta.guide={...meta.guide,b1:3};saveMeta();
+      farm.started=1;Object.keys(CROPS).forEach(k=>farm.seeds[k]=Math.max(farm.seeds[k]||0,3));saveFarm()})],
+    ...(bak?[['↩️ 원래대로 (열기 전으로)',go(()=>{const b=JSON.parse(bak);DKEYS.forEach(k=>b[k]==null?localStorage.removeItem(k):localStorage.setItem(k,b[k]));localStorage.removeItem(DEVBAK)})]]:[]),
+    [farm.speed>1?'⏩ 텃밭 빠르게: 켜짐 → 끄기':'⏩ 텃밭 빠르게 켜기 (1시간→1분)',()=>{farm.speed=farm.speed>1?1:60;saveFarm();devPanel()}],
+    ['🗑️ 기록 초기화',()=>showCard('기록을 모두 지울까요?','클리어한 스테이지, 햇살, 별 강화, 아이템, 최고 기록이 전부 지워지고 1스테이지부터 다시 시작해요. 되돌릴 수 없어요.',[['취소',()=>menu()],['모두 지우고 처음부터',go(()=>['garden-meta','garden-cleared',DEVBAK].forEach(k=>localStorage.removeItem(k)))]],'','cat_sleep')],
+    ['닫기',()=>menu()]],
+    `<p class="gseed" style="font-size:13px">모두 열기 = 챕터1 전체·모든 식물·텃밭·스토리·기능 해금 + 텃밭 씨앗 각 3개${bak?'<br>원래대로 = 모두 열기 전 기록으로 되돌려요':''}<br>텃밭 빠르게는 켠 뒤 새로 심는 작물부터 적용돼요</p>`,'cat_stand')}
 const featLockMsg=k=>`${FEATURES[k].name}은(는) ${chName(FEATURES[k].at)}을 깨면 열려요`;
 /* 캐릭터 그림: webp 가 없으면 svg(임시) */
 const charSrc=ch=>`art/char_${ch}.webp`;
@@ -1053,10 +1066,9 @@ function openFarm(first){if(first)tut=1;
   <div class="fland"><div class="fzone" id="fzone"><span class="fzname">${ZONES[0].name}</span></div></div>
   <div class="fsay">${charImg(tut?'leaf_fairy':'cactus_happy','fch')}<span id="fmsg"></span></div>
   <div class="fbag" id="fbag"></div>
-  <label class="fdev"><input type="checkbox" id="fspd" ${farm.speed>1?'checked':''}> 테스트용 빠르게 (1시간 → 1분)</label>`;
+  ${farm.speed>1?'<p class="fdev">⏩ 테스트용 빠르게 켜짐 (개발자 모드)</p>':''}`;
   {const im=new Image();im.onload=()=>F.classList.add('hasbg');im.src='art/garden_bg.webp'}/* 배경 그림 있으면 흙 땅 안에 심는 칸 */
   $('fback').onclick=()=>{F.hidden=true;clearInterval(farmT);menu('s')};
-  $('fspd').onchange=e=>{farm.speed=e.target.checked?60:1;saveFarm();fmsg(e.target.checked?'이제부터 심는 작물은 60배 빨리 자라요 (테스트용)':'원래 속도로 돌아왔어요')};
   $('fzone').onclick=ev=>{if(ev.target.closest('.fplant'))return;const b=$('fzone').getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*100,y=(ev.clientY-b.top)/b.height*100;
     if(farm.plots.some(p=>Math.hypot((p.x-x)*b.width/100,(p.y-y)*b.height/100)<46)){fmsg('너무 가까워요! 조금 떨어뜨려요');return}
     farmSel={x:Math.max(7,Math.min(93,x)),y:Math.max(9,Math.min(92,y))};drawBag(true)};
