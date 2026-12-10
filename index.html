@@ -152,6 +152,9 @@ const EL={
   bolt:{name:'번개',col:'#e8b31e',d:'M14 2L5 14h6l-2 8 10-13h-6z'}
 };
 for(const k in EL)EL[k].p=new Path2D(EL[k].d);
+/* 벌레 약점은 스테이지마다 바뀜 (1스테이지는 기본값, 식물 속성은 고정) */
+const ELS=['water','wind','fire','bolt'];
+const weakOf=t=>{const st=S?S.stage:1,i=Object.keys(E).indexOf(t);return st<=1?E[t].weak:ELS[(i+st*3)%4]};
 const elSvg=k=>`<svg class="el" viewBox="0 0 24 24" style="background:${EL[k].col}"><path d="${EL[k].d}" fill="#fff"/></svg>`;
 const DM=[1,2.1,4.4,9.2],RT=[1,.92,.85,.78],SLOW=[.35,.45,.55,.7],INC=[12,28,64,150],SC=[1.35,1.5,1.7,1.95],ES=1.5;
 /* ===== 벌레: at = 처음 나오는 웨이브 ===== */
@@ -225,15 +228,15 @@ function startWave(){
   const bonus=10+S.wave*3+(early?10:0);S.gold+=bonus;
   float(COLS/2,ROWS/2,'+'+bonus+' 웨이브 보너스','#f2a03d');
   for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d')}
-  const newE=Object.keys(E).filter(k=>E[k].at===S.wave).map(k=>`${E[k].name}(약점 ${EL[E[k].weak].name})`),newT=Object.keys(T).filter(k=>T[k].at===S.wave+1).map(k=>T[k].name);
-  const boss=S.wave%10===0?(S.wave%20===0?`두더지 대장(약점 ${EL[E.king.weak].name})`:`두더지(약점 ${EL[E.mole.weak].name})`):'';
+  const newE=Object.keys(E).filter(k=>E[k].at===S.wave).map(k=>`${E[k].name}(약점 ${EL[weakOf(k)].name})`),newT=Object.keys(T).filter(k=>T[k].at===S.wave+1).map(k=>T[k].name);
+  const boss=S.wave%10===0?(S.wave%20===0?`두더지 대장(약점 ${EL[weakOf('king')].name})`:`두더지(약점 ${EL[weakOf('mole')].name})`):'';
   const msg=[newE.length&&'새 벌레: '+newE.join(', '),boss&&boss+' 출현!',newT.length&&'다음 웨이브에 '+newT.join(', ')+' 열림'].filter(Boolean);
   if(msg.length)toast(msg.join(' · '));
   if(!early)S.spawnT=0;dirty=true;
 }
 
 function float(x,y,txt,col){S.fx.push({k:'txt',x,y,txt,col,life:1.1})}
-function hit(e,d,pierce,el){if(el&&E[e.t].weak===el){d*=WEAK;e.wk=.2}e.hp-=Math.max(1,d-(pierce?0:E[e.t].armor||0))}
+function hit(e,d,pierce,el){if(el&&weakOf(e.t)===el){d*=WEAK;e.wk=.2}e.hp-=Math.max(1,d-(pierce?0:E[e.t].armor||0))}
 function splashAt(x,y,r,d,pierce,el){for(const e of S.en)if(Math.hypot(e.x-x,e.y-y)<=r)hit(e,d,pierce,el);S.fx.push({k:'boom',x,y,r,life:.35})}
 
 function update(dt){
@@ -340,11 +343,12 @@ function drawEnemy(e){
   const R=b.r*ES;
   ell(x,e.y+R*.8,R*.9,R*.25,0,'#0004');
   if(e.slowT>0){cx.strokeStyle='#c9b6ff';cx.lineWidth=.05;cx.beginPath();cx.arc(x,y,R+.05,0,7);cx.stroke()}
+  {const a=cx.globalAlpha;cx.globalAlpha=a*.32;circ(x,y,R+.1,EL[weakOf(e.t)].col);cx.globalAlpha=a*.5;circ(x,y,R*.8,EL[weakOf(e.t)].col);cx.globalAlpha=a}
   cx.save();cx.translate(x,y);cx.scale(ES,ES);cx.translate(-x,-y);OL=.035;
   if(!sprite(e.t,x,y,b.r*2.4,-d))vecEnemy(e,b,x,y,d,fl);
   OL=0;cx.restore();
   if(e.wk>0){cx.strokeStyle='#ffe066';cx.lineWidth=.07;cx.beginPath();cx.arc(x,y,R+.08,0,7);cx.stroke()}
-  badge(b.weak,x+R*.75,e.y-R*.75,.14);
+  badge(weakOf(e.t),x+R*.75,e.y-R*.75,.14);
   if(e.hp<e.max){const w=Math.max(.5,R*2);rr(x-w/2,e.y-R-.14,w,.08,.04);cx.fillStyle='#000a';cx.fill();rr(x-w/2,e.y-R-.14,w*Math.max(0,e.hp/e.max),.08,.04);cx.fillStyle=e.hp/e.max>.4?'#9be07a':'#f08a5d';cx.fill()}
 }
 function badge(k,x,y,r){if(!k)return;circ(x,y,r,EL[k].col);cx.strokeStyle='#241a12';cx.lineWidth=.025;cx.stroke();cx.save();cx.translate(x-r*.7,y-r*.7);cx.scale(r*1.4/24,r*1.4/24);cx.fillStyle='#fff';cx.fill(EL[k].p);cx.restore()}
@@ -439,7 +443,7 @@ function panel(){
     if(!t)info.innerHTML=a?`<b>${a.name}</b> · ${a.desc} · 빈 칸이나 같은 1단계 ${a.name}을 누르세요`:S.wave?`다음 웨이브 ${S.wave+1}: ${preview(S.wave+1)}`:'식물을 끌어다 심고, 같은 식물끼리 겹치면 합체해요';
   }
 }
-function preview(w){const c={};for(const s of makeWave(w))c[s.t]=(c[s.t]||0)+1;return Object.entries(c).map(([k,n])=>elSvg(E[k].weak)+E[k].name+' '+n).join(' ')}
+function preview(w){const c={};for(const s of makeWave(w))c[s.t]=(c[s.t]||0)+1;return Object.entries(c).map(([k,n])=>elSvg(weakOf(k))+E[k].name+' '+n).join(' ')}
 let last={};
 function hud(){
   const v={lives:S.lives,gold:S.gold,wave:S.won?S.wave:S.wave+'/'+LAST};
@@ -467,7 +471,7 @@ function menu(tab){
   $('tb-s').onclick=()=>menu('s');$('tb-g').onclick=()=>menu('g');
   const body=$('tabbody');
   if(tab==='s'){
-    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 4단계는 거대 식물로 특수 효과가 생겨요</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요</li></ul><div class="wk">${Object.values(E).map(b=>`<span>${elSvg(b.weak)} ${b.name}</span>`).join('')}</div></details>`;
+    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 4단계는 거대 식물로 특수 효과가 생겨요</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 1스테이지 기준)</li></ul><div class="wk">${Object.values(E).map(b=>`<span>${elSvg(b.weak)} ${b.name}</span>`).join('')}</div></details>`;
     const n=Math.max(STAGES.length,cleared+1);
     for(let s=1;s<=n;s++){const b=btn((s<=cleared?'✓ ':'')+'스테이지 '+s,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
   }else{
