@@ -254,7 +254,7 @@ const ENDLESS_STEP=5,endlessBonus=st=>2+Math.floor(st/3);
 function recordBest(survived){meta.best=meta.best||{};const prev=meta.best[S.stage]||0;if(survived>prev){meta.best[S.stage]=survived;saveMeta();return prev>0}return false}
 const stars=n=>`<span style="color:${n>=5?'#ff9be0':RING[n-1]||'#ccc'}">★${n}</span><small style="display:inline"> / ${MAXSTAR}</small>`;
 const IMG={};
-for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),'grass','path',...Array.from({length:BGN},(_,i)=>'bg_'+(i+1)),...Array.from({length:8},(_,i)=>'structure_0'+(i+1)),...Object.keys(EL).map(e=>'shot_'+e)]){
+for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),...Object.keys(E).map(k=>k+'_boss'),'grass','path',...Array.from({length:BGN},(_,i)=>'bg_'+(i+1)),...Array.from({length:8},(_,i)=>'structure_0'+(i+1)),...Object.keys(EL).map(e=>'shot_'+e)]){
   /* art 폴더에서 .webp를 먼저 찾고, 없으면 .png */
   const im=new Image();im.onload=()=>{IMG[k]=im;PAT={}};im.onerror=()=>{if(!ART[k]&&im.src.endsWith('.webp'))im.src=`art/${k}.png`};im.src=ART[k]||`art/${k}.webp`}
 let PAT={};
@@ -462,7 +462,7 @@ function drawEnemy0(e){
   if(e.slowT>0){cx.strokeStyle='#c9b6ff';cx.lineWidth=.05;cx.beginPath();cx.arc(x,y,R+.05,0,7);cx.stroke()}
   {const a=cx.globalAlpha;cx.globalAlpha=a*.32;circ(x,y,R+.1,EL[weakOf(e.t)].col);cx.globalAlpha=a*.5;circ(x,y,R*.8,EL[weakOf(e.t)].col);cx.globalAlpha=a}
   cx.save();cx.translate(x,y);cx.scale(ES,ES);cx.translate(-x,-y);OL=.035;
-  if(!sprite(e.t,x,y,b.r*2.4,-d))vecEnemy(e,b,x,y,d,fl);
+  if(!(e.elite&&sprite(e.t+'_boss',x,y,b.r*3,-d))&&!sprite(e.t,x,y,b.r*2.8,-d))vecEnemy(e,b,x,y,d,fl);
   OL=0;cx.restore();
   if(e.hitT>0){const a=cx.globalAlpha;cx.globalAlpha=a*.55;circ(x,y,R*.85,'#ffffff');cx.globalAlpha=a}
   if(e.burnT>0)for(let i=0;i<3;i++)circ(x+Math.sin(S.t*9+i*2)*R*.6,y-R*.3-((S.t*2+i/3)%1)*R,.05+.03*Math.sin(S.t*20+i),'#ff8a3d');
