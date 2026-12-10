@@ -228,7 +228,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 #say.stop::before{content:'';position:fixed;inset:0;background:#0007;z-index:-1}
 #say.stop img{width:120px;height:120px}
 #say.stop span{margin:0;font-size:18px;line-height:1.5;padding:14px 18px;border-radius:18px;border-width:3px;text-align:center;max-width:320px}
-#tip{position:fixed;inset:0;z-index:30;background:#0007;display:flex;align-items:center;justify-content:center;padding:20px}
+#tip{position:fixed;inset:0;z-index:60;background:#0007;display:flex;align-items:center;justify-content:center;padding:20px}
 #tip>div{max-width:320px;background:#fff8e6;border:3px solid #7a4f2a;border-radius:18px;padding:14px 18px;font:16px/1.55 "Dongdong",sans-serif;color:#4a2f16;text-align:center;box-shadow:0 4px 0 #7a4f2a55}
 #tip b{font:19px "Dongdong",sans-serif;color:#c4561e;font-weight:400}
 #tip em{display:block;font-style:normal;font-size:12px;color:#b07a3a;margin-top:8px}
@@ -262,6 +262,29 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .tt em{font-family:"Dongdong",sans-serif;font-weight:700;font-size:clamp(18px,5.2vw,23px);transform:rotate(-1.5deg)}
 .tt b{margin:0 .02em}.tt .l1 b{margin:0 .02em}
 .tt em{letter-spacing:0;word-spacing:.1em}
+/* 홈 화면 (크레용 조각 그림: art/home_*.webp) */
+#title.home{background:#bfe39a}
+#title.home .tfg{background:url(art/home_bg.webp) 50% 100%/cover no-repeat}
+#title.home .tfg::after{display:none}
+.hlogo{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 3%);width:min(78vw,46vh,430px);transform:translateX(-50%);filter:drop-shadow(0 4px 4px #0003);animation:tin .9s cubic-bezier(.3,1.5,.5,1) both;pointer-events:none}
+.hsun{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:999px;padding:3px 12px;font:16px "Dongdong",sans-serif;color:#5a3418;box-shadow:0 3px 0 #7a4f2a55;z-index:2}
+.hsun b{font-size:18px;font-weight:400}
+.hsign{position:absolute;width:min(37vw,22vh,210px);aspect-ratio:440/352;padding:0;min-height:0;background:none;border:0;box-shadow:none;filter:drop-shadow(0 4px 3px #0004);animation:sgw 2.8s ease-in-out infinite}
+.hsign:nth-of-type(2){animation-delay:-.9s}.hsign:nth-of-type(3){animation-delay:-1.8s}
+@keyframes sgw{50%{transform:rotate(-1.5deg)}}
+.hsign:active{transform:translateY(3px) scale(.97)}
+.hsign .hs{position:absolute;inset:0;width:100%;height:100%}
+.hsign .hic{position:absolute;left:7%;top:13%;width:25%;height:38%;object-fit:contain}
+.hsign span{position:absolute;left:32%;right:5%;top:15%;height:36%;display:flex;align-items:center;justify-content:center;font:min(5.6vw,30px)/1 "Dongdong",sans-serif;color:#5a2e0e;text-shadow:0 1.5px 0 #fff3c4;white-space:nowrap;letter-spacing:-.5px}
+.hsign.lock{filter:grayscale(.75) brightness(.92) drop-shadow(0 4px 3px #0004)}
+.hsign.lock span::after{content:'🔒';font-size:.7em;margin-left:2px}
+.hchars{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 13%);width:min(92vw,44vh,520px);transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 4px 3px #0003)}
+.hbtn{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 4.5%);width:min(16vw,84px);aspect-ratio:200/204;padding:0;min-height:0;background:none;border:0;box-shadow:none;filter:drop-shadow(0 3px 2px #0004)}
+.hbtn img{width:100%;height:100%}.hbtn:active{transform:translateY(3px)}
+#title.home #startBtn{bottom:calc(env(safe-area-inset-bottom) + 4%);width:min(56vw,300px);min-width:0;height:auto;aspect-ratio:640/201;padding:0 0 4px;border:0;border-radius:0;background:url(art/home_plank.webp) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 4px 3px #0005);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;font:min(7.4vw,36px)/1 "Dongdong",sans-serif;color:#5a2e0e;text-shadow:0 2px 0 #fff3c4;animation:bob 1.8s ease-in-out infinite}
+#title.home #startBtn:disabled{font-size:min(5vw,24px);animation:none;opacity:.9}
+#startBtn .play{width:1.05em;height:1.05em;flex:none}
+#title.home #crawl{bottom:calc(env(safe-area-inset-bottom) + 4% + 70px)}
 #stage:has(#ov:not([hidden])) #irow{visibility:hidden}
 /* 나의 텃밭 */
 #farm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:linear-gradient(#cfe8a8,#9fcf78);padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);max-width:520px;margin:0 auto;color:#4a2f16}
@@ -341,7 +364,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 <body>
 <!-- 아이폰 사파리(iOS 26)는 화면 맨 위 상태줄 아래 내용을 뿌옇게 흐리는 효과가 있어요. 맨 위에 단색 고정 띠를 두면 그 색으로 칠하고 흐림을 멈춰요 -->
 <div id="topcap"></div>
-<div id="title"><div class="tfg"></div><div class="petals"><i style="left:30%;animation-duration:10.6s,2.7s;animation-delay:-11.0s,0s;--s:0.88"></i><i style="left:74%;animation-duration:7.4s,2.5s;animation-delay:-10.0s,0s;--s:0.76"></i><i style="left:29%;animation-duration:8.2s,3.6s;animation-delay:-6.5s,0s;--s:0.93"></i><i style="left:50%;animation-duration:10.8s,2.7s;animation-delay:-7.6s,0s;--s:1.12"></i><i style="left:66%;animation-duration:9.3s,2.5s;animation-delay:-9.3s,0s;--s:0.70"></i><i style="left:75%;animation-duration:7.3s,3.7s;animation-delay:-9.9s,0s;--s:0.76"></i><i style="left:76%;animation-duration:11.3s,3.8s;animation-delay:-8.6s,0s;--s:1.15"></i><i style="left:50%;animation-duration:11.4s,3.4s;animation-delay:-11.6s,0s;--s:0.68"></i><i style="left:46%;animation-duration:7.6s,2.7s;animation-delay:-2.6s,0s;--s:1.18"></i><i style="left:55%;animation-duration:11.7s,3.8s;animation-delay:-5.1s,0s;--s:1.10"></i><i style="left:73%;animation-duration:9.1s,3.4s;animation-delay:-7.0s,0s;--s:1.14"></i><i style="left:87%;animation-duration:12.5s,2.5s;animation-delay:-3.4s,0s;--s:0.96"></i><i style="left:89%;animation-duration:8.0s,3.8s;animation-delay:-11.6s,0s;--s:1.14"></i><i style="left:72%;animation-duration:7.6s,3.5s;animation-delay:-7.6s,0s;--s:1.19"></i><i style="left:34%;animation-duration:8.7s,2.6s;animation-delay:-10.2s,0s;--s:1.19"></i><i style="left:11%;animation-duration:9.1s,2.6s;animation-delay:-10.8s,0s;--s:0.61"></i></div><h1 class="tt"><span class="l1"><b style="--r:-10deg;--y:2px;--z:1;--d:0.00s">내</b><b class="sp"> </b><b style="--r:-6deg;--y:3px;--z:0.96;--d:0.16s">텃</b><b style="--r:8deg;--y:-3px;--z:1.06;--d:0.24s">밭</b><b style="--r:-10deg;--y:1px;--z:1;--d:0.32s">에</b><b style="--r:6deg;--y:-2px;--z:0.95;--d:0.40s">서</b></span><span class="big"><b style="--r:-11deg;--y:0px;--z:1;--d:0.50s">나</b><b style="--r:10deg;--y:-6px;--z:1.08;--d:0.60s">가</b><b style="--r:19deg;--y:2px;--z:1.15;--d:0.70s">!</b></span><em>꼬마 식물들의 정원 수호 작전</em></h1><button id="startBtn" disabled>불러오는 중…</button><img id="crawl" src="art/char_cat_walk.webp" alt=""></div>
+<div id="title" class="home"><div class="tfg"></div><div class="petals"><i style="left:30%;animation-duration:10.6s,2.7s;animation-delay:-11.0s,0s;--s:0.88"></i><i style="left:74%;animation-duration:7.4s,2.5s;animation-delay:-10.0s,0s;--s:0.76"></i><i style="left:29%;animation-duration:8.2s,3.6s;animation-delay:-6.5s,0s;--s:0.93"></i><i style="left:50%;animation-duration:10.8s,2.7s;animation-delay:-7.6s,0s;--s:1.12"></i><i style="left:66%;animation-duration:9.3s,2.5s;animation-delay:-9.3s,0s;--s:0.70"></i><i style="left:75%;animation-duration:7.3s,3.7s;animation-delay:-9.9s,0s;--s:0.76"></i><i style="left:76%;animation-duration:11.3s,3.8s;animation-delay:-8.6s,0s;--s:1.15"></i><i style="left:50%;animation-duration:11.4s,3.4s;animation-delay:-11.6s,0s;--s:0.68"></i><i style="left:46%;animation-duration:7.6s,2.7s;animation-delay:-2.6s,0s;--s:1.18"></i><i style="left:55%;animation-duration:11.7s,3.8s;animation-delay:-5.1s,0s;--s:1.10"></i><i style="left:73%;animation-duration:9.1s,3.4s;animation-delay:-7.0s,0s;--s:1.14"></i><i style="left:87%;animation-duration:12.5s,2.5s;animation-delay:-3.4s,0s;--s:0.96"></i><i style="left:89%;animation-duration:8.0s,3.8s;animation-delay:-11.6s,0s;--s:1.14"></i><i style="left:72%;animation-duration:7.6s,3.5s;animation-delay:-7.6s,0s;--s:1.19"></i><i style="left:34%;animation-duration:8.7s,2.6s;animation-delay:-10.2s,0s;--s:1.19"></i><i style="left:11%;animation-duration:9.1s,2.6s;animation-delay:-10.8s,0s;--s:0.61"></i></div><img class="hlogo" src="art/home_logo.webp" alt="CRAYON DEFENSE 내 텃밭에서 나가!"><span class="hsun" id="hsun"></span><button class="hsign" id="hsS" style="left:2%;top:31%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sword.webp" alt=""><span>스테이지</span></button><button class="hsign" id="hsF" style="right:2%;top:30%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_carrot.webp" alt=""><span>나의 텃밭</span></button><button class="hsign" id="hsG" style="right:2%;top:44%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sprout.webp" alt=""><span>식물 강화</span></button><img class="hchars" src="art/home_chars.webp" alt=""><button class="hbtn" id="hbSet" style="left:3%"><img src="art/home_btn_set.webp" alt="설정"></button><button class="hbtn" id="hbHelp" style="right:3%"><img src="art/home_btn_help.webp" alt="도움말"></button><button id="startBtn" disabled>불러오는 중…</button><img id="crawl" src="art/char_cat_walk.webp" alt=""></div>
 <div id="app">
   <header>
     <div class="hrow"><div class="pill stg" data-tip="stage"><b id="stg">1 ☀️</b><span id="stars" class="stars">★★★</span></div><div class="pill"><small>생명</small><b id="lives">20</b></div><div class="pill"><span class="coin"></span><b id="gold">150</b></div><div class="pill" data-tip="bugs"><small>🚩</small><b id="wave">0/20</b></div><button id="pause" class="pill round" aria-label="일시정지">❚❚</button></div>
@@ -363,7 +386,8 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[521,1412],[396,1243],[312,1049],[204,881],[444,848],[591,676],[532,474],[292,457],[276,267],[516,237]]};let mapArtBad=0;
-const BUILD='12.10-zh';
+const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
+const BUILD='12.10-zi';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -1161,11 +1185,20 @@ function loop(ts){
 $('say').onclick=()=>{if(S.hold)sayClose()};
 reset(cleared+1);fit();menu();
 {/* 그림을 다 불러오면 시작 버튼이 켜져요 (최대 6초). 그동안 애벌레가 기어가요 */
-  const ready=()=>{const b=$('startBtn');if(!b||!b.disabled)return;b.disabled=false;b.textContent='시작하기';$('crawl').classList.add('done')};
+  const ready=()=>{const b=$('startBtn');if(!b||!b.disabled)return;b.disabled=false;b.innerHTML='이어하기'+PLAY;$('crawl').classList.add('done')};
   let n=0;const tick=setInterval(()=>{if(++n>60||imgLeft<=0){clearInterval(tick);ready()}},100);
   const last=meta.last||0;meta.last=Date.now();saveMeta();
-  $('startBtn').onclick=()=>{$('title').classList.add('out');setTimeout(()=>{$('title').remove();if(featNew())menu()},600);
-    if(!cleared&&!storySeen('ch1_start'))setTimeout(()=>playStory('ch1_start',()=>{reset(1);hideCard()}),350);
+  /* 홈 화면: 표지판 3개(스테이지·나의 텃밭·식물 강화) + 이어하기 + 설정·도움말 */
+  const closeHome=after=>{$('title').classList.add('out');setTimeout(()=>{$('title').remove();if(featNew())menu();else if(after)after()},600)};
+  $('hsun').innerHTML=`☀️ <b>${meta.seeds||0}</b>`;
+  if(!featOpen('farm'))$('hsF').classList.add('lock');
+  $('hsS').onclick=()=>closeHome(()=>menu('s'));
+  $('hsG').onclick=()=>closeHome(()=>menu('g'));
+  $('hsF').onclick=()=>featOpen('farm')?closeHome(()=>openFarm()):tip('🔒 '+featLockMsg('farm'));
+  $('hbSet').onclick=()=>tip(`<b>설정</b><br>버전 ${BUILD}<em>지도 맨 아래 버전 글자를 5번 누르면 개발자 모드</em>`);
+  $('hbHelp').onclick=()=>{const u=document.querySelector('.help ul');tip(`<b>게임 방법</b><div class="wk">${u?[...u.children].map(li=>'· '+li.textContent).join('<br>'):''}</div>`)};
+  $('startBtn').onclick=()=>{const first=!cleared&&!storySeen('ch1_start');closeHome(first?null:()=>{reset(cleared+1);hideCard()});/* 이어하기: 다음 판 바로 시작 */
+    if(first)setTimeout(()=>playStory('ch1_start',()=>{reset(1);hideCard()}),350);
     if(last&&Date.now()-last>3*864e5)setTimeout(()=>say('cat_sleep','오랜만이에요! 정원이 기다리고 있었어요',3500),700)}}
 requestAnimationFrame(loop);
 window.__G={get ROUTES(){return ROUTES},canPlace,get ZONE(){return ZONE},get onPath(){return onPath},get blocked(){return blocked},meta,owned,menu,get S(){return S},allowed,sdef,get farm(){return farm},openFarm,update,startWave,T,E,makeWave,stat,plant,merge,reset};
