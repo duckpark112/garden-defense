@@ -343,7 +343,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 </div>
 <script>
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
-const BUILD='12.10-n';
+const BUILD='12.10-o';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -377,7 +377,7 @@ const LAYOUTS=[
 const LAYOUT_TXT={7:'입구가 두 곳이에요!',8:'길이 두 갈래로 갈라져요!',9:'가운데 땅굴에서 벌레가 튀어나와요!',10:'길이 두 줄이에요!'};
 /* 배경 그림 bg_1~bg_10 (길 없는 정원). 장식 자리(심기 금지)는 모든 배경 공통 */
 const BGN=10,SLOTS=[['structure_01',8,0],['structure_05',0,4],['structure_03',8,5],['structure_06',0,8],['structure_07',8,10],['structure_04',0,12]];
-const stageLayout=s=>{const l=sdef(s).lay;return l==='fit'?0:l},layTxt=s=>sdef(s).lay==='fit'?'':LAYOUT_TXT[sdef(s).lay+1]||'';
+const stageLayout=s=>{const l=sdef(s).lay;return l==='fit'||l==='ch'?0:l},layTxt=s=>sdef(s).lay==='ch'?layCh(s):sdef(s).lay==='fit'?'':LAYOUT_TXT[sdef(s).lay+1]||'';
 const stageBg=s=>(Math.ceil(s/CH)-1)%BGN+1;/* 같은 챕터는 같은 배경 */
 /* 스테이지 통그림 art/stage_N: 있으면 배경·길을 그 그림으로. 길에서 먼 칸(장식 영역)은 심기 금지.
    받은 그림에 맞춰 길 좌표·금지 칸을 고칠 땐 여기 적어요. 예) 1:{routes:[[[-1,1],...]],block:[[0,5],...],open:[[2,2]]} */
@@ -385,6 +385,11 @@ const STAGE_FIT={
   /* 1스테이지: 자연스러운 곡선 길 + 길가 작은 공터(allow 칸에만 심기) */
   1:{routes:[[[-1.7,1.1],[-1.41,1.07],[-1.03,1.02],[-0.57,0.97],[-0.06,0.91],[0.48,0.86],[1.02,0.82],[1.53,0.8],[2.0,0.8],[2.45,0.82],[2.9,0.86],[3.36,0.91],[3.81,0.98],[4.24,1.05],[4.64,1.15],[5.0,1.27],[5.3,1.4],[5.56,1.56],[5.79,1.75],[5.99,1.96],[6.15,2.19],[6.27,2.42],[6.36,2.66],[6.4,2.88],[6.4,3.1],[6.35,3.31],[6.24,3.54],[6.09,3.76],[5.89,3.98],[5.67,4.19],[5.43,4.39],[5.17,4.56],[4.9,4.7],[4.6,4.8],[4.25,4.86],[3.87,4.89],[3.48,4.9],[3.09,4.91],[2.72,4.94],[2.38,5.0],[2.1,5.1],[1.86,5.24],[1.63,5.42],[1.43,5.61],[1.25,5.82],[1.1,6.05],[0.99,6.27],[0.92,6.49],[0.9,6.7],[0.92,6.91],[0.99,7.14],[1.1,7.37],[1.24,7.59],[1.41,7.81],[1.62,8.01],[1.85,8.17],[2.1,8.3],[2.4,8.37],[2.76,8.4],[3.16,8.39],[3.59,8.36],[4.01,8.33],[4.42,8.31],[4.79,8.33],[5.1,8.4],[5.37,8.52],[5.63,8.68],[5.87,8.86],[6.07,9.06],[6.25,9.28],[6.38,9.49],[6.47,9.7],[6.5,9.9],[6.46,10.09],[6.34,10.29],[6.17,10.49],[5.96,10.69],[5.73,10.88],[5.5,11.07],[5.28,11.24],[5.1,11.4],[4.93,11.54],[4.76,11.66],[4.59,11.77],[4.42,11.87],[4.27,11.97],[4.12,12.07],[4.0,12.18],[3.9,12.3],[3.83,12.44],[3.78,12.61],[3.74,12.78],[3.73,12.96],[3.72,13.12],[3.71,13.28],[3.71,13.41],[3.7,13.5]]],allow:[[1,2],[2,2],[3,0],[4,0],[3,4],[4,4],[7,4],[7,5],[3,6],[3,7],[4,7],[0,6],[0,7],[6,8],[7,8],[1,9],[2,9],[5,10],[3,11],[4,11]]}
 };
+/* 챕터 통그림(art/chapter_N, 1024x1536): 길 5개 = 입구 A·B(위)·C(오른쪽) → 출구 L(왼쪽 아래)·R(오른쪽 아래). 그림 길 가운데에 맞춰 딴 좌표(tools/map_check.py로 검증).
+   심는 칸은 그림의 둥근 잔디 공터(allow)만. 스테이지마다 CH1[].r 로 쓸 길을 고르고, 안 쓰는 입구는 울타리로 막아요 */
+const CHMAP={1:{art:'chapter_1',routes:{"A-L":[[1.8,-1.3],[1.72,-0.7],[1.59,-0.09],[1.57,0.55],[1.69,1.18],[2.03,1.73],[2.52,2.16],[3.04,2.47],[3.5,2.7],[3.65,2.98],[3.34,3.32],[2.85,3.64],[2.36,4.0],[1.92,4.43],[1.55,4.95],[1.37,5.54],[1.46,6.15],[1.75,6.68],[2.15,7.12],[2.49,7.56],[2.54,7.86],[2.09,8.07],[1.56,8.4],[1.18,8.91],[1.02,9.52],[1.1,10.11],[1.38,10.64],[1.67,11.16],[1.85,11.72],[1.89,12.31],[1.85,12.87],[1.8,13.3]],"A-R":[[1.8,-1.3],[1.72,-0.7],[1.59,-0.09],[1.57,0.55],[1.69,1.18],[2.03,1.73],[2.52,2.16],[3.04,2.47],[3.5,2.7],[3.65,2.98],[3.34,3.32],[2.85,3.64],[2.36,4.0],[1.92,4.43],[1.55,4.95],[1.37,5.54],[1.46,6.15],[1.75,6.68],[2.21,7.02],[2.78,7.23],[3.27,7.58],[3.73,7.99],[4.22,8.34],[4.73,8.65],[5.22,8.99],[5.59,9.45],[5.78,9.97],[5.84,10.54],[5.84,11.11],[5.82,11.7],[5.86,12.3],[5.92,12.87],[5.9,13.3]],"B-L":[[6.3,-1.3],[6.41,-0.71],[6.46,-0.12],[6.37,0.45],[6.19,1.0],[5.97,1.54],[5.62,2.0],[5.13,2.34],[4.58,2.58],[4.05,2.84],[3.56,3.17],[3.05,3.5],[2.54,3.84],[2.08,4.23],[1.69,4.72],[1.43,5.3],[1.39,5.91],[1.6,6.48],[1.99,6.94],[2.47,7.27],[2.65,7.56],[2.29,7.9],[1.77,8.24],[1.3,8.68],[1.02,9.25],[1.03,9.87],[1.25,10.43],[1.56,10.94],[1.81,11.48],[1.9,12.07],[1.88,12.66],[1.82,13.13],[1.8,13.3]],"B-R":[[6.3,-1.3],[6.41,-0.71],[6.46,-0.12],[6.37,0.45],[6.19,1.0],[5.97,1.54],[5.62,2.0],[5.13,2.34],[4.58,2.58],[4.05,2.84],[3.56,3.17],[3.05,3.5],[2.54,3.84],[2.08,4.23],[1.69,4.72],[1.43,5.3],[1.39,5.91],[1.6,6.48],[1.97,6.96],[2.43,7.35],[2.99,7.58],[3.52,7.85],[4.01,8.2],[4.52,8.53],[5.03,8.85],[5.47,9.25],[5.74,9.75],[5.85,10.3],[5.87,10.88],[5.85,11.46],[5.86,12.05],[5.91,12.65],[5.91,13.13],[5.9,13.3]],"C-R":[[9.3,5.1],[8.7,5.08],[8.09,5.06],[7.49,5.15],[6.91,5.37],[6.34,5.65],[5.86,6.07],[5.55,6.62],[5.3,7.19],[5.14,7.78],[5.12,8.39],[5.28,8.92],[5.57,9.4],[5.77,9.93],[5.87,10.49],[5.91,11.06],[5.85,11.65],[5.86,12.24],[5.92,12.83],[5.9,13.3]]},allow:[[6,3],[7,2],[5,12],[3,5],[3,12],[2,3],[4,7],[0,10],[8,4],[3,9],[5,1],[1,2],[7,7],[3,0],[7,9],[4,10],[0,6],[8,0],[5,4]]}};
+const chRoutes=s=>sdef(s).r.map(n=>CHMAP[1].routes[n]);
+const layCh=s=>{const r=sdef(s).r,en=new Set(r.map(n=>n[0])).size,ex=new Set(r.map(n=>n[2])).size;return en>1?`입구가 ${en}곳이에요!`:ex>1?'길이 두 갈래로 갈라져요!':''};
 /* ===== 스테이지: 벌레 체력 배율 ===== */
 /* ===== 챕터: 10스테이지 = 1챕터. 속으로는 1,2,3… 화면엔 1-3 ===== */
 const CH=10,chName=s=>Math.ceil(s/CH)+'-'+((s-1)%CH+1);
@@ -392,17 +397,17 @@ const diff=s=>.9+.075*(s-1);/* 벌레 체력 배율 */
 /* 스테이지마다: lay=길('fit'=1스테이지 곡선 그림 길, 숫자=LAYOUTS 번호), w=날씨(RULES 번호), lim=제한 규칙, mis=미션(달성하면 🎯 보상)
    lim: half=시작 코인 절반, ban=그 속성 식물 금지, cap=식물 최대 N개, rock=돌 N개가 칸을 막음
    mis: lives=생명 N 이상, max=식물 N개 이하, noSell=안 팔기, noItem=아이템 안 쓰기, giant=거대 식물 만들기, gold=끝날 때 코인 N 이상 */
-const CH1=[
-  {lay:'fit',w:0,mis:{lives:15}},
-  {lay:'fit',w:1,mis:{max:6}},
-  {lay:0,w:0,mis:{noSell:1}},
-  {lay:1,w:2,lim:{half:1},mis:{noItem:1}},
-  {lay:2,w:1,lim:{ban:'fire'},mis:{lives:18}},
-  {lay:3,w:3,lim:{cap:8},mis:{giant:1}},
-  {lay:6,w:0,mis:{gold:300}},
-  {lay:4,w:4,lim:{ban:'water'},mis:{lives:20}},
-  {lay:7,w:1,lim:{rock:4},mis:{max:10}},
-  {lay:8,w:5,mis:{lives:15}}];
+const CH1=[/* lay:'ch' = 챕터 통그림, r = 쓰는 길(입구-출구) */
+  {lay:'ch',r:['A-L'],w:0,mis:{lives:15}},
+  {lay:'ch',hp:0.8,r:['A-L'],w:1,mis:{max:6}},
+  {lay:'ch',hp:0.9,r:['B-R'],w:0,mis:{noSell:1}},
+  {lay:'ch',hp:0.7,r:['A-R'],w:2,lim:{half:1},mis:{noItem:1}},
+  {lay:'ch',r:['A-L','B-L'],w:1,lim:{ban:'fire'},mis:{lives:18}},
+  {lay:'ch',hp:0.6,r:['C-R'],w:3,lim:{cap:8},mis:{giant:1}},
+  {lay:'ch',hp:0.7,r:['A-L','A-R'],w:0,mis:{gold:300}},
+  {lay:'ch',hp:0.45,r:['B-L','C-R'],w:4,lim:{ban:'water'},mis:{lives:20}},
+  {lay:'ch',hp:0.45,r:['A-L','B-R','C-R'],w:1,lim:{rock:4},mis:{max:10}},
+  {lay:'ch',hp:0.55,r:['A-L','A-R','B-L','B-R','C-R'],w:5,mis:{lives:15}}];
 /* 챕터 2부터는 섞어서 자동으로 (그림·길이 정해지면 챕터별 표로 바꾸기) */
 const LIMS=[null,{half:1},{ban:'fire'},{cap:9},{rock:5},{ban:'water'},null,{ban:'wind'},{cap:10},{ban:'bolt'}],
   MISS=[{lives:15},{max:8},{noSell:1},{noItem:1},{giant:1},{gold:400},{lives:20},{max:10},{lives:18},{noItem:1}];
@@ -495,7 +500,7 @@ const RULES=[{n:'맑음',i:'☀️',txt:'특별한 규칙 없어요',more:'특�
   {n:'폭염',i:'🔥',txt:'불 UP · 물 DOWN · 벌레가 빨라요',more:'불 식물 +25%, 물 식물 -20%, 벌레 10% 빠름',el:{fire:1.25,water:.8},spd:1.1,heat:1},{n:'폭풍',i:'⛈️',txt:'바람·번개 UP · 벌레가 빨라요',more:'바람·번개 +20%, 벌레 10% 빠름',el:{wind:1.2,bolt:1.2},spd:1.1,rain:1,dark:1}];
 const rule=()=>RULES[sdef(S.stage).w];
 const stat=t=>{const b=T[t.type],k=t.lvl-1,g=t.lvl===LV?b.giant:{},m=star(t.type)-1,f=1+.15*m;const ru=S?rule():{},rf=(ru.el||{})[b.el]||1;return{range:b.range?(b.range+.3*k+.1*Math.min(m,5))*(ru.range||1):0,dmg:(b.dmg||0)*DM[k]*f*rf,rate:(b.rate||1)*RT[k],slow:b.slow&&Math.min(.8,SLOW[k]+.03*m),splash:g.splash||b.splash,multi:g.multi||b.multi,income:b.income&&Math.round(INC[k]*f)}};
-const hpMul=w=>(1+.12*(w-1)+.008*(w-1)**2)*diff(S.stage);
+const hpMul=w=>(1+.12*(w-1)+.008*(w-1)**2)*diff(S.stage)*(sdef(S.stage).hp||1);/* hp: 통그림 판은 공터에만 심어서 길을 덜 덮음 → 스테이지별 벌레 체력 보정(봇으로 예전 난이도에 맞춤) */
 
 function makeWave(w){
   let seed=w*9301+49297+S.stage*7;const rnd=()=>(seed=(seed*233280+12345)%2147483647)/2147483647;
@@ -532,7 +537,7 @@ const ENDLESS_STEP=5,endlessBonus=st=>2+Math.floor(st/3);
 function recordBest(survived){meta.best=meta.best||{};const prev=meta.best[S.stage]||0;if(survived>prev){meta.best[S.stage]=survived;saveMeta();return prev>0}return false}
 const stars=n=>`<span style="color:${n>=5?'#ff9be0':RING[n-1]||'#ccc'}">★${n}</span><small style="display:inline"> / ${MAXSTAR}</small>`;
 const IMG={};let imgLeft=0;
-for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),...Object.keys(E).map(k=>k+'_boss'),'grass','path',...Array.from({length:BGN},(_,i)=>'bg_'+(i+1)),...Array.from({length:10},(_,i)=>'stage_'+(i+1)),...Array.from({length:8},(_,i)=>'structure_0'+(i+1)),...Object.keys(EL).map(e=>'shot_'+e)]){
+for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),...Object.keys(E).map(k=>k+'_boss'),'grass','path',...Array.from({length:BGN},(_,i)=>'bg_'+(i+1)),...Array.from({length:10},(_,i)=>'stage_'+(i+1)),'chapter_1',...Array.from({length:8},(_,i)=>'structure_0'+(i+1)),...Object.keys(EL).map(e=>'shot_'+e)]){
   /* art 폴더에서 .webp를 먼저 찾고, 없으면 .png */
   const im=new Image();imgLeft++;im.onload=()=>{IMG[k]=im;PAT={};imgLeft--};im.onerror=()=>{if(!ART[k]&&im.src.endsWith('.webp'))im.src=`art/${k}.png`;else imgLeft--};im.src=ART[k]||`art/${k}.webp`}
 let PAT={};
@@ -540,7 +545,7 @@ const pat=(k,tiles)=>PAT[k]||(PAT[k]=(()=>{const p=cx.createPattern(IMG[k],'repe
 
 function reset(stage){
   sayQ=[];$('say')?.classList?.remove('on','stop');S={stage,hold:0,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,item:null,glues:[],boost:0,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
-  const D=sdef(stage);loadMap(stageLayout(stage),stageBg(stage),D.lay==='fit'?STAGE_FIT[1]:null);S.rr=0;S.gold+=80*ROUTES.filter(r=>!r.burrow).length-80;
+  const D=sdef(stage);loadMap(stageLayout(stage),stageBg(stage),D.lay==='ch'?{routes:chRoutes(stage),allow:CHMAP[1].allow}:D.lay==='fit'?STAGE_FIT[1]:null);S.rr=0;S.gold+=80*(D.lay==='ch'?new Set(D.r.map(n=>n[0])).size:ROUTES.filter(r=>!r.burrow).length)-80;
   S.peakT=0;S.sold=0;S.usedItem=0;S.madeGiant=0;S.rocks=[];const L=D.lim||{};if(L.half)S.gold=Math.round(S.gold/2);
   if(L.rock){let sd=stage*131;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,c=[];for(let r=1;r<ROWS-1;r++)for(let q=1;q<COLS-1;q++)if(canPlace(q,r)&&[...onPath].some(k=>{const[x,y]=k.split(',').map(Number);return Math.abs(x-q)+Math.abs(y-r)===1}))c.push([q,r]);
     for(let i=0;i<L.rock&&c.length;i++){const[q,r]=c.splice(Math.floor(rnd()*c.length),1)[0];S.rocks.push([q,r]);blocked.add(q+','+r);ZONE.add(q+','+r)}}dirty=true;pkey='';drag=null;
@@ -699,9 +704,16 @@ function fo(f){cx.fillStyle=f;cx.fill();if(OL){cx.strokeStyle='#241a12';cx.lineW
 function circ(x,y,r,f){cx.beginPath();cx.arc(x,y,r,0,7);fo(f)}
 function ell(x,y,a,b,rot,f){cx.beginPath();cx.ellipse(x,y,a,b,rot,0,7);fo(f)}
 function sprite(k,x,y,size,flip){const im=IMG[k];if(!im)return false;cx.save();cx.translate(x,y);if(flip<0)cx.scale(-1,1);cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();return true}
+/* 안 쓰는 입구에 나무 울타리 (그림 안쪽 첫 지점, 길 방향에 직각) */
+function drawGates(){const use=new Set(sdef(S.stage).r.map(n=>n[0]));
+  for(const g of['A','B','C']){if(use.has(g))continue;const k=Object.keys(CHMAP[1].routes).find(n=>n[0]===g),P=CHMAP[1].routes[k].map(([x,y])=>[x+.5,y+.5]);
+    const i=P.findIndex(([x,y])=>y>.75&&x<COLS-.45);if(i<1)continue;const[x,y]=P[i],[px,py]=P[i-1],a=Math.atan2(y-py,x-px)+Math.PI/2;
+    cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='#0003';cx.fillRect(-.62,.06,1.24,.12);
+    cx.fillStyle='#8a5a32';cx.strokeStyle='#4a2f16';cx.lineWidth=.035;for(const yy of[-.12,.06]){cx.fillRect(-.6,yy,1.2,.08);cx.strokeRect(-.6,yy,1.2,.08)}
+    for(const xx of[-.58,-.2,.2,.58]){cx.fillStyle='#a8743f';cx.fillRect(xx-.06,-.26,.12,.42);cx.strokeRect(xx-.06,-.26,.12,.42)}cx.restore()}}
 function drawMap(){
   const sa=stageArt();
-  if(sa){const H=COLS*sa.height/sa.width;cx.drawImage(sa,0,(ROWS-H)/2,COLS,H);for(const R of burrows){const[x,y]=R.P[0];const p=.5+.5*Math.sin(S.t*4);cx.strokeStyle=`rgba(255,120,80,${.3+.5*p})`;cx.lineWidth=.05;cx.beginPath();cx.ellipse(x,y,.48,.36,0,0,7);cx.stroke()}return}
+  if(sa){const H=COLS*sa.height/sa.width;cx.drawImage(sa,0,(ROWS-H)/2,COLS,H);if(sdef(S.stage).lay==='ch')drawGates();for(const R of burrows){const[x,y]=R.P[0];const p=.5+.5*Math.sin(S.t*4);cx.strokeStyle=`rgba(255,120,80,${.3+.5*p})`;cx.lineWidth=.05;cx.beginPath();cx.ellipse(x,y,.48,.36,0,0,7);cx.stroke()}return}
   const bg=IMG['bg_'+curBg];
   if(bg){const H=COLS*bg.height/bg.width;cx.drawImage(bg,0,(ROWS-H)/2,COLS,H)}
   else if(IMG.grass){cx.fillStyle=pat('grass',4.5);cx.fillRect(0,0,COLS,ROWS)}
@@ -792,7 +804,7 @@ function draw(){
   const sel=S.sel;
   if(sel){cx.strokeStyle='#fff9';cx.lineWidth=.05;rr(sel.c+.04,sel.r+.04,.92,.92,.15);cx.stroke();rangeCircle(sel.c,sel.r,stat(towerAt(sel.c,sel.r)).range,'#ffffff')}
   const dl=drag&&drag.moved&&dragLvl();
-  if(dl&&stageArt()){cx.fillStyle='rgba(40,0,0,.28)';for(const k of ZONE){const[c,r]=k.split(',').map(Number);cx.fillRect(c,r,1,1)}}
+  if(dl&&zoneMode()){cx.fillStyle='rgba(40,0,0,.28)';for(const k of ZONE){const[c,r]=k.split(',').map(Number);cx.fillRect(c,r,1,1)}}
   if(dl)for(const t of S.towers)if(t!==drag.from&&t.type===drag.type&&t.lvl===dl&&t.lvl<LV){cx.strokeStyle='#ffd75e';cx.lineWidth=.07;rr(t.c+.06,t.r+.06,.88,.88,.18);cx.stroke()}
   [...S.towers].sort((a,b)=>a.r-b.r).forEach(t=>{const ghost=dl&&drag.from===t;if(ghost)cx.globalAlpha=.3;starRing(t);drawPlant(t.type,t.lvl,t.c+.5,t.r+.5,t.kick||0);starBadge(t);if(t.stun>0)for(let i=0;i<3;i++){const a=S.t*5+i*2.09;circ(t.c+.5+Math.cos(a)*.3,t.r+.1+Math.sin(a)*.08,.05,'#ffb0b0')}if(t.lvl===LV&&ULT[t.type].n){cx.strokeStyle='#ffe066';cx.lineWidth=.05;cx.beginPath();cx.arc(t.c+.5,t.r+.5,.47,-1.57,-1.57+6.283*(t.n||0)/ULT[t.type].n);cx.stroke()}cx.globalAlpha=1});
   for(const g of S.glues){cx.globalAlpha=.85;ell(g.x,g.y,.36,.2,0,'#e0a23a');cx.globalAlpha=1;for(let i=0;i<g.n;i++)circ(g.x-.25+i*.1,g.y,.03,'#7a4a10')}
@@ -829,8 +841,8 @@ function draw(){
 /* ===== 조작: 끌어다 심기, 같은 식물·같은 단계끼리 겹치면 합체, 빈 칸으로 끌면 옮기기 ===== */
 const towerAt=(c,r)=>S.towers.find(t=>t.c===c&&t.r===r);
 const inGrid=(c,r)=>c>=0&&r>=0&&c<COLS&&r<ROWS;
-const stageArt=()=>sdef(S.stage).lay==='fit'&&IMG.stage_1;
-const canPlace=(c,r)=>inGrid(c,r)&&!onPath.has(c+','+r)&&!(stageArt()?ZONE:blocked).has(c+','+r)&&!towerAt(c,r);
+const stageArt=()=>{const l=sdef(S.stage).lay;return l==='ch'?IMG[CHMAP[1].art]:l==='fit'&&IMG.stage_1},zoneMode=()=>sdef(S.stage).lay==='ch'||!!stageArt();/* 통그림 판은 그림이 안 떠도 공터에만 심기 */
+const canPlace=(c,r)=>inGrid(c,r)&&!onPath.has(c+','+r)&&!(zoneMode()?ZONE:blocked).has(c+','+r)&&!towerAt(c,r);
 const open=owned;
 const dragLvl=()=>drag.from?drag.from.lvl:1;
 function dropKind(){
@@ -1132,7 +1144,7 @@ reset(cleared+1);fit();menu();
     if(!cleared&&!storySeen('ch1_start'))setTimeout(()=>playStory('ch1_start',()=>{reset(1);hideCard()}),350);
     if(last&&Date.now()-last>3*864e5)setTimeout(()=>say('cat_sleep','오랜만이에요! 정원이 기다리고 있었어요',3500),700)}}
 requestAnimationFrame(loop);
-window.__G={get ROUTES(){return ROUTES},get onPath(){return onPath},get blocked(){return blocked},meta,owned,menu,get S(){return S},allowed,sdef,get farm(){return farm},openFarm,update,startWave,T,E,makeWave,stat,plant,merge,reset};
+window.__G={get ROUTES(){return ROUTES},canPlace,get ZONE(){return ZONE},get onPath(){return onPath},get blocked(){return blocked},meta,owned,menu,get S(){return S},allowed,sdef,get farm(){return farm},openFarm,update,startWave,T,E,makeWave,stat,plant,merge,reset};
 }
 </script>
 </body>
