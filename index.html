@@ -111,6 +111,7 @@ button:disabled{opacity:.42}
    식물: cactus_1~4, lavender_1~4, pumpkin_1~4, pepper_1~4, dandy_1~4, sun_1~4, trap_1~4 (단계별)
    벌레: cater, aphid, snail, moth, ant, beetle, stag, wasp, mantis, mole, king (왼쪽을 보는 모습)
    (나중 모드용으로 이름만 예약: 벌레이름_awake 각성, 벌레이름_boss 보스)
+   맵 한 장 그림: map_1 ~ map_6 (스테이지 번호와 같음. 있으면 그 맵은 타일 대신 이 그림을 통째로 깔아요. 세로 2:3 권장, 가로에 맞춰 위아래 가운데 정렬)
    기타: grass (풀밭, 반복), path (흙길 무늬, 반복), structure_01~08 (맵 장식), shot_water/wind/fire/bolt (공격 효과)
    .webp를 먼저 찾고 없으면 .png를 씁니다
    다른 경로를 쓰려면 여기에 적으세요. 예) cactus_1:'my/cactus.png' */
@@ -121,19 +122,26 @@ const COLS=9,ROWS=13,LAST=20,LV=4;
 const MAPS=[
   [[-1,1],[6,1],[6,4],[2,4],[2,7],[7,7],[7,10],[4,10],[4,13.6]],
   [[2,-1.6],[2,3],[7,3],[7,6],[1,6],[1,10],[6,10],[6,13.6]],
-  [[-1,2],[7,2],[7,5],[1,5],[1,8],[7,8],[7,11],[2,11],[2,13.6]]
+  [[-1,2],[7,2],[7,5],[1,5],[1,8],[7,8],[7,11],[2,11],[2,13.6]],
+  [[6,-1.6],[6,2],[1,2],[1,5],[7,5],[7,9],[2,9],[2,11],[5,11],[5,13.6]],
+  [[-1,0],[4,0],[4,3],[7,3],[7,6],[2,6],[2,9],[6,9],[6,12],[3,12],[3,13.6]],
+  [[9,1],[2,1],[2,4],[6,4],[6,7],[1,7],[1,10],[7,10],[7,13.6]]
 ];
 /* ===== 맵 장식 (심을 수 없는 칸): [그림 이름, 칸 x, 칸 y, 가로 칸 수] ===== */
 const DECOS=[
   [['structure_01',8,2,1],['structure_06',1,11,1],['structure_07',6,12,1],['structure_05',0,6,1],['structure_03',8,12,1]],
   [['structure_02',0,1,1],['structure_06',8,9,1],['structure_07',4,0,1],['structure_05',3,12,1],['structure_04',8,0,1]],
-  [['structure_03',0,0,1],['structure_04',8,6,1],['structure_06',4,12,1],['structure_07',0,11,1],['structure_08',5,0,2]]
+  [['structure_03',0,0,1],['structure_04',8,6,1],['structure_06',4,12,1],['structure_07',0,11,1],['structure_08',5,0,2]],
+  [['structure_01',0,0,1],['structure_03',8,0,1],['structure_05',4,7,1],['structure_06',0,12,1],['structure_07',8,12,1]],
+  [['structure_01',8,0,1],['structure_03',0,3,1],['structure_05',5,10,1],['structure_06',0,12,1],['structure_04',8,9,1]],
+  [['structure_04',0,0,1],['structure_02',8,3,1],['structure_06',4,12,1],['structure_07',0,12,1],['structure_05',3,8,1]]
 ];
 /* ===== 스테이지: 벌레 체력 배율 ===== */
 const STAGES=[.9,1.05,1.2,1.35,1.5,1.7];
 
-let PATH,SEG,TOTAL,onPath,tuft,exitX,deco,blocked;
+let curMap=0,PATH,SEG,TOTAL,onPath,tuft,exitX,deco,blocked;
 function loadMap(i){
+  curMap=i;
   PATH=MAPS[i].map(([x,y])=>[x+.5,y+.5]);SEG=[];TOTAL=0;onPath=new Set();tuft=[];
   for(let j=0;j<PATH.length-1;j++){const[a,b]=PATH[j],[c,d]=PATH[j+1],l=Math.hypot(c-a,d-b);SEG.push({a,b,c,d,l,s:TOTAL});TOTAL+=l}
   for(const g of SEG)for(let s=0;s<=g.l*4;s++){const t=s/(g.l*4);onPath.add(Math.floor(g.a+(g.c-g.a)*t)+','+Math.floor(g.b+(g.d-g.b)*t))}
@@ -235,7 +243,7 @@ const ENDLESS_STEP=5,endlessBonus=st=>2+Math.floor(st/3);
 function recordBest(survived){meta.best=meta.best||{};const prev=meta.best[S.stage]||0;if(survived>prev){meta.best[S.stage]=survived;saveMeta();return prev>0}return false}
 const stars=n=>`<span style="color:${n>=5?'#ff9be0':RING[n-1]||'#ccc'}">★${n}</span><small style="display:inline"> / ${MAXSTAR}</small>`;
 const IMG={};
-for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),'grass','path',...Array.from({length:8},(_,i)=>'structure_0'+(i+1)),...Object.keys(EL).map(e=>'shot_'+e)]){
+for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),'grass','path','map_1','map_2','map_3','map_4','map_5','map_6',...Array.from({length:8},(_,i)=>'structure_0'+(i+1)),...Object.keys(EL).map(e=>'shot_'+e)]){
   /* art 폴더에서 .webp를 먼저 찾고, 없으면 .png */
   const im=new Image();im.onload=()=>{IMG[k]=im;PAT={}};im.onerror=()=>{if(!ART[k]&&im.src.endsWith('.webp'))im.src=`art/${k}.png`};im.src=ART[k]||`art/${k}.webp`}
 let PAT={};
@@ -371,6 +379,8 @@ function circ(x,y,r,f){cx.beginPath();cx.arc(x,y,r,0,7);fo(f)}
 function ell(x,y,a,b,rot,f){cx.beginPath();cx.ellipse(x,y,a,b,rot,0,7);fo(f)}
 function sprite(k,x,y,size,flip){const im=IMG[k];if(!im)return false;cx.save();cx.translate(x,y);if(flip<0)cx.scale(-1,1);cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();return true}
 function drawMap(){
+  const mi=IMG['map_'+(curMap+1)];
+  if(mi){const H=COLS*mi.height/mi.width;cx.drawImage(mi,0,(ROWS-H)/2,COLS,H);return}
   if(IMG.grass){cx.fillStyle=pat('grass',4.5);cx.fillRect(0,0,COLS,ROWS)}
   else for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){cx.fillStyle=(r+c)%2?'#4c6e44':'#52764a';cx.fillRect(c,r,1,1)}
   if(!IMG.grass)for(const[x,y,k]of tuft){cx.strokeStyle='#3d5c37';cx.lineWidth=.04;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-.06,y-.14);cx.moveTo(x+.05,y);cx.lineTo(x+.08,y-.12);cx.stroke();if(k===0)circ(x+.12,y-.1,.05,'#f4e3a1');if(k===1)circ(x-.1,y-.05,.045,'#f0b7c8')}
@@ -470,8 +480,9 @@ function draw(){
     cx.globalAlpha=1;
   }
   const ru=rule();
-  if(ru.dark){cx.fillStyle='#0a1840';cx.globalAlpha=.28;cx.fillRect(0,0,COLS,ROWS);cx.globalAlpha=1}
-  if(ru.heat){cx.fillStyle='#ff9a3a';cx.globalAlpha=.12;cx.fillRect(0,0,COLS,ROWS);cx.globalAlpha=1}
+  const art=IMG['map_'+(curMap+1)];
+  if(ru.dark&&!art){cx.fillStyle='#0a1840';cx.globalAlpha=.28;cx.fillRect(0,0,COLS,ROWS);cx.globalAlpha=1}
+  if(ru.heat&&!art){cx.fillStyle='#ff9a3a';cx.globalAlpha=.12;cx.fillRect(0,0,COLS,ROWS);cx.globalAlpha=1}
   if(ru.rain){cx.strokeStyle='#cfe4ff80';cx.lineWidth=.025;cx.beginPath();for(let i=0;i<60;i++){const x=(i*1.37+S.t*1.5)%COLS,y=(i*2.71+S.t*9)%ROWS;cx.moveTo(x,y);cx.lineTo(x-.08,y+.35)}cx.stroke()}
   const bs=S.en.find(e=>E[e.t].boss||e.elite);
   if(bs){const w=COLS*.7,x=(COLS-w)/2;rr(x,.15,w,.22,.11);cx.fillStyle='#000b';cx.fill();rr(x,.15,w*Math.max(0,bs.hp/bs.max),.22,.11);cx.fillStyle='#e8484f';cx.fill();
