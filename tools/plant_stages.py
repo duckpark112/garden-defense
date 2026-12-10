@@ -9,6 +9,7 @@ from PIL import Image
 from scipy import ndimage as nd
 sid,files=sys.argv[1],sys.argv[2:6];out=sys.argv[6] if len(sys.argv)>6 else 'art'
 N=320;BASE=311
+import os;BODY=os.environ.get('BODY','green')  # 몸통 색(green/red). 예) BODY=red python3 plant_stages.py pepper ...
 def clean(p):
     im=Image.open(p).convert('RGBA');a=np.array(im).astype(int);al=a[...,3]
     if (al<10).mean()<.05:  # 흰 배경
@@ -22,7 +23,7 @@ def clean(p):
     return a.astype(np.uint8)
 def body(a):
     R,G,B,A=[a[...,i].astype(int) for i in range(4)]
-    g=(A>0)&(G>R+15)&(G>B+30)   # 초록 몸통
+    g=(A>0)&((R>G+60)&(R>B+40) if BODY=='red' else (G>R+15)&(G>B+30))   # 몸통 색: 기본 초록, BODY=red 면 빨강
     lab,n=nd.label(nd.binary_closing(g,iterations=3));sz=nd.sum(g,lab,range(1,n+1))
     bm=lab==(1+np.argmax(sz));ys,xs=np.where(bm)
     # 바닥선 = 몸통을 감싼 덩어리(외곽선 포함)의 아래끝
