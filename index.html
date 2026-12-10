@@ -154,6 +154,12 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .nlab .lim{color:#ffb08a;font-size:11px}
 #ov{z-index:5}#irow{z-index:2}
 .seed.ban .pic img{filter:grayscale(1);opacity:.5}.seed.ban{background:#e8dcc0}.nlab .ms{font-size:11px}
+/* 지도 설명 상자: 오른쪽 끝 노드에서도 폭이 좁아지지 않게, 한글은 단어 단위로 줄바꿈 */
+.nlab{width:max-content;word-break:keep-all}
+/* 지도·강화 메뉴(탭이 있는 카드)일 때는 전투 정보줄·식물 카드·버튼을 숨김 */
+#app:has(#ov:not([hidden]) #tabbody) header,#app:has(#ov:not([hidden]) #tabbody) #panel,#app:has(#ov:not([hidden]) #tabbody) #ctrl,#app:has(#ov:not([hidden]) #tabbody) #irow,#app:has(#ov:not([hidden]) #tabbody) #say{display:none}
+#app:has(#ov:not([hidden]) #tabbody) #stage{padding-top:8px;padding-bottom:8px}
+.tabs{box-shadow:0 -16px 0 #132018;z-index:5}
 .mis{font-size:14px;color:#3d6b2a}
 /* 첫 화면 (art/title.webp) */
 #title{position:fixed;inset:0;z-index:50;overflow:hidden;background:#f3e6c8;transition:opacity .5s}
