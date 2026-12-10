@@ -431,7 +431,7 @@ const bugOn=k=>(BST[k]||1)<=S.stage;
 const weakOf=t=>{const st=S?S.stage:1,i=Object.keys(E).indexOf(t),w=st<=1?E[t].weak:ELS[(i+st*3)%4];
   const have=ELS.filter(e=>Object.keys(T).some(k=>owned(k)&&allowed(k)&&T[k].el===e));return have.includes(w)?w:have[i%have.length]};
 const elSvg=k=>`<svg class="el" viewBox="0 0 24 24" style="background:${EL[k].col}"><path d="${EL[k].d}" fill="#fff"/></svg>`;
-const DM=[1,2.1,4.4,9.2],RT=[1,.92,.85,.78],SLOW=[.35,.45,.55,.7],INC=[12,28,64,150],SC=[1.35,1.5,1.7,1.95],ES=1.75;
+const DM=[1,2.1,4.4,9.2],RT=[1,.92,.85,.78],SLOW=[.35,.45,.55,.7],INC=[12,28,64,150],SC=[.76,.86,1.01,1.21]/* 단계별 크기: 보이는 크기 약 0.75 · 0.85 · 1.0 · 1.2칸 */,ES=1.75;
 /* ===== 벌레: at = 처음 나오는 웨이브 ===== */
 const E={
   cater:{weak:'fire',name:'애벌레',hp:18,spd:.9,gold:4,r:.24,col:'#b8dc7a',at:1},
@@ -701,9 +701,14 @@ function drawPlant(type,lvl,x,y,kick){
   cx.save();cx.globalAlpha*=.35;ell(x+.05,y+.4,.34*sc,.1*sc,0,'#1a1000');cx.restore();
   cx.save();cx.translate(x,y+.38);cx.scale(sc*(1+q),sc*(1-q));cx.translate(0,-.38);
   if(lvl>=3){const a=cx.globalAlpha;cx.globalAlpha=a*(lvl===LV?.35+.1*Math.sin(S.t*3):.2);circ(0,-.12,.4,lvl===LV?'#ffe08a':'#fff3b0');cx.globalAlpha=a}
-  OL=.03;const sp=sprite(type+'_'+lvl,0,b-.05,.95);if(!sp)vecPlant(type,b,kick);
+  const gi=lvl===LV;if(gi){cx.shadowColor='#ffd75e';cx.shadowBlur=tile*sc*(.22+.08*Math.sin(S.t*4))}/* 거대: 크기 대신 금빛 테두리 */
+  OL=.03;const sp=sprite(type+'_'+lvl,0,b-.05,.95);cx.shadowBlur=0;if(!sp)vecPlant(type,b,kick);
   if(!sp)for(let k=0;k<lvl;k++)circ(-(lvl-1)*.04+k*.08,.24,.03,lvl===LV?'#ffd75e':'#f7e4b5');
   OL=0;cx.restore();
+  if(gi){/* 거대: 발밑 금빛 원 + 올라가는 반짝이 */
+    cx.save();const p=.5+.5*Math.sin(S.t*3);cx.globalAlpha*=.45+.25*p;cx.lineWidth=.05;cx.strokeStyle='#ffd75e';cx.shadowColor='#ffd75e';cx.shadowBlur=tile*.3;
+    cx.beginPath();cx.ellipse(x,y+.4,.46,.15,0,0,7);cx.stroke();cx.restore();
+    for(let i=0;i<3;i++){const f=(S.t*.6+i/3)%1;cx.save();cx.globalAlpha*=Math.sin(f*Math.PI);circ(x+Math.sin(i*2.1+S.t)*.38,y+.35-f*.9,.035,'#fff6c0');cx.restore()}}
   if(T[type].el)badge(T[type].el,x-.34,y-.36,.15);
 }
 function eyes(x,y,s,dir){const ol=OL;OL=0;for(const o of[-1,1]){circ(x+dir*.04+o*s*.55,y,s*.42,'#fff');circ(x+dir*.06+o*s*.55,y+.005,s*.22,'#2b2018')}OL=ol}
