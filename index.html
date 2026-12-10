@@ -248,7 +248,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 나의 텃밭 */
 #farm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:linear-gradient(#cfe8a8,#9fcf78);padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);max-width:520px;margin:0 auto;color:#4a2f16}
 #farm[hidden]{display:none}
-#farm.hasbg{background:#afc42f}
+#farm.hasbg{background:#afc42f;overflow:hidden}
 #farm .fland{display:contents}
 #farm.hasbg .fland{display:block;position:absolute;z-index:0;left:0;right:0;top:0;aspect-ratio:2/3;background:url(art/garden_bg.webp) top/100% auto no-repeat}
 #farm.hasbg .fhead,#farm.hasbg .fsay,#farm.hasbg .fbag,#farm.hasbg .fdev{position:relative;z-index:2}
@@ -343,7 +343,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 </div>
 <script>
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
-const BUILD='12.10-m';
+const BUILD='12.10-n';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -1096,8 +1096,13 @@ function harvest(p){const c=CROPS[p.crop],gold=Math.random()<.05,sun=rint(c.sun)
   fmsg(`${gold?'✨황금 ':''}${c.name} 수확! ☀️햇살 +${sun} · ${c.name} 씨앗 +${back}${extra}${firstH?' (처음 거뒀어요!)':''}`);
   const z=$('fzone'),f=document.createElement('div');f.className='fpop';f.textContent=`+${sun} ☀️`;f.style.left=p.x+'%';f.style.top=p.y+'%';z.append(f);setTimeout(()=>f.remove(),1200);
   drawFarm();drawBag(false);if(tut===3){tut=0;setTimeout(()=>fmsg('⑤ 햇살·씨앗 얻었다! 이제 진짜 시간으로 자라. 가끔 들러 줘!'),1300)}}
+/* 화면 높이에 맞춰 배경을 키움(비율 그대로). 그림 아래 끝이 말풍선 아래까지 오게(빈 초록 없앰), 양옆은 최대 10%까지만 잘림. 작은 화면은 그대로 */
+function farmLayout(){const F=$('farm'),L=F&&F.querySelector('.fland'),sy=F&&F.querySelector('.fsay');if(!L||!F.classList.contains('hasbg'))return;
+  const W=F.clientWidth,yb=sy.offsetTop,H=Math.max(W*1.5,Math.min(yb+sy.offsetHeight,W*1.5*1.25)),Wf=H/1.5,cut=(Wf-W)/2/Wf*100,m=Math.max(5,cut+1.5);
+  L.style.cssText=`width:${Wf}px;height:${H}px;left:${(W-Wf)/2}px;right:auto;background-size:100% 100%`;
+  const z=$('fzone');z.style.left=m+'%';z.style.width=(100-2*m)+'%'}
 function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;$('fsun').textContent=meta.seeds;
-  const Z=ZONES[0],used=placePlots(),b=z.getBoundingClientRect();
+  farmLayout();const Z=ZONES[0],used=placePlots(),b=z.getBoundingClientRect();
   z.style.setProperty('--fs',Math.max(40,Math.min(110,b.width/Z.cols*.9,b.height/Z.rows-27))+'px');/* 한 칸 안에 그림+타이머가 다 들어가는 크기 */
   z.querySelectorAll('.fcell,.fwait').forEach(e=>e.remove());if(tut===2&&farmReady()){tut=3;fmsg('④ 다 자랐어! 열매를 눌러 거둬 봐')}
   const at={};farm.plots.forEach(p=>{if(p.r!=null)at[p.r+','+p.c]=p});
