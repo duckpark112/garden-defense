@@ -67,6 +67,7 @@ button:disabled{opacity:.42}
 .tabs{position:sticky;top:-16px;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#132018;margin:0 -4px 10px;padding:10px 4px 8px}
 .tabs button{font:18px "Do Hyeon",sans-serif;background:#2b4232}.tabs button.on{background:var(--acc);color:#2a1a08}
 .newf{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;padding:10px;border-radius:14px;background:#fff6dc;color:#5a4426}.newf b{color:#c4561e;font-size:17px}.newf img{width:84px;height:84px;object-fit:contain}.prow.lock{opacity:.55}
+.rate{font-size:34px;margin:4px 0;letter-spacing:4px}.rate span{filter:grayscale(1);opacity:.35}
 .help{text-align:left;margin-top:12px;color:var(--dim);font-size:14px}.help summary{cursor:pointer;padding:8px 0;font-family:"Do Hyeon",sans-serif;font-size:16px;color:var(--ink)}
 .wk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:13px;margin-top:4px}
 .card .seeds{font:20px "Do Hyeon",sans-serif;color:#ffd75e;margin:0 0 4px}
@@ -333,12 +334,15 @@ function update(dt){
 function end(win){
   S.state=win?'won':'over';drag=null;
   const first=win&&S.stage>cleared,got=win?4+S.stage*2+(first?5:0):S.won?0:Math.floor(S.wave/4),bestW=(recordBest(win?LAST:S.wave-1),meta.best[S.stage]),newRec=S.startBest>0&&bestW>S.startBest;
-  meta.seeds+=got;saveMeta();
+  /* 별 3개 평가: 생명 20=3개, 12 이상=2개, 그 밖=1개. 처음 받는 별마다 씨앗 3 */
+  const rt=win?(S.lives>=20?3:S.lives>=12?2:1):0,old=(meta.rate=meta.rate||{})[S.stage]||0,rGot=Math.max(0,rt-old)*3;if(rt>old)meta.rate[S.stage]=rt;
+  meta.seeds+=got+rGot;saveMeta();
   const nk=first&&UNLOCK[S.stage-1],nb=first?stageBugs(S.stage+1):[];
   if(first){cleared=S.stage;try{localStorage.setItem('garden-cleared',cleared)}catch(e){}}
   const intro=nk?`<div class="newf"><b>새 친구 등장!</b><img src="art/${nk}_1.webp" onerror="this.remove()"><span>${T[nk].el?elSvg(T[nk].el)+' ':''}<b>${T[nk].name}</b> · ${T[nk].desc}</span></div>`:'';
   const bugTxt=nb.length?`<p>다음 스테이지 새 벌레: ${nb.join(', ')}</p>`:first&&S.stage===UNLOCK.length?'<p>이제 모든 식물이 열렸어요. 본격 전략전 시작!</p>':'';
-  const seedTxt=intro+bugTxt+`<p class="seeds">${got?`씨앗 +${got}${first?' (첫 클리어 보너스 포함)':''}`:''}</p><p>${newRec?'새 기록! ':''}최고 기록 ${bestW}웨이브</p>`;
+  const rateTxt=win?`<p class="rate">${'⭐'.repeat(rt)}<span>${'⭐'.repeat(3-rt)}</span></p><p style="font-size:13px">생명 20 그대로 ⭐3 · 12 이상 ⭐2${rGot?` · 새 별 보상 씨앗 +${rGot}`:''}</p>`:'';
+  const seedTxt=rateTxt+intro+bugTxt+`<p class="seeds">${got?`씨앗 +${got}${first?' (첫 클리어 보너스 포함)':''}`:''}</p><p>${newRec?'새 기록! ':''}최고 기록 ${bestW}웨이브</p>`;
   if(win)showCard(`스테이지 ${S.stage} 클리어`,'정원을 지켜냈어요. 다음 스테이지는 길이 바뀌고 벌레가 더 단단해져요. 이 판을 계속하면 5웨이브마다 보너스 씨앗을 받아요.',
     [['다음 스테이지',()=>{reset(S.stage+1);hideCard()}],['이 판 계속하기 (끝없이)',()=>{S.state='play';hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt);
   else showCard('정원이 털렸어요',`스테이지 ${S.stage}, ${S.wave-1}웨이브까지 버텼어요.${S.won?' 보너스 씨앗은 5웨이브마다 이미 받았어요.':''}`,[['다시 하기',()=>{reset(S.stage);hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt);
@@ -553,7 +557,7 @@ function menu(tab){
   if(tab==='s'){
     body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 3단계부터 속성 효과(물 느려짐·불 화상·바람 밀어내기·번개 튐)가 붙고, 4단계 거대 식물은 몇 번 공격할 때마다 필살기를 써요 (노란 게이지)</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>처음엔 식물 3종으로 시작해요. 스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 스테이지 ${S.stage} 기준)</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
     const n=Math.max(STAGES.length,cleared+1);
-    for(let s=1;s<=n;s++){const bw=(meta.best||{})[s],b=btn(`<span class="n">${s<=cleared?'✓ ':''}스테이지 ${s} ${RULES[(s-1)%RULES.length].i}</span><span class="c">${RULES[(s-1)%RULES.length].n}</span>${bw?`<span class="c">최고 ${bw}웨이브</span>`:''}`,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
+    for(let s=1;s<=n;s++){const bw=(meta.best||{})[s],b=btn(`<span class="n">${s<=cleared?'✓ ':''}스테이지 ${s} ${RULES[(s-1)%RULES.length].i}</span><span class="c">${RULES[(s-1)%RULES.length].n}</span>${(meta.rate||{})[s]?`<span class="c">${'⭐'.repeat(meta.rate[s])}${bw>LAST?' · 최고 '+bw:''}</span>`:bw?`<span class="c">최고 ${bw}웨이브</span>`:''}`,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
   }else{
     body.innerHTML=`<p class="seeds">씨앗 ${meta.seeds}</p><p style="font-size:13px">스테이지를 깨면 씨앗을 얻어요. 1성 오를 때마다 공격·수확 +15% (사거리는 6성까지 +0.1씩). 식물 발밑 고리 색: 2성 동 · 3성 은 · 4성 금 · 5성부터 무지개, 5성마다 반짝이가 늘어요.</p><div class="plist" id="plist"></div>`;
     for(const k of ORDER){const d=T[k],n=star(k),cost=starCost(n),row=document.createElement('div');row.className='prow';
