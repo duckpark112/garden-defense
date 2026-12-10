@@ -186,8 +186,9 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .wmap.art{background:#4e7a3a}.mapimg{position:absolute;left:0;width:100%;object-fit:fill;pointer-events:none}.mapimg.fl{transform:scaleX(-1)}
 .wmap.art .node{width:46px;height:46px;margin:-23px 0 0 -23px;font-size:20px;box-shadow:0 3px 0 #0006,0 0 0 3px #fff5dc}
 .wmap.art .nst{transform:translate(-50%,-44px)}.wmap.art .nlab.hid{display:none}
+.wmap.art .nlab{font-size:11px;padding:4px 7px}.wmap.art .nlab b{font-size:13px}.wmap.art .nlab .lim,.wmap.art .nlab .ms,.wmap.art .nlab .go{font-size:10px}.wmap.art .nlab img{width:18px;height:18px;vertical-align:-4px}
 .wmap.art .node.stump{width:86px;height:63px;margin:-50px 0 0 -43px;border-radius:0;background:url(art/stump.webp) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 3px 2px #0007);animation:none;padding:0;color:#5a2e12}
-.node.stump b{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%) scaleY(.95);font:22px/1 "Jua",sans-serif;letter-spacing:-.5px;color:#4a230f;text-shadow:0 1.5px 0 #fff0cc,0 -1px 0 #8a5a2e,0 0 4px #ffe8b8;white-space:nowrap}
+.node.stump b{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%) scaleY(.95);font:18px/1 "Jua",sans-serif;letter-spacing:-.3px;color:#4a230f;text-shadow:0 1.5px 0 #fff0cc,0 -1px 0 #8a5a2e,0 0 4px #ffe8b8;white-space:nowrap}
 .node.stump .sst{position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);display:flex;gap:1px;align-items:flex-end}
 .node.stump .sst i{width:16px;height:16px;font-size:0;background:url(art/star_off.webp) center/contain no-repeat}.node.stump .sst i:nth-child(2){width:18px;height:18px;margin-bottom:1px}.node.stump .sst i.on{background-image:url(art/star_on.webp)}
 .wmap.art .node.stump.lock{filter:grayscale(.7) brightness(.75) drop-shadow(0 3px 2px #0007)}.node.stump .lk{position:absolute;right:-2px;top:-6px;font-style:normal;font-size:18px}
@@ -361,7 +362,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[506,1324],[360,1176],[240,1033],[232,862],[452,848],[588,708],[567,497],[348,467],[229,324],[420,251]]};let mapArtBad=0;
-const BUILD='12.10-w';
+const BUILD='12.10-x';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
