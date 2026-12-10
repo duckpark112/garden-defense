@@ -151,6 +151,10 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 #ctrl #go .n{font-size:16px}#ctrl #go .c{font-size:11px}
 #items{display:flex;gap:3px}
 #items button{min-height:46px;padding:0 5px;font-size:13px;border-radius:12px;border-width:1.5px}
+.nlab .lim{color:#ffb08a;font-size:11px}
+#ov{z-index:5}#irow{z-index:2}
+.seed.ban .pic img{filter:grayscale(1);opacity:.5}.seed.ban{background:#e8dcc0}.nlab .ms{font-size:11px}
+.mis{font-size:14px;color:#3d6b2a}
 </style>
 </head>
 <body>
@@ -202,8 +206,8 @@ const LAYOUTS=[
 const LAYOUT_TXT={7:'입구가 두 곳이에요!',8:'길이 두 갈래로 갈라져요!',9:'가운데 땅굴에서 벌레가 튀어나와요!',10:'길이 두 줄이에요!'};
 /* 배경 그림 bg_1~bg_10 (길 없는 정원). 장식 자리(심기 금지)는 모든 배경 공통 */
 const BGN=10,SLOTS=[['structure_01',8,0],['structure_05',0,4],['structure_03',8,5],['structure_06',0,8],['structure_07',8,10],['structure_04',0,12]];
-const stageLayout=s=>s<=LAYOUTS.length?s-1:(s-1+3*Math.floor((s-1)/LAYOUTS.length))%LAYOUTS.length;
-const stageBg=s=>(s-1)%BGN+1;
+const stageLayout=s=>{const l=sdef(s).lay;return l==='fit'?0:l},layTxt=s=>sdef(s).lay==='fit'?'':LAYOUT_TXT[sdef(s).lay+1]||'';
+const stageBg=s=>(Math.ceil(s/CH)-1)%BGN+1;/* 같은 챕터는 같은 배경 */
 /* 스테이지 통그림 art/stage_N: 있으면 배경·길을 그 그림으로. 길에서 먼 칸(장식 영역)은 심기 금지.
    받은 그림에 맞춰 길 좌표·금지 칸을 고칠 땐 여기 적어요. 예) 1:{routes:[[[-1,1],...]],block:[[0,5],...],open:[[2,2]]} */
 const STAGE_FIT={
@@ -211,7 +215,33 @@ const STAGE_FIT={
   1:{routes:[[[-1.7,1.1],[-1.41,1.07],[-1.03,1.02],[-0.57,0.97],[-0.06,0.91],[0.48,0.86],[1.02,0.82],[1.53,0.8],[2.0,0.8],[2.45,0.82],[2.9,0.86],[3.36,0.91],[3.81,0.98],[4.24,1.05],[4.64,1.15],[5.0,1.27],[5.3,1.4],[5.56,1.56],[5.79,1.75],[5.99,1.96],[6.15,2.19],[6.27,2.42],[6.36,2.66],[6.4,2.88],[6.4,3.1],[6.35,3.31],[6.24,3.54],[6.09,3.76],[5.89,3.98],[5.67,4.19],[5.43,4.39],[5.17,4.56],[4.9,4.7],[4.6,4.8],[4.25,4.86],[3.87,4.89],[3.48,4.9],[3.09,4.91],[2.72,4.94],[2.38,5.0],[2.1,5.1],[1.86,5.24],[1.63,5.42],[1.43,5.61],[1.25,5.82],[1.1,6.05],[0.99,6.27],[0.92,6.49],[0.9,6.7],[0.92,6.91],[0.99,7.14],[1.1,7.37],[1.24,7.59],[1.41,7.81],[1.62,8.01],[1.85,8.17],[2.1,8.3],[2.4,8.37],[2.76,8.4],[3.16,8.39],[3.59,8.36],[4.01,8.33],[4.42,8.31],[4.79,8.33],[5.1,8.4],[5.37,8.52],[5.63,8.68],[5.87,8.86],[6.07,9.06],[6.25,9.28],[6.38,9.49],[6.47,9.7],[6.5,9.9],[6.46,10.09],[6.34,10.29],[6.17,10.49],[5.96,10.69],[5.73,10.88],[5.5,11.07],[5.28,11.24],[5.1,11.4],[4.93,11.54],[4.76,11.66],[4.59,11.77],[4.42,11.87],[4.27,11.97],[4.12,12.07],[4.0,12.18],[3.9,12.3],[3.83,12.44],[3.78,12.61],[3.74,12.78],[3.73,12.96],[3.72,13.12],[3.71,13.28],[3.71,13.41],[3.7,13.5]]],allow:[[1,2],[2,2],[3,0],[4,0],[3,4],[4,4],[7,4],[7,5],[3,6],[3,7],[4,7],[0,6],[0,7],[6,8],[7,8],[1,9],[2,9],[5,10],[3,11],[4,11]]}
 };
 /* ===== 스테이지: 벌레 체력 배율 ===== */
-const STAGES=[.9,1.05,1.2,1.35,1.5,1.7];
+/* ===== 챕터: 10스테이지 = 1챕터. 속으로는 1,2,3… 화면엔 1-3 ===== */
+const CH=10,chName=s=>Math.ceil(s/CH)+'-'+((s-1)%CH+1);
+const diff=s=>.9+.075*(s-1);/* 벌레 체력 배율 */
+/* 스테이지마다: lay=길('fit'=1스테이지 곡선 그림 길, 숫자=LAYOUTS 번호), w=날씨(RULES 번호), lim=제한 규칙, mis=미션(달성하면 🎯 보상)
+   lim: half=시작 코인 절반, ban=그 속성 식물 금지, cap=식물 최대 N개, rock=돌 N개가 칸을 막음
+   mis: lives=생명 N 이상, max=식물 N개 이하, noSell=안 팔기, noItem=아이템 안 쓰기, giant=거대 식물 만들기, gold=끝날 때 코인 N 이상 */
+const CH1=[
+  {lay:'fit',w:0,mis:{lives:15}},
+  {lay:'fit',w:1,mis:{max:6}},
+  {lay:0,w:0,mis:{noSell:1}},
+  {lay:1,w:2,lim:{half:1},mis:{noItem:1}},
+  {lay:2,w:1,lim:{ban:'fire'},mis:{lives:18}},
+  {lay:3,w:3,lim:{cap:8},mis:{giant:1}},
+  {lay:6,w:0,mis:{gold:300}},
+  {lay:4,w:4,lim:{ban:'water'},mis:{lives:20}},
+  {lay:7,w:1,lim:{rock:4},mis:{max:10}},
+  {lay:8,w:5,mis:{lives:15}}];
+/* 챕터 2부터는 섞어서 자동으로 (그림·길이 정해지면 챕터별 표로 바꾸기) */
+const LIMS=[null,{half:1},{ban:'fire'},{cap:9},{rock:5},{ban:'water'},null,{ban:'wind'},{cap:10},{ban:'bolt'}],
+  MISS=[{lives:15},{max:8},{noSell:1},{noItem:1},{giant:1},{gold:400},{lives:20},{max:10},{lives:18},{noItem:1}];
+function sdef(s){if(s<=CH)return CH1[s-1];const c=Math.ceil(s/CH),k=(s-1)%CH,h=(c*7+k*3)%10;
+  return{lay:(k+c*3)%LAYOUTS.length,w:(k+c)%RULES.length,lim:LIMS[(k*3+c)%10],mis:MISS[h]}}
+const limTxt=l=>!l?'':l.half?'시작 코인 절반':l.ban?EL[l.ban].name+' 식물 금지':l.cap?`식물 최대 ${l.cap}개`:l.rock?`돌 ${l.rock}개가 칸을 막아요`:'';
+const misTxt=m=>m.lives?`생명 ${m.lives} 이상 지키기`:m.max?`식물 ${m.max}개 이하로 깨기`:m.noSell?'식물 팔지 않고 깨기':m.noItem?'아이템 안 쓰고 깨기':m.giant?'거대(4단계) 식물 만들기':m.gold?`끝날 때 코인 ${m.gold} 이상`:'';
+const misOk=m=>m.lives?S.lives>=m.lives:m.max?S.peakT<=m.max:m.noSell?!S.sold:m.noItem?!S.usedItem:m.giant?S.madeGiant:m.gold?S.gold>=m.gold:false;
+const misNow=m=>m.lives||m.max||m.noSell||m.noItem?misOk(m):m.giant?S.madeGiant:null;/* 진행 중 표시용 */
+const allowed=k=>{const l=S&&sdef(S.stage).lim;return!(l&&l.ban&&T[k].el===l.ban)};
 
 let ZONE=new Set(),STONES=[],PATCH=[],FLOW=[],HEDGE=[],curMap=0,curBg=1,ROUTES,onPath,tuft,exits,burrows,blocked,deco=SLOTS;
 function loadMap(i,bg,fit){
@@ -262,13 +292,14 @@ for(const k in EL)EL[k].p=new Path2D(EL[k].d);
 const ELS=['water','wind','fire','bolt'];
 /* 식물 해금: 처음엔 3종(물·바람·불), 스테이지를 처음 깰 때마다 1종씩 */
 const START=['cactus','lavender','pepper'],UNLOCK=['sun','pumpkin','dandy','trap'];
-const ORDER=[...START,...UNLOCK],owned=k=>START.includes(k)||UNLOCK.indexOf(k)>=0&&UNLOCK.indexOf(k)<cleared;
+const UA={sun:1,pumpkin:2,dandy:4,trap:6};/* 이 스테이지를 처음 깨면 열림 */
+const ORDER=[...START,...UNLOCK],owned=k=>START.includes(k)||UA[k]!=null&&cleared>=UA[k],unlockAt=st=>ORDER.find(k=>UA[k]===st);
 /* 벌레도 스테이지마다 새로 등장 (없으면 1스테이지부터) */
-const BST={ant:2,beetle:2,stag:3,wasp:4,mantis:5};
+const BST={ant:2,beetle:3,stag:5,wasp:7,mantis:9};
 const bugOn=k=>(BST[k]||1)<=S.stage;
 /* 약점은 지금 가진 식물 속성 중에서만 */
 const weakOf=t=>{const st=S?S.stage:1,i=Object.keys(E).indexOf(t),w=st<=1?E[t].weak:ELS[(i+st*3)%4];
-  const have=ELS.filter(e=>Object.keys(T).some(k=>owned(k)&&T[k].el===e));return have.includes(w)?w:have[i%have.length]};
+  const have=ELS.filter(e=>Object.keys(T).some(k=>owned(k)&&allowed(k)&&T[k].el===e));return have.includes(w)?w:have[i%have.length]};
 const elSvg=k=>`<svg class="el" viewBox="0 0 24 24" style="background:${EL[k].col}"><path d="${EL[k].d}" fill="#fff"/></svg>`;
 const DM=[1,2.1,4.4,9.2],RT=[1,.92,.85,.78],SLOW=[.35,.45,.55,.7],INC=[12,28,64,150],SC=[1.35,1.5,1.7,1.95],ES=1.75;
 /* ===== 벌레: at = 처음 나오는 웨이브 ===== */
@@ -291,9 +322,9 @@ const AB={snail:'껍질로 첫 공격을 막아요',moth:'잠깐씩 투명해져
 const RULES=[{n:'맑음',i:'☀️',txt:'특별한 규칙 없음'},{n:'바람 부는 날',i:'🍃',txt:'바람 식물 공격 +25%',el:{wind:1.25}},
   {n:'비 오는 날',i:'🌧️',txt:'물 식물 +25%, 불 식물 -20%',el:{water:1.25,fire:.8},rain:1},{n:'밤',i:'🌙',txt:'모든 사거리 -10%, 번개 식물 +25%',el:{bolt:1.25},range:.9,dark:1},
   {n:'폭염',i:'🔥',txt:'불 식물 +25%, 물 식물 -20%, 벌레 10% 빠름',el:{fire:1.25,water:.8},spd:1.1,heat:1},{n:'폭풍',i:'⛈️',txt:'바람·번개 +20%, 벌레 10% 빠름',el:{wind:1.2,bolt:1.2},spd:1.1,rain:1,dark:1}];
-const rule=()=>RULES[(S.stage-1)%RULES.length];
+const rule=()=>RULES[sdef(S.stage).w];
 const stat=t=>{const b=T[t.type],k=t.lvl-1,g=t.lvl===LV?b.giant:{},m=star(t.type)-1,f=1+.15*m;const ru=S?rule():{},rf=(ru.el||{})[b.el]||1;return{range:b.range?(b.range+.3*k+.1*Math.min(m,5))*(ru.range||1):0,dmg:(b.dmg||0)*DM[k]*f*rf,rate:(b.rate||1)*RT[k],slow:b.slow&&Math.min(.8,SLOW[k]+.03*m),splash:g.splash||b.splash,multi:g.multi||b.multi,income:b.income&&Math.round(INC[k]*f)}};
-const hpMul=w=>(1+.12*(w-1)+.008*(w-1)**2)*STAGES[Math.min(S.stage,STAGES.length)-1]*(1+.15*Math.max(0,S.stage-STAGES.length));
+const hpMul=w=>(1+.12*(w-1)+.008*(w-1)**2)*diff(S.stage);
 
 function makeWave(w){
   let seed=w*9301+49297+S.stage*7;const rnd=()=>(seed=(seed*233280+12345)%2147483647)/2147483647;
@@ -305,7 +336,7 @@ function makeWave(w){
   else for(let i=0;i<n;i++){let r=rnd()*sum,j=0;while((r-=wt[j])>0)j++;q.push(kinds[j])}
   if(w%10===0)q.push(w%20===0?'king':'mole');
   const r=q.map(t=>({t,w,gap:E[t].gap||(E[t].boss?1.6:.75)}));
-  if(w%10===0&&S.stage>=3&&(w%20===0||S.stage>=5))r.splice(r.length-1,0,{t:kinds[kinds.length-1],w,gap:1.6,elite:1});
+  if(w%10===0&&S.stage>=3&&(w%20===0||S.stage>CH))r.splice(r.length-1,0,{t:kinds[kinds.length-1],w,gap:1.6,elite:1});
   return r;
 }
 
@@ -338,8 +369,11 @@ const pat=(k,tiles)=>PAT[k]||(PAT[k]=(()=>{const p=cx.createPattern(IMG[k],'repe
 
 function reset(stage){
   S={stage,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,item:null,glues:[],boost:0,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
-  loadMap(stageLayout(stage),stageBg(stage),STAGE_FIT[stage]);S.rr=0;S.gold+=80*ROUTES.filter(r=>!r.burrow).length-80;dirty=true;pkey='';drag=null;
-  $('spd').firstChild.textContent='1배속';$('stg').textContent=stage+' '+rule().i;$('stg').parentNode.title='스테이지 '+stage;
+  const D=sdef(stage);loadMap(stageLayout(stage),stageBg(stage),D.lay==='fit'?STAGE_FIT[1]:null);S.rr=0;S.gold+=80*ROUTES.filter(r=>!r.burrow).length-80;
+  S.peakT=0;S.sold=0;S.usedItem=0;S.madeGiant=0;S.rocks=[];const L=D.lim||{};if(L.half)S.gold=Math.round(S.gold/2);
+  if(L.rock){let sd=stage*131;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,c=[];for(let r=1;r<ROWS-1;r++)for(let q=1;q<COLS-1;q++)if(canPlace(q,r)&&[...onPath].some(k=>{const[x,y]=k.split(',').map(Number);return Math.abs(x-q)+Math.abs(y-r)===1}))c.push([q,r]);
+    for(let i=0;i<L.rock&&c.length;i++){const[q,r]=c.splice(Math.floor(rnd()*c.length),1)[0];S.rocks.push([q,r]);blocked.add(q+','+r);ZONE.add(q+','+r)}}dirty=true;pkey='';drag=null;
+  $('spd').firstChild.textContent='1배속';$('stg').textContent=chName(stage)+' '+rule().i;
 }
 
 function fit(){
@@ -362,7 +396,7 @@ function startWave(){
   float(COLS/2,ROWS/2,'+'+bonus+' 웨이브 보너스','#f2a03d');
   for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d');if(t.lvl===LV&&S.lives<20){S.lives++;float(t.c+.5,t.r-.4,'생명 +1','#9be07a')}}
   const newE=Object.keys(E).filter(k=>E[k].at===S.wave&&bugOn(k)).map(k=>`${E[k].name}(약점 ${EL[weakOf(k)].name}${AB[k]?', '+AB[k]:''})`);
-  const ru=rule(),lt=LAYOUT_TXT[stageLayout(S.stage)+1];if(S.wave===1&&S.stage>1)toast(ru.i+' '+ru.n+': '+ru.txt+(lt?' · '+lt:''));
+  const ru=rule(),lt=layTxt(S.stage);if(S.wave===1&&S.stage>1)toast(ru.i+' '+ru.n+': '+ru.txt+(lt?' · '+lt:''));
   const boss=S.wave%10===0?(S.wave%20===0?`두더지 대장(약점 ${EL[weakOf('king')].name})`:`두더지(약점 ${EL[weakOf('mole')].name})`):'';
   const msg=[newE.length&&'새 벌레: '+newE.join(', '),boss&&'보스 웨이브! '+boss+(S.stage>=3?' + 대장 벌레':'')+' 출현',S.wave===1&&S.stage>1&&stageBugs(S.stage).length&&'이번 스테이지 새 벌레: '+stageBugs(S.stage).join(', ')].filter(Boolean);
   if(msg.length)setTimeout(()=>toast(msg.join(' · ')),S.wave===1&&S.stage>1?2500:0);
@@ -448,20 +482,22 @@ function update(dt){
 
 function end(win){
   S.state=win?'won':'over';drag=null;
-  const first=win&&S.stage>cleared,got=win?4+S.stage*2+(first?5:0):S.won?0:Math.floor(S.wave/4),bestW=(recordBest(win?LAST:S.wave-1),meta.best[S.stage]),newRec=S.startBest>0&&bestW>S.startBest;
+  const first=win&&S.stage>cleared,got=win?5+S.stage+(first?5:0):S.won?0:Math.floor(S.wave/4),bestW=(recordBest(win?LAST:S.wave-1),meta.best[S.stage]),newRec=S.startBest>0&&bestW>S.startBest;
   /* 별 3개 평가: 생명 20=3개, 12 이상=2개, 그 밖=1개. 처음 받는 별마다 씨앗 3 */
   const rt=win?(S.lives>=20?3:S.lives>=12?2:1):0,old=(meta.rate=meta.rate||{})[S.stage]||0,rGot=Math.max(0,rt-old)*3;if(rt>old)meta.rate[S.stage]=rt;
   const gift=win?Object.keys(ITEMS)[Math.floor(Math.random()*3)]:null;if(gift)meta.items[gift]=(meta.items[gift]||0)+1;
-  meta.seeds+=got+rGot;saveMeta();
-  const nk=first&&UNLOCK[S.stage-1],nb=first?stageBugs(S.stage+1):[];
+  const M=sdef(S.stage).mis,mOk=win&&misOk(M),mNew=mOk&&!(meta.mis=meta.mis||{})[S.stage],mGot=mNew?5:0;if(mNew)meta.mis[S.stage]=1;
+  meta.seeds+=got+rGot+mGot;saveMeta();
+  const nk=first&&unlockAt(S.stage),nb=first?stageBugs(S.stage+1):[];
   if(first){cleared=S.stage;try{localStorage.setItem('garden-cleared',cleared)}catch(e){}}
   const intro=nk?`<div class="newf"><b>새 친구 등장!</b><img src="art/${nk}_1.webp" onerror="this.remove()"><span>${T[nk].el?elSvg(T[nk].el)+' ':''}<b>${T[nk].name}</b> · ${T[nk].desc}</span></div>`:'';
-  const bugTxt=nb.length?`<p>다음 스테이지 새 벌레: ${nb.join(', ')}</p>`:first&&S.stage===UNLOCK.length?'<p>이제 모든 식물이 열렸어요. 본격 전략전 시작!</p>':'';
+  const bugTxt=nb.length?`<p>다음 스테이지 새 벌레: ${nb.join(', ')}</p>`:first&&S.stage===Math.max(...Object.values(UA))?'<p>이제 모든 식물이 열렸어요. 본격 전략전 시작!</p>':'';
   const rateTxt=win?`<p>선물: ${ITEMS[gift].i} ${ITEMS[gift].name} 1개</p><p class="rate">${'⭐'.repeat(rt)}<span>${'⭐'.repeat(3-rt)}</span></p><p style="font-size:13px">생명 20 그대로 ⭐3 · 12 이상 ⭐2${rGot?` · 새 별 보상 씨앗 +${rGot}`:''}</p>`:'';
-  const seedTxt=rateTxt+intro+bugTxt+`<p class="seeds">${got?`씨앗 +${got}${first?' (첫 클리어 보너스 포함)':''}`:''}</p><p>${newRec?'새 기록! ':''}최고 기록 ${bestW}웨이브</p>`;
-  if(win)showCard(`스테이지 ${S.stage} 클리어`,'정원을 지켜냈어요. 다음 스테이지는 길이 바뀌고 벌레가 더 단단해져요. 이 판을 계속하면 5웨이브마다 보너스 씨앗을 받아요.',
+  const misLine=win?`<p class="mis">🎯 미션 ${misTxt(M)}: ${mOk?'성공!'+(mGot?' 씨앗 +5':' (이미 받음)'):'실패, 다시 도전해 봐요'}</p>`:'';
+  const seedTxt=misLine+rateTxt+intro+bugTxt+`<p class="seeds">${got?`씨앗 +${got}${first?' (첫 클리어 보너스 포함)':''}`:''}</p><p>${newRec?'새 기록! ':''}최고 기록 ${bestW}웨이브</p>`;
+  if(win)showCard(`${chName(S.stage)} 클리어`,'정원을 지켜냈어요. 다음 스테이지는 길이 바뀌고 벌레가 더 단단해져요. 이 판을 계속하면 5웨이브마다 보너스 씨앗을 받아요.',
     [['다음 스테이지',()=>{reset(S.stage+1);hideCard()}],['이 판 계속하기 (끝없이)',()=>{S.state='play';hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt);
-  else showCard('정원이 털렸어요',`스테이지 ${S.stage}, ${S.wave-1}웨이브까지 버텼어요.${S.won?' 보너스 씨앗은 5웨이브마다 이미 받았어요.':''}`,[['다시 하기',()=>{reset(S.stage);hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt);
+  else showCard('정원이 털렸어요',`${chName(S.stage)}, ${S.wave-1}웨이브까지 버텼어요.${S.won?' 보너스 씨앗은 5웨이브마다 이미 받았어요.':''}`,[['다시 하기',()=>{reset(S.stage);hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt);
 }
 
 /* ===== 그리기 (ART에 이미지가 있으면 이미지, 없으면 아래 기본 그림) ===== */
@@ -490,6 +526,7 @@ function drawMap(){
   if(!bg)for(const[k,c,r]of[...SLOTS].sort((a,b)=>a[2]-b[2])){const im=IMG[k];
     if(im){const W=1.5,H=W*im.height/im.width;cx.drawImage(im,c+.5-W/2,r+1.05-H,W,H)}
     else{ell(c+.5,r+.6,.38,.28,0,'#7b8a6a');ell(c+.45,r+.5,.25,.16,0,'#9aa889')}}
+  for(const[c,r]of S.rocks||[]){ell(c+.5,r+.72,.4,.14,0,'#0003');ell(c+.5,r+.55,.38,.3,0,'#7d776c');ell(c+.42,r+.46,.24,.16,0,'#a8a294');ell(c+.36,r+.4,.08,.05,0,'#d4cfc2')}
 }
 function vecPlant(type,b,kick){
   if(type==='cactus'){rr(-.3,-.12+b,.12,.22,.06);fo('#6cb35f');rr(.18,-.2+b,.12,.22,.06);fo('#6cb35f');rr(-.13,-.32+b,.26,.5,.13);fo('#6cb35f');for(const[a,c]of[[-.05,-.2],[.05,-.05],[-.05,.05]])circ(a,c+b,.022,'#e9f3c7');circ(0,-.33+b,.05,'#f08fb0')}
@@ -595,7 +632,7 @@ function draw(){
 /* ===== 조작: 끌어다 심기, 같은 식물·같은 단계끼리 겹치면 합체, 빈 칸으로 끌면 옮기기 ===== */
 const towerAt=(c,r)=>S.towers.find(t=>t.c===c&&t.r===r);
 const inGrid=(c,r)=>c>=0&&r>=0&&c<COLS&&r<ROWS;
-const stageArt=()=>IMG['stage_'+S.stage];
+const stageArt=()=>sdef(S.stage).lay==='fit'&&IMG.stage_1;
 const canPlace=(c,r)=>inGrid(c,r)&&!onPath.has(c+','+r)&&!(stageArt()?ZONE:blocked).has(c+','+r)&&!towerAt(c,r);
 const open=owned;
 const dragLvl=()=>drag.from?drag.from.lvl:1;
@@ -606,14 +643,16 @@ function dropKind(){
   return canPlace(drag.c,drag.r)?'place':'bad';
 }
 function plant(type,c,r){
-  const d=T[type];if(!canPlace(c,r))return false;
+  const d=T[type];if(!canPlace(c,r))return false;const L=sdef(S.stage).lim||{};
+  if(!allowed(type)){toast(`이번 판은 ${limTxt(L)}`);return false}
+  if(L.cap&&S.towers.length>=L.cap){toast(`이번 판은 식물 최대 ${L.cap}개 (합체로 키워요)`);return false}
   if(S.gold<d.cost){toast('코인이 모자라요');return false}
-  S.gold-=d.cost;S.towers.push({type,c,r,lvl:1,cd:0,spent:d.cost});S.fx.push({k:'pop',x:c+.5,y:r+.5,life:.3,col:'#ffffff55'});dirty=true;return true;
+  S.gold-=d.cost;S.towers.push({type,c,r,lvl:1,cd:0,spent:d.cost});S.peakT=Math.max(S.peakT,S.towers.length);S.fx.push({k:'pop',x:c+.5,y:r+.5,life:.3,col:'#ffffff55'});dirty=true;return true;
 }
 function merge(src,dst){
   if(!src){if(S.gold<T[dst.type].cost){toast('코인이 모자라요');return}S.gold-=T[dst.type].cost;dst.spent+=T[dst.type].cost}
   else{dst.spent+=src.spent;S.towers=S.towers.filter(x=>x!==src)}
-  dst.lvl++;dst.cd=0;S.fx.push({k:'star',x:dst.c+.5,y:dst.r+.5,life:.6},{k:'pop',x:dst.c+.5,y:dst.r+.5,life:.3,col:'#ffe08a',r:.9});
+  dst.lvl++;dst.cd=0;if(dst.lvl===LV)S.madeGiant=1;S.fx.push({k:'star',x:dst.c+.5,y:dst.r+.5,life:.6},{k:'pop',x:dst.c+.5,y:dst.r+.5,life:.3,col:'#ffe08a',r:.9});
   float(dst.c+.5,dst.r-.1,dst.lvl===LV?`거대 ${T[dst.type].name}!`:`합체! ${dst.lvl}단계`,'#ffe08a');
   if(dst.lvl===LV)toast(`거대 ${T[dst.type].name}: ${T[dst.type].giant.txt}`);
   dirty=true;
@@ -621,9 +660,9 @@ function merge(src,dst){
 function tileAt(ev,lift){const b=cv.getBoundingClientRect();return[Math.floor((ev.clientX-b.left)/tile),Math.floor((ev.clientY-b.top-lift)/tile)]}
 function useItem(k,c,r){const t=c!=null&&towerAt(c,r);
   if(k==='water'){S.boost=S.t+10;for(const t of S.towers)S.fx.push({k:'pop',x:t.c+.5,y:t.r+.5,life:.3,col:'#7fc8ff99',r:.5});toast('💧 10초 동안 공격 속도 2배!')}
-  else if(k==='fert'){if(!t||t.lvl>=LV){toast(t?'이미 거대 식물이에요':'비료를 줄 식물을 눌러요');return false}t.lvl++;S.fx.push({k:'star',x:t.c+.5,y:t.r+.5,life:.6});float(t.c+.5,t.r-.1,`비료! ${t.lvl}단계`,'#9be07a')}
+  else if(k==='fert'){if(!t||t.lvl>=LV){toast(t?'이미 거대 식물이에요':'비료를 줄 식물을 눌러요');return false}t.lvl++;if(t.lvl===LV)S.madeGiant=1;S.fx.push({k:'star',x:t.c+.5,y:t.r+.5,life:.6});float(t.c+.5,t.r-.1,`비료! ${t.lvl}단계`,'#9be07a')}
   else if(k==='glue'){if(!onPath.has(c+','+r)){toast('끈끈이는 길 위에 놓아요');return false}S.glues.push({x:c+.5,y:r+.5,n:6})}
-  meta.items[k]--;saveMeta();pkey='';dirty=true;return true}
+  meta.items[k]--;S.usedItem=1;saveMeta();pkey='';dirty=true;return true}
 cv.addEventListener('pointerdown',ev=>{
   if(S.state!=='play'||drag||!$('ov').hidden)return;
   const[c,r]=tileAt(ev,0),t=towerAt(c,r);
@@ -647,12 +686,12 @@ function btn(html,cls,fn){const b=document.createElement('button');b.className=c
 function panel(){
   const info=$('info'),box=$('btns'),t=S.sel&&towerAt(S.sel.c,S.sel.r);
   if(S.sel&&!t)S.sel=null;
-  const key='tray'+cleared+JSON.stringify(meta.items)+S.item;
+  const key='tray'+cleared+'/'+S.stage+JSON.stringify(meta.items)+S.item;
   if(key!==pkey){pkey=key;box.innerHTML='';const ib=$('items');ib.innerHTML='';
     for(const k in ITEMS){const n=meta.items[k]||0,b=btn(ITEMS[k].i+n,S.item===k?'on':'',()=>{if(S.state!=='play')return;if(k==='water'){useItem('water');return}S.item=S.item===k?null:k;S.arm=null;S.sel=null;pkey='';dirty=true;if(S.item)toast(ITEMS[k].i+' '+ITEMS[k].txt)});b.disabled=!n||k==='water'&&S.boost>S.t;ib.append(b)}
     {
-      for(const k of ORDER){const d=T[k],b=btn(`<span class="pic"><img src="art/${k}_1.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{style:'background:${d.col}'}))">${d.el?elSvg(d.el):''}${open(k)&&star(k)>1?`<em>★${star(k)}</em>`:''}${open(k)?'':'<span class="lk">🔒</span>'}</span><span class="pr">${open(k)?`<span class="coin"></span>${d.cost}`:(UNLOCK.indexOf(k)+1)+'스테이지'}</span>`,'seed');b.dataset.k=k;
-        b.onpointerdown=ev=>{if(S.state!=='play')return;if(!open(k)){toast(`${d.name}은(는) 스테이지 ${UNLOCK.indexOf(k)+1}을 처음 깨면 열려요`);return}ev.preventDefault();drag={type:k,from:null,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};S.sel=null};
+      for(const k of ORDER){const d=T[k],b=btn(`<span class="pic"><img src="art/${k}_1.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{style:'background:${d.col}'}))">${d.el?elSvg(d.el):''}${open(k)&&star(k)>1?`<em>★${star(k)}</em>`:''}${!open(k)?'<span class="lk">🔒</span>':!allowed(k)?'<span class="lk">🚫</span>':''}</span><span class="pr">${open(k)?`<span class="coin"></span>${d.cost}`:chName(UA[k])+' 클리어'}</span>`,'seed');b.dataset.k=k;if(open(k)&&!allowed(k))b.classList.add('ban');
+        b.onpointerdown=ev=>{if(S.state!=='play')return;if(!open(k)){toast(`${d.name}은(는) ${chName(UA[k])}을 처음 깨면 열려요`);return}if(!allowed(k)){toast(`이번 판은 ${limTxt(sdef(S.stage).lim)}`);return}ev.preventDefault();drag={type:k,from:null,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};S.sel=null};
         box.append(b)}
     }
   }
@@ -663,7 +702,7 @@ function panel(){
   {
     for(const b of box.children){const k=b.dataset.k;b.classList.toggle('lock',!open(k));b.classList.toggle('poor',open(k)&&S.gold<T[k].cost);b.classList.toggle('arm',S.arm===k)}
     const a=S.arm&&T[S.arm];
-    if(!t)info.innerHTML=a?`<b>${a.name}</b> · ${a.desc} · 빈 칸이나 같은 1단계 ${a.name}을 누르세요`:S.wave?`다음 웨이브 ${S.wave+1}: ${preview(S.wave+1)}`:'식물을 끌어다 심고, 같은 식물끼리 겹치면 합체해요';
+    if(!t)info.innerHTML=a?`<b>${a.name}</b> · ${a.desc} · 빈 칸이나 같은 1단계 ${a.name}을 누르세요`:S.wave?`${misNow(sdef(S.stage).mis)===false?'🎯✗ ':misNow(sdef(S.stage).mis)?'🎯✓ ':'🎯 '}다음 웨이브 ${S.wave+1}: ${preview(S.wave+1)}`:`🎯 미션: ${misTxt(sdef(S.stage).mis)}${limTxt(sdef(S.stage).lim)?' · ⚠️ '+limTxt(sdef(S.stage).lim):''}`;
   }
 }
 function preview(w){const c={};for(const s of makeWave(w))c[s.t]=(c[s.t]||0)+1;return Object.entries(c).map(([k,n])=>elSvg(weakOf(k))+E[k].name+' '+n).join(' ')}
@@ -677,8 +716,8 @@ function hud(){
 }
 $('go').onclick=startWave;
 $('spd').onclick=()=>{S.speed=S.speed%3+1;$('spd').firstChild.textContent=S.speed+'배속'};
-$('sell').onclick=()=>{const t=S.sel&&towerAt(S.sel.c,S.sel.r);if(!t)return;S.gold+=Math.round(t.spent*.7);S.towers=S.towers.filter(x=>x!==t);S.sel=null;dirty=true};
-function pauseMenu(){if(S.state!=='play'||!$('ov').hidden)return;showCard('일시정지',`스테이지 ${S.stage} · 웨이브 ${S.wave}`,[['계속하기',hideCard],['처음부터 다시',()=>{recordBest(S.won?S.wave-1:0);reset(S.stage);hideCard()}],['나가기 (첫 화면으로)',()=>{recordBest(S.won?S.wave-1:0);menu()}]])}
+$('sell').onclick=()=>{const t=S.sel&&towerAt(S.sel.c,S.sel.r);if(!t)return;S.gold+=Math.round(t.spent*.7);S.sold=1;S.towers=S.towers.filter(x=>x!==t);S.sel=null;dirty=true};
+function pauseMenu(){if(S.state!=='play'||!$('ov').hidden)return;showCard('일시정지',`${chName(S.stage)} · 웨이브 ${S.wave}<br>🎯 ${misTxt(sdef(S.stage).mis)}${limTxt(sdef(S.stage).lim)?'<br>⚠️ '+limTxt(sdef(S.stage).lim):''}`,[['계속하기',hideCard],['처음부터 다시',()=>{recordBest(S.won?S.wave-1:0);reset(S.stage);hideCard()}],['나가기 (첫 화면으로)',()=>{recordBest(S.won?S.wave-1:0);menu()}]])}
 $('pause').onclick=pauseMenu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.q.length||S.en.length))pauseMenu()});
 
@@ -696,14 +735,14 @@ function menu(tab){
   const body=$('tabbody');
   if(tab==='s'){
     /* 지도식 스테이지 화면: art/map_bg.webp 를 넣으면 배경이 그 그림으로 바뀜 (없으면 잔디) */
-    const n=Math.max(STAGES.length,cleared+1),H=n*110+70,P=[];
+    const n=Math.ceil((cleared+1)/CH)*CH,H=n*110+70,P=[];
     for(let i=0;i<n;i++)P.push([150+80*Math.sin(i*1.25),H-55-i*110]);
     const line=P.map(p=>p.join(',')).join(' ');
     let h=`<div class="wmap" style="aspect-ratio:300/${H}"><svg viewBox="0 0 300 ${H}" preserveAspectRatio="none"><defs><pattern id="dirt" patternUnits="userSpaceOnUse" width="60" height="60"><image href="art/path.webp" width="60" height="60"/></pattern></defs><polyline points="${line}" fill="none" stroke="#7a5230" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="url(#dirt)" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="#e9c48f" stroke-width="32" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/></svg>`;
-    for(let i=0;i<n;i++){const st=i+1,[x,y]=P[i],ru=RULES[i%RULES.length],done=st<=cleared,cur=st===cleared+1,lock=st>cleared+1,rt=(meta.rate||{})[st]||0,bw=(meta.best||{})[st];
-      const nk=UNLOCK[i],side=x>150?'l':'r',nb=stageBugs(st);
+    for(let i=0;i<n;i++){const st=i+1,[x,y]=P[i],ru=RULES[sdef(i+1).w],done=st<=cleared,cur=st===cleared+1,lock=st>cleared+1,rt=(meta.rate||{})[st]||0,bw=(meta.best||{})[st];
+      const nk=unlockAt(st),side=x>150?'l':'r',nb=stageBugs(st);
       h+=`<button class="node ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${lock?'🔒':st}</b></button>`;
-      h+=`<div class="nlab ${side}" style="left:${x/3}%;top:${y/H*100}%"><b>스테이지 ${st} ${ru.i}</b><span>${ru.n}</span>${LAYOUT_TXT[stageLayout(st)+1]?`<span class="pv">${LAYOUT_TXT[stageLayout(st)+1]}</span>`:''}${done?`<span class="rt">${'⭐'.repeat(rt)}${bw>LAST?' · 최고 '+bw:''}</span>`:''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
+      h+=`<div class="nlab ${side}" style="left:${x/3}%;top:${y/H*100}%;max-width:calc(${side==='r'?100-x/3:x/3}% - 48px)"><b>${chName(st)} ${ru.i} ${ru.n}</b>${layTxt(st)?`<span class="pv">${layTxt(st)}</span>`:''}${limTxt(sdef(st).lim)?`<span class="lim">⚠️ ${limTxt(sdef(st).lim)}</span>`:''}<span class="ms">${(meta.mis||{})[st]?'✅':'🎯'} ${misTxt(sdef(st).mis)}</span>${done?`<span class="rt">${'⭐'.repeat(rt)}${bw>LAST?' · 최고 '+bw:''}</span>`:''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
     body.innerHTML=h+'</div>'+`<details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 3단계부터 속성 효과(물 느려짐·불 화상·바람 밀어내기·번개 튐)가 붙고, 4단계 거대 식물은 몇 번 공격할 때마다 필살기를 써요 (노란 게이지)</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>처음엔 식물 3종으로 시작해요. 스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요</li><li>패널 오른쪽 위 아이템: 💧 물뿌리개(누르면 10초 공격 속도 2배), 🌱 비료(누르고 식물 선택, 1단계 업), 🍯 끈끈이(누르고 길 선택). 스테이지를 깨면 하나씩 받고, 식물 강화 탭에서 씨앗으로 살 수 있어요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 스테이지 ${S.stage} 기준)</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
     body.querySelectorAll('.node').forEach(b=>b.onclick=()=>{reset(+b.dataset.s);hideCard()});
     const rb=btn('기록 초기화 (처음부터)','',()=>showCard('기록을 모두 지울까요?','클리어한 스테이지, 씨앗, 별 강화, 아이템, 최고 기록이 전부 지워지고 1스테이지부터 다시 시작해요. 되돌릴 수 없어요.',[['취소',()=>menu()],['모두 지우고 처음부터',()=>{['garden-meta','garden-cleared'].forEach(k=>localStorage.removeItem(k));location.reload()}]]));
@@ -716,7 +755,7 @@ function menu(tab){
       const b=btn(`<span class="n">사기</span><span class="c">씨앗 ${it.cost}</span>`,'',()=>{if(meta.seeds<it.cost)return;meta.seeds-=it.cost;meta.items[k]=(meta.items[k]||0)+1;saveMeta();pkey='';menu('g')});b.disabled=meta.seeds<it.cost;row.append(b);$('ilist').append(row)}
     for(const k of ORDER){const d=T[k],n=star(k),cost=starCost(n),row=document.createElement('div');row.className='prow';
       row.innerHTML=`<i style="background:${d.col}"></i><span><b>${d.el?elSvg(d.el)+' ':''}${d.name} <span class="st">${stars(n)}</span></b><small>${d.desc}</small></span>`;
-      if(!owned(k)){row.classList.add('lock');row.append(btn(`<span class="n">🔒 잠김</span><span class="c">스테이지 ${UNLOCK.indexOf(k)+1} 클리어</span>`));row.lastChild.disabled=true;$('plist').append(row);continue}
+      if(!owned(k)){row.classList.add('lock');row.append(btn(`<span class="n">🔒 잠김</span><span class="c">${chName(UA[k])} 클리어</span>`));row.lastChild.disabled=true;$('plist').append(row);continue}
       const b=btn(n>=MAXSTAR?'최대':`<span class="n">강화</span><span class="c">씨앗 ${cost}</span>`,'',()=>{if(meta.seeds<cost)return;meta.seeds-=cost;meta.star[k]=n+1;saveMeta();pkey='';menu('g')});
       b.disabled=n>=MAXSTAR||meta.seeds<cost;row.append(b);$('plist').append(row)}
   }
@@ -730,9 +769,9 @@ function loop(ts){
   acc+=dt;if(dirty||acc>.25){panel();dirty=false;acc=0}
   hud();draw();requestAnimationFrame(loop);
 }
-reset(Math.min(cleared+1,STAGES.length));fit();menu();
+reset(cleared+1);fit();menu();
 requestAnimationFrame(loop);
-window.__G={get ROUTES(){return ROUTES},get onPath(){return onPath},get blocked(){return blocked},meta,owned,menu,get S(){return S},update,startWave,T,E,makeWave,stat,plant,merge,reset};
+window.__G={get ROUTES(){return ROUTES},get onPath(){return onPath},get blocked(){return blocked},meta,owned,menu,get S(){return S},allowed,sdef,update,startWave,T,E,makeWave,stat,plant,merge,reset};
 }
 </script>
 </body>
