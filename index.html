@@ -29,6 +29,7 @@ svg.el{width:18px;height:18px;border-radius:50%;padding:3px;vertical-align:-4px;
 #irow{display:flex;gap:6px;align-items:center;height:32px;margin:0 2px 6px}
 #info{flex:1;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sell{min-height:32px;padding:2px 12px;flex-direction:row;gap:5px;flex:none;background:#6b4a3a}#sell[hidden]{display:none}
+#items{display:flex;gap:4px;flex:none}#items button{min-height:32px;padding:0 7px;flex-direction:row;font-size:15px;background:#3b5a42}#items button.on{box-shadow:inset 0 0 0 3px var(--acc)}#items button:disabled{opacity:.35}
 #info b{color:var(--ink);font-weight:400;font-family:"Do Hyeon",sans-serif;font-size:16px}
 .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -88,7 +89,7 @@ button:disabled{opacity:.42}
     <div id="toast"></div>
     <div id="ov"><div class="card" id="card"></div></div>
   </div>
-  <div id="panel"><div id="irow"><div id="info"></div><button id="sell" hidden></button></div><div id="btns" class="row"></div></div>
+  <div id="panel"><div id="irow"><div id="info"></div><button id="sell" hidden></button><span id="items"></span></div><div id="btns" class="row"></div></div>
   <div id="ctrl">
     <button id="go"><span class="n">다음 웨이브</span><span class="c" id="goSub">시작!</span></button>
     <button id="spd"><span class="n">1배속</span></button>
@@ -216,6 +217,9 @@ const MAXSTAR=15,starCost=n=>5*Math.round(n**1.5);
 const RING=['','#c98b4e','#dfe6ee','#ffd75e'],ringOf=n=>n>=5?`hsl(${(performance.now()/12)%360},90%,65%)`:RING[n-1];
 let meta={seeds:0,star:{}};
 try{meta=JSON.parse(localStorage.getItem('garden-meta'))||meta}catch(e){}
+/* 1회용 아이템: 씨앗으로 사고, 스테이지를 깨면 1개씩 받음 */
+const ITEMS={water:{i:'💧',name:'물뿌리개',cost:4,txt:'10초 동안 모든 식물 공격 속도 2배 (누르면 바로)'},fert:{i:'🌱',name:'비료',cost:8,txt:'식물 하나를 바로 1단계 올림 (누르고 식물 선택)'},glue:{i:'🍯',name:'끈끈이 덫',cost:3,txt:'길에 놓으면 벌레 6마리를 2초 붙잡음 (누르고 길 선택)'}};
+if(!meta.items)meta.items={water:1,fert:1,glue:2};
 const saveMeta=()=>{try{localStorage.setItem('garden-meta',JSON.stringify(meta))}catch(e){}};
 const star=k=>meta.star[k]||1;
 /* 최고 기록: 스테이지별로 버틴 웨이브 수 */
@@ -230,7 +234,7 @@ let PAT={};
 const pat=(k,tiles)=>PAT[k]||(PAT[k]=(()=>{const p=cx.createPattern(IMG[k],'repeat');p.setTransform(new DOMMatrix([tiles/IMG[k].width,0,0,tiles/IMG[k].width,0,0]));return p})());
 
 function reset(stage){
-  S={stage,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
+  S={stage,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,item:null,glues:[],boost:0,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
   loadMap((stage-1)%MAPS.length);dirty=true;pkey='';drag=null;
   $('spd').firstChild.textContent='1배속';$('stg').textContent='스테이지 '+stage+' '+rule().i;
 }
@@ -299,10 +303,12 @@ function update(dt){
     const[x,y,dx]=posAt(e.d);e.x=x;e.y=y;if(dx)e.dir=Math.sign(dx);
     if(e.d>=TOTAL){e.gone=true;S.lives-=e.elite?3:E[e.t].hurt||1;dirty=true}
   }
+  for(const g of S.glues)for(const e of S.en)if(g.n>0&&!e.glued&&!E[e.t].boss&&Math.hypot(e.x-g.x,e.y-g.y)<.45){e.glued=1;e.stunT=Math.max(e.stunT||0,2);g.n--}
+  S.glues=S.glues.filter(g=>g.n>0);
   for(const t of S.towers){
     if(t.type==='pumpkin'||(drag&&drag.from===t&&drag.moved))continue;
     if(t.stun>0){t.stun-=dt;continue}
-    const s=stat(t),x0=t.c+.5,y0=t.r+.5;t.cd-=dt;
+    const s=stat(t),x0=t.c+.5,y0=t.r+.5;t.cd-=dt*(S.boost>S.t?2:1);
     if(t.cd>0)continue;
     const inR=S.en.filter(e=>!e.gone&&e.hp>0&&!e.inv&&Math.hypot(e.x-x0,e.y-y0)<=s.range);
     if(!inR.length)continue;
@@ -336,12 +342,13 @@ function end(win){
   const first=win&&S.stage>cleared,got=win?4+S.stage*2+(first?5:0):S.won?0:Math.floor(S.wave/4),bestW=(recordBest(win?LAST:S.wave-1),meta.best[S.stage]),newRec=S.startBest>0&&bestW>S.startBest;
   /* 별 3개 평가: 생명 20=3개, 12 이상=2개, 그 밖=1개. 처음 받는 별마다 씨앗 3 */
   const rt=win?(S.lives>=20?3:S.lives>=12?2:1):0,old=(meta.rate=meta.rate||{})[S.stage]||0,rGot=Math.max(0,rt-old)*3;if(rt>old)meta.rate[S.stage]=rt;
+  const gift=win?Object.keys(ITEMS)[Math.floor(Math.random()*3)]:null;if(gift)meta.items[gift]=(meta.items[gift]||0)+1;
   meta.seeds+=got+rGot;saveMeta();
   const nk=first&&UNLOCK[S.stage-1],nb=first?stageBugs(S.stage+1):[];
   if(first){cleared=S.stage;try{localStorage.setItem('garden-cleared',cleared)}catch(e){}}
   const intro=nk?`<div class="newf"><b>새 친구 등장!</b><img src="art/${nk}_1.webp" onerror="this.remove()"><span>${T[nk].el?elSvg(T[nk].el)+' ':''}<b>${T[nk].name}</b> · ${T[nk].desc}</span></div>`:'';
   const bugTxt=nb.length?`<p>다음 스테이지 새 벌레: ${nb.join(', ')}</p>`:first&&S.stage===UNLOCK.length?'<p>이제 모든 식물이 열렸어요. 본격 전략전 시작!</p>':'';
-  const rateTxt=win?`<p class="rate">${'⭐'.repeat(rt)}<span>${'⭐'.repeat(3-rt)}</span></p><p style="font-size:13px">생명 20 그대로 ⭐3 · 12 이상 ⭐2${rGot?` · 새 별 보상 씨앗 +${rGot}`:''}</p>`:'';
+  const rateTxt=win?`<p>선물: ${ITEMS[gift].i} ${ITEMS[gift].name} 1개</p><p class="rate">${'⭐'.repeat(rt)}<span>${'⭐'.repeat(3-rt)}</span></p><p style="font-size:13px">생명 20 그대로 ⭐3 · 12 이상 ⭐2${rGot?` · 새 별 보상 씨앗 +${rGot}`:''}</p>`:'';
   const seedTxt=rateTxt+intro+bugTxt+`<p class="seeds">${got?`씨앗 +${got}${first?' (첫 클리어 보너스 포함)':''}`:''}</p><p>${newRec?'새 기록! ':''}최고 기록 ${bestW}웨이브</p>`;
   if(win)showCard(`스테이지 ${S.stage} 클리어`,'정원을 지켜냈어요. 다음 스테이지는 길이 바뀌고 벌레가 더 단단해져요. 이 판을 계속하면 5웨이브마다 보너스 씨앗을 받아요.',
     [['다음 스테이지',()=>{reset(S.stage+1);hideCard()}],['이 판 계속하기 (끝없이)',()=>{S.state='play';hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt);
@@ -436,6 +443,8 @@ function draw(){
   const dl=drag&&drag.moved&&dragLvl();
   if(dl)for(const t of S.towers)if(t!==drag.from&&t.type===drag.type&&t.lvl===dl&&t.lvl<LV){cx.strokeStyle='#ffd75e';cx.lineWidth=.07;rr(t.c+.06,t.r+.06,.88,.88,.18);cx.stroke()}
   [...S.towers].sort((a,b)=>a.r-b.r).forEach(t=>{const ghost=dl&&drag.from===t;if(ghost)cx.globalAlpha=.3;starRing(t);drawPlant(t.type,t.lvl,t.c+.5,t.r+.5,t.kick||0);starBadge(t);if(t.stun>0)for(let i=0;i<3;i++){const a=S.t*5+i*2.09;circ(t.c+.5+Math.cos(a)*.3,t.r+.1+Math.sin(a)*.08,.05,'#ffb0b0')}if(t.lvl===LV&&ULT[t.type].n){cx.strokeStyle='#ffe066';cx.lineWidth=.05;cx.beginPath();cx.arc(t.c+.5,t.r+.5,.47,-1.57,-1.57+6.283*(t.n||0)/ULT[t.type].n);cx.stroke()}cx.globalAlpha=1});
+  for(const g of S.glues){cx.globalAlpha=.85;ell(g.x,g.y,.36,.2,0,'#e0a23a');cx.globalAlpha=1;for(let i=0;i<g.n;i++)circ(g.x-.25+i*.1,g.y,.03,'#7a4a10')}
+  if(S.boost>S.t)for(const t of S.towers){cx.strokeStyle='#7fc8ff';cx.lineWidth=.04;cx.beginPath();cx.arc(t.c+.5,t.r+.5,.4+.05*Math.sin(S.t*8),0,7);cx.stroke()}
   [...S.en].sort((a,b)=>a.y-b.y).forEach(drawEnemy);
   if(dl&&drag.c!=null){const v=dropKind(),lv=v==='merge'?dl+1:dl;rangeCircle(drag.c,drag.r,stat({type:drag.type,lvl:lv}).range,v==='bad'?'#ff6060':v==='merge'?'#ffd75e':v==='swap'?'#7fd0ff':'#ffffff');if(v==='swap'){cx.strokeStyle='#7fd0ff';cx.lineWidth=.07;cx.setLineDash([.12,.08]);rr(drag.from.c+.06,drag.from.r+.06,.88,.88,.18);cx.stroke();cx.setLineDash([]);const o=towerAt(drag.c,drag.r);cx.globalAlpha=.6;drawPlant(o.type,o.lvl,drag.from.c+.5,drag.from.r+.5,0);cx.globalAlpha=1}cx.globalAlpha=.8;drawPlant(drag.type,lv,drag.c+.5,drag.r+.5,0);cx.globalAlpha=1}
   for(const p of S.shots)if(!sprite('shot_'+p.el,p.x,p.y,.4*(1+(p.big-1)*.2),1))circ(p.x,p.y,(p.splash?.09:.06)*(1+(p.big-1)*.2),p.col);
@@ -487,9 +496,15 @@ function merge(src,dst){
   dirty=true;
 }
 function tileAt(ev,lift){const b=cv.getBoundingClientRect();return[Math.floor((ev.clientX-b.left)/tile),Math.floor((ev.clientY-b.top-lift)/tile)]}
+function useItem(k,c,r){const t=c!=null&&towerAt(c,r);
+  if(k==='water'){S.boost=S.t+10;for(const t of S.towers)S.fx.push({k:'pop',x:t.c+.5,y:t.r+.5,life:.3,col:'#7fc8ff99',r:.5});toast('💧 10초 동안 공격 속도 2배!')}
+  else if(k==='fert'){if(!t||t.lvl>=LV){toast(t?'이미 거대 식물이에요':'비료를 줄 식물을 눌러요');return false}t.lvl++;S.fx.push({k:'star',x:t.c+.5,y:t.r+.5,life:.6});float(t.c+.5,t.r-.1,`비료! ${t.lvl}단계`,'#9be07a')}
+  else if(k==='glue'){if(!onPath.has(c+','+r)){toast('끈끈이는 길 위에 놓아요');return false}S.glues.push({x:c+.5,y:r+.5,n:6})}
+  meta.items[k]--;saveMeta();pkey='';dirty=true;return true}
 cv.addEventListener('pointerdown',ev=>{
   if(S.state!=='play'||drag||!$('ov').hidden)return;
   const[c,r]=tileAt(ev,0),t=towerAt(c,r);
+  if(S.item){if(useItem(S.item,c,r)!==false)S.item=null;pkey='';dirty=true;return}
   if(t){drag={type:t.type,from:t,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};return}
   if(S.arm)plant(S.arm,c,r);
   S.arm=null;S.sel=null;dirty=true;
@@ -509,8 +524,9 @@ function btn(html,cls,fn){const b=document.createElement('button');b.className=c
 function panel(){
   const info=$('info'),box=$('btns'),t=S.sel&&towerAt(S.sel.c,S.sel.r);
   if(S.sel&&!t)S.sel=null;
-  const key='tray'+cleared;
-  if(key!==pkey){pkey=key;box.innerHTML='';
+  const key='tray'+cleared+JSON.stringify(meta.items)+S.item;
+  if(key!==pkey){pkey=key;box.innerHTML='';const ib=$('items');ib.innerHTML='';
+    for(const k in ITEMS){const n=meta.items[k]||0,b=btn(ITEMS[k].i+n,S.item===k?'on':'',()=>{if(S.state!=='play')return;if(k==='water'){useItem('water');return}S.item=S.item===k?null:k;S.arm=null;S.sel=null;pkey='';dirty=true;if(S.item)toast(ITEMS[k].i+' '+ITEMS[k].txt)});b.disabled=!n||k==='water'&&S.boost>S.t;ib.append(b)}
     {
       for(const k of ORDER){const d=T[k],b=btn(`${d.el?elSvg(d.el):`<i style="background:${d.col}"></i>`}<span><span class="n">${d.name}</span><span class="c">${open(k)?d.cost+' · ★'+star(k):'🔒 '+(UNLOCK.indexOf(k)+1)+'스테이지'}</span></span>`,'seed');b.dataset.k=k;
         b.onpointerdown=ev=>{if(S.state!=='play')return;if(!open(k)){toast(`${d.name}은(는) 스테이지 ${UNLOCK.indexOf(k)+1}을 처음 깨면 열려요`);return}ev.preventDefault();drag={type:k,from:null,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};S.sel=null};
@@ -555,11 +571,13 @@ function menu(tab){
   $('tb-s').onclick=()=>menu('s');$('tb-g').onclick=()=>menu('g');
   const body=$('tabbody');
   if(tab==='s'){
-    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 3단계부터 속성 효과(물 느려짐·불 화상·바람 밀어내기·번개 튐)가 붙고, 4단계 거대 식물은 몇 번 공격할 때마다 필살기를 써요 (노란 게이지)</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>처음엔 식물 3종으로 시작해요. 스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 스테이지 ${S.stage} 기준)</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
+    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 3단계부터 속성 효과(물 느려짐·불 화상·바람 밀어내기·번개 튐)가 붙고, 4단계 거대 식물은 몇 번 공격할 때마다 필살기를 써요 (노란 게이지)</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>처음엔 식물 3종으로 시작해요. 스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요</li><li>패널 오른쪽 위 아이템: 💧 물뿌리개(누르면 10초 공격 속도 2배), 🌱 비료(누르고 식물 선택, 1단계 업), 🍯 끈끈이(누르고 길 선택). 스테이지를 깨면 하나씩 받고, 식물 강화 탭에서 씨앗으로 살 수 있어요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 스테이지 ${S.stage} 기준)</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
     const n=Math.max(STAGES.length,cleared+1);
     for(let s=1;s<=n;s++){const bw=(meta.best||{})[s],b=btn(`<span class="n">${s<=cleared?'✓ ':''}스테이지 ${s} ${RULES[(s-1)%RULES.length].i}</span><span class="c">${RULES[(s-1)%RULES.length].n}</span>${(meta.rate||{})[s]?`<span class="c">${'⭐'.repeat(meta.rate[s])}${bw>LAST?' · 최고 '+bw:''}</span>`:bw?`<span class="c">최고 ${bw}웨이브</span>`:''}`,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
   }else{
-    body.innerHTML=`<p class="seeds">씨앗 ${meta.seeds}</p><p style="font-size:13px">스테이지를 깨면 씨앗을 얻어요. 1성 오를 때마다 공격·수확 +15% (사거리는 6성까지 +0.1씩). 식물 발밑 고리 색: 2성 동 · 3성 은 · 4성 금 · 5성부터 무지개, 5성마다 반짝이가 늘어요.</p><div class="plist" id="plist"></div>`;
+    body.innerHTML=`<p class="seeds">씨앗 ${meta.seeds}</p><p style="font-size:13px">스테이지를 깨면 씨앗을 얻어요. 1성 오를 때마다 공격·수확 +15% (사거리는 6성까지 +0.1씩). 식물 발밑 고리 색: 2성 동 · 3성 은 · 4성 금 · 5성부터 무지개, 5성마다 반짝이가 늘어요.</p><div class="plist" id="plist"></div><h3 style="margin:14px 0 6px">1회용 아이템</h3><div class="plist" id="ilist"></div>`;
+    for(const k in ITEMS){const it=ITEMS[k],row=document.createElement('div');row.className='prow';row.innerHTML=`<i style="background:none;font-size:22px;font-style:normal">${it.i}</i><span><b>${it.name} <span class="st">×${meta.items[k]||0}</span></b><small>${it.txt}</small></span>`;
+      const b=btn(`<span class="n">사기</span><span class="c">씨앗 ${it.cost}</span>`,'',()=>{if(meta.seeds<it.cost)return;meta.seeds-=it.cost;meta.items[k]=(meta.items[k]||0)+1;saveMeta();pkey='';menu('g')});b.disabled=meta.seeds<it.cost;row.append(b);$('ilist').append(row)}
     for(const k of ORDER){const d=T[k],n=star(k),cost=starCost(n),row=document.createElement('div');row.className='prow';
       row.innerHTML=`<i style="background:${d.col}"></i><span><b>${d.el?elSvg(d.el)+' ':''}${d.name} <span class="st">${stars(n)}</span></b><small>${d.desc}</small></span>`;
       if(!owned(k)){row.classList.add('lock');row.append(btn(`<span class="n">🔒 잠김</span><span class="c">스테이지 ${UNLOCK.indexOf(k)+1} 클리어</span>`));row.lastChild.disabled=true;$('plist').append(row);continue}
