@@ -5,7 +5,7 @@
  1. 크림/흰 바탕과 투명 바깥을 지움
  2. 둥근 테두리(그림 전체를 감싸는 큰 덩어리)를 지움
  3. 가장 큰 덩어리 N개(식물+흙)로 칸을 나누고, 가까운 작은 조각은 그 칸에 붙임
- 4. 노란 반짝 선·화살표(노랑/연주황 작은 덩어리)는 지움
+ 4. 노란 반짝 선·화살표(노랑/연주황 작은 덩어리)는 지움, 노란 꽃술 옆 흰 꽃잎은 남김
  5. N장을 같은 크기 캔버스에, 같은 바닥선·가운데 정렬로 저장 (단계별 크기 비율은 원본 그대로)
 """
 import sys, numpy as np
@@ -18,6 +18,15 @@ def run(src, cid, n=4, out='art', size=256):
     mx, mn = rgb.max(2), rgb.min(2); R, G, B = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     H, W = al.shape
     bg = (al < 40) | ((mn > 222) & (mx - mn < 30))
+    # 흰 꽃잎 살리기: 바탕색 영역 중 노란 꽃술 바로 옆에 있는 닫힌 조각은 그림으로 둠
+    yel = (R > 215) & (G > 160) & (B < 130) & (al >= 40)
+    bl, bn = ndimage.label(bg & (al >= 40))
+    if bn:
+        big_bg = np.argmax(ndimage.sum(bg, bl, range(1, bn + 1))) + 1
+        near_y = ndimage.binary_dilation(yel, iterations=3)
+        for q in set(np.unique(bl[near_y])) - {0, big_bg}:
+            reg = bl == q
+            if reg.sum() < .01 * H * W: bg &= ~reg
     fg = ndimage.binary_closing(~bg, iterations=1)
     lab, k = ndimage.label(fg, structure=np.ones((3, 3)))
     objs = ndimage.find_objects(lab)
