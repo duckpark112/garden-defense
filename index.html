@@ -242,7 +242,7 @@ function startWave(){
   S.wave++;S.q.push(...makeWave(S.wave));
   const bonus=10+S.wave*3+(early?10:0);S.gold+=bonus;
   float(COLS/2,ROWS/2,'+'+bonus+' 웨이브 보너스','#f2a03d');
-  for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d')}
+  for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d');if(t.lvl===LV&&S.lives<20){S.lives++;float(t.c+.5,t.r-.4,'생명 +1','#9be07a')}}
   const newE=Object.keys(E).filter(k=>E[k].at===S.wave&&bugOn(k)).map(k=>`${E[k].name}(약점 ${EL[weakOf(k)].name})`);
   const boss=S.wave%10===0?(S.wave%20===0?`두더지 대장(약점 ${EL[weakOf('king')].name})`:`두더지(약점 ${EL[weakOf('mole')].name})`):'';
   const msg=[newE.length&&'새 벌레: '+newE.join(', '),boss&&boss+' 출현!',S.wave===1&&S.stage>1&&stageBugs(S.stage).length&&'이번 스테이지 새 벌레: '+stageBugs(S.stage).join(', ')].filter(Boolean);
@@ -252,14 +252,32 @@ function startWave(){
 
 const stageBugs=st=>Object.keys(E).filter(k=>BST[k]===st).map(k=>E[k].name);
 function float(x,y,txt,col){S.fx.push({k:'txt',x,y,txt,col,life:1.1})}
-function hit(e,d,pierce,el){if(el&&weakOf(e.t)===el){d*=WEAK;e.wk=.2}e.hp-=Math.max(1,d-(pierce?0:E[e.t].armor||0))}
-function splashAt(x,y,r,d,pierce,el){for(const e of S.en)if(Math.hypot(e.x-x,e.y-y)<=r)hit(e,d,pierce,el);S.fx.push({k:'boom',x,y,r,life:.35})}
+/* 3단계부터 속성 효과: 물=느려짐, 불=화상, 바람=밀어내기, 번개=옆 벌레로 튐 */
+const EFX3={water:'맞으면 느려짐',fire:'화상 (계속 피해)',wind:'뒤로 밀어냄',bolt:'옆 벌레로 번개가 튐'};
+function hit(e,d,pierce,el,lv){if(el&&weakOf(e.t)===el){d*=WEAK;e.wk=.2}e.hp-=Math.max(1,d-(pierce?0:E[e.t].armor||0));
+  if(!(lv>=3)||!el)return;const boss=E[e.t].boss;
+  if(el==='water'){e.slowF=Math.max(e.slowT>0?e.slowF:0,.3);e.slowT=Math.max(e.slowT,1)}
+  else if(el==='fire'){e.burnT=2;e.burnD=Math.max(e.burnT>0&&e.burnD||0,d*.25)}
+  else if(el==='wind'&&!(e.kbT>0)){e.d=Math.max(0,e.d-(boss?.08:.25));e.kbT=1.2}
+  else if(el==='bolt'){let n=null,b=1.4;for(const o of S.en){const q=Math.hypot(o.x-e.x,o.y-e.y);if(o!==e&&o.hp>0&&q<b){b=q;n=o}}if(n){S.fx.push({k:'zap',x:e.x,y:e.y,x2:n.x,y2:n.y,life:.2});hit(n,d*.5,pierce,el,0)}}}
+/* 4단계(거대) 필살기: 공격 n번마다 한 번 */
+const ULT={cactus:{n:8,name:'가시 폭풍',txt:'범위 안 모두에게 3배 가시'},lavender:{n:6,name:'꽃바람',txt:'범위 안 벌레를 잠깐 멈춤'},pepper:{n:5,name:'불기둥',txt:'넓은 폭발 + 강한 화상'},
+  dandy:{n:6,name:'씨앗 비',txt:'맨 앞 12마리에게 씨앗'},sun:{n:4,name:'일광',txt:'가장 튼튼한 5마리 강타'},trap:{n:5,name:'통째로 삼키기',txt:'보스 아닌 벌레를 한입에 (보스는 5배)'},pumpkin:{name:'황금 호박',txt:'웨이브마다 생명 +1'}};
+function ult(t,s,inR,x0,y0){const el=T[t.type].el,U=ULT[t.type],tg=inR[0];float(x0,y0-.6,U.name+'!','#ffe066');S.fx.push({k:'ult',x:x0,y:y0,r:Math.max(1.6,s.range),life:.6,col:EL[el].col});
+  if(t.type==='cactus')for(const e of inR)hit(e,s.dmg*3,0,el,3);
+  else if(t.type==='lavender')for(const e of inR)e.stunT=E[e.t].boss?.6:1.5;
+  else if(t.type==='pepper'){splashAt(tg.x,tg.y,2,s.dmg*2,0,el,3);for(const e of S.en)if(Math.hypot(e.x-tg.x,e.y-tg.y)<=2){e.burnT=3;e.burnD=Math.max(e.burnD||0,s.dmg*.5)}}
+  else if(t.type==='dandy')for(const e of [...S.en].sort((a,b)=>b.d-a.d).slice(0,12)){hit(e,s.dmg*2,0,el,3);S.fx.push({k:'pop',x:e.x,y:e.y,life:.3,col:'#fffbe0',r:.3})}
+  else if(t.type==='sun')for(const e of S.en.filter(e=>e.hp>0).sort((a,b)=>b.hp-a.hp).slice(0,5)){S.fx.push({k:'beam',x:x0,y:y0-.15,x2:e.x,y2:e.y,life:.35,w:5});hit(e,s.dmg,0,el,3)}
+  else if(t.type==='trap'){const e=inR.find(e=>!E[e.t].boss);S.fx.push({k:'chomp',x:(e||tg).x,y:(e||tg).y,life:.4});if(e)e.hp=0;else hit(tg,s.dmg*5,1,el,3)}}
+function splashAt(x,y,r,d,pierce,el,lv){for(const e of S.en)if(Math.hypot(e.x-x,e.y-y)<=r)hit(e,d,pierce,el,lv);S.fx.push({k:'boom',x,y,r,life:.35})}
 
 function update(dt){
   S.t+=dt;
   if(S.q.length){S.spawnT-=dt;if(S.spawnT<=0){const s=S.q.shift(),hp=Math.round(E[s.t].hp*hpMul(s.w)),[x,y]=posAt(0);S.en.push({t:s.t,hp,max:hp,d:0,slowT:0,slowF:0,x,y,dir:1});S.spawnT=s.gap}}
   for(const e of S.en){
-    e.slowT-=dt;e.wk=(e.wk||0)-dt;e.d+=E[e.t].spd*(e.slowT>0?1-e.slowF:1)*dt;
+    e.slowT-=dt;e.wk=(e.wk||0)-dt;e.kbT=(e.kbT||0)-dt;if(e.burnT>0){e.burnT-=dt;e.hp-=e.burnD*dt}
+    if(e.stunT>0)e.stunT-=dt;else e.d+=E[e.t].spd*(e.slowT>0?1-e.slowF:1)*dt;
     const[x,y,dx]=posAt(e.d);e.x=x;e.y=y;if(dx)e.dir=Math.sign(dx);
     if(e.d>=TOTAL){e.gone=true;S.lives-=E[e.t].hurt||1;dirty=true}
   }
@@ -270,15 +288,17 @@ function update(dt){
     const inR=S.en.filter(e=>!e.gone&&e.hp>0&&Math.hypot(e.x-x0,e.y-y0)<=s.range);
     if(!inR.length)continue;
     const el=T[t.type].el;t.cd=s.rate;t.kick=.15;inR.sort((a,b)=>b.d-a.d);const tg=inR[0];
-    if(t.type==='lavender'){for(const e of inR){hit(e,s.dmg,0,el);e.slowF=Math.max(e.slowT>0?e.slowF:0,s.slow);e.slowT=1.2}S.fx.push({k:'ring',x:x0,y:y0,r:s.range,life:.5,col:'#b9a4f0'})}
-    else if(t.type==='sun'){S.fx.push({k:'beam',x:x0,y:y0-.15,x2:tg.x,y2:tg.y,life:.25,w:t.lvl});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,0,el):hit(tg,s.dmg,0,el)}
-    else if(t.type==='trap'){S.fx.push({k:'chomp',x:tg.x,y:tg.y,life:.3});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,1,el):hit(tg,s.dmg,1,el)}
+    if(t.lvl===LV&&ULT[t.type].n&&(t.n=(t.n||0)+1)>=ULT[t.type].n){t.n=0;ult(t,s,inR,x0,y0);continue}
+    const lv=t.lvl;
+    if(t.type==='lavender'){for(const e of inR){hit(e,s.dmg,0,el,lv);e.slowF=Math.max(e.slowT>0?e.slowF:0,s.slow);e.slowT=1.2}S.fx.push({k:'ring',x:x0,y:y0,r:s.range,life:.5,col:'#b9a4f0'})}
+    else if(t.type==='sun'){S.fx.push({k:'beam',x:x0,y:y0-.15,x2:tg.x,y2:tg.y,life:.25,w:t.lvl});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,0,el,lv):hit(tg,s.dmg,0,el,lv)}
+    else if(t.type==='trap'){S.fx.push({k:'chomp',x:tg.x,y:tg.y,life:.3});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,1,el,lv):hit(tg,s.dmg,1,el,lv)}
     else for(const e of inR.slice(0,s.multi||1))S.shots.push({x:x0,y:y0-.2,tg:e,tx:e.x,ty:e.y,dmg:s.dmg,splash:s.splash,col:T[t.type].col,spd:t.type==='pepper'?6:t.type==='dandy'?7:10,big:t.lvl,el});
   }
   for(const p of S.shots){
     if(p.tg.hp>0&&!p.tg.gone){p.tx=p.tg.x;p.ty=p.tg.y}
     const dx=p.tx-p.x,dy=p.ty-p.y,L=Math.hypot(dx,dy),m=p.spd*dt;
-    if(L<=m){p.done=true;if(p.splash)splashAt(p.tx,p.ty,p.splash,p.dmg,0,p.el);else if(p.tg.hp>0&&!p.tg.gone)hit(p.tg,p.dmg,0,p.el)}
+    if(L<=m){p.done=true;if(p.splash)splashAt(p.tx,p.ty,p.splash,p.dmg,0,p.el,p.big);else if(p.tg.hp>0&&!p.tg.gone)hit(p.tg,p.dmg,0,p.el,p.big)}
     else{p.x+=dx/L*m;p.y+=dy/L*m}
   }
   for(const e of S.en)if(e.hp<=0&&!e.gone){e.gone=true;const g=E[e.t].gold;S.gold+=g;dirty=true;float(e.x,e.y-.3,'+'+g,'#f2a03d');S.fx.push({k:'pop',x:e.x,y:e.y,life:.3,col:E[e.t].col})}
@@ -375,6 +395,8 @@ function drawEnemy(e){
   cx.save();cx.translate(x,y);cx.scale(ES,ES);cx.translate(-x,-y);OL=.035;
   if(!sprite(e.t,x,y,b.r*2.4,-d))vecEnemy(e,b,x,y,d,fl);
   OL=0;cx.restore();
+  if(e.burnT>0)for(let i=0;i<3;i++)circ(x+Math.sin(S.t*9+i*2)*R*.6,y-R*.3-((S.t*2+i/3)%1)*R,.05+.03*Math.sin(S.t*20+i),'#ff8a3d');
+  if(e.stunT>0)for(let i=0;i<3;i++){const a=S.t*5+i*2.09;circ(x+Math.cos(a)*R*.7,y-R-.05+Math.sin(a)*.08,.05,'#ffe066')}
   if(e.wk>0){cx.strokeStyle='#ffe066';cx.lineWidth=.07;cx.beginPath();cx.arc(x,y,R+.08,0,7);cx.stroke()}
   badge(weakOf(e.t),x+R*.75,e.y-R*.75,.14);
   if(e.hp<e.max){const w=Math.max(.5,R*2);rr(x-w/2,e.y-R-.14,w,.08,.04);cx.fillStyle='#000a';cx.fill();rr(x-w/2,e.y-R-.14,w*Math.max(0,e.hp/e.max),.08,.04);cx.fillStyle=e.hp/e.max>.4?'#9be07a':'#f08a5d';cx.fill()}
@@ -388,7 +410,7 @@ function draw(){
   if(sel){cx.strokeStyle='#fff9';cx.lineWidth=.05;rr(sel.c+.04,sel.r+.04,.92,.92,.15);cx.stroke();rangeCircle(sel.c,sel.r,stat(towerAt(sel.c,sel.r)).range,'#ffffff')}
   const dl=drag&&drag.moved&&dragLvl();
   if(dl)for(const t of S.towers)if(t!==drag.from&&t.type===drag.type&&t.lvl===dl&&t.lvl<LV){cx.strokeStyle='#ffd75e';cx.lineWidth=.07;rr(t.c+.06,t.r+.06,.88,.88,.18);cx.stroke()}
-  [...S.towers].sort((a,b)=>a.r-b.r).forEach(t=>{const ghost=dl&&drag.from===t;if(ghost)cx.globalAlpha=.3;starRing(t);drawPlant(t.type,t.lvl,t.c+.5,t.r+.5,t.kick||0);starBadge(t);cx.globalAlpha=1});
+  [...S.towers].sort((a,b)=>a.r-b.r).forEach(t=>{const ghost=dl&&drag.from===t;if(ghost)cx.globalAlpha=.3;starRing(t);drawPlant(t.type,t.lvl,t.c+.5,t.r+.5,t.kick||0);starBadge(t);if(t.lvl===LV&&ULT[t.type].n){cx.strokeStyle='#ffe066';cx.lineWidth=.05;cx.beginPath();cx.arc(t.c+.5,t.r+.5,.47,-1.57,-1.57+6.283*(t.n||0)/ULT[t.type].n);cx.stroke()}cx.globalAlpha=1});
   [...S.en].sort((a,b)=>a.y-b.y).forEach(drawEnemy);
   if(dl&&drag.c!=null){const v=dropKind(),lv=v==='merge'?dl+1:dl;rangeCircle(drag.c,drag.r,stat({type:drag.type,lvl:lv}).range,v==='bad'?'#ff6060':v==='merge'?'#ffd75e':v==='swap'?'#7fd0ff':'#ffffff');if(v==='swap'){cx.strokeStyle='#7fd0ff';cx.lineWidth=.07;cx.setLineDash([.12,.08]);rr(drag.from.c+.06,drag.from.r+.06,.88,.88,.18);cx.stroke();cx.setLineDash([]);const o=towerAt(drag.c,drag.r);cx.globalAlpha=.6;drawPlant(o.type,o.lvl,drag.from.c+.5,drag.from.r+.5,0);cx.globalAlpha=1}cx.globalAlpha=.8;drawPlant(drag.type,lv,drag.c+.5,drag.r+.5,0);cx.globalAlpha=1}
   for(const p of S.shots)if(!sprite('shot_'+p.el,p.x,p.y,.4*(1+(p.big-1)*.2),1))circ(p.x,p.y,(p.splash?.09:.06)*(1+(p.big-1)*.2),p.col);
@@ -396,6 +418,8 @@ function draw(){
     cx.globalAlpha=Math.min(1,f.life*3);
     if(f.k==='ring'){cx.strokeStyle=f.col;cx.lineWidth=.05;cx.beginPath();cx.arc(f.x,f.y,f.r*(1-f.life),0,7);cx.stroke()}
     if(f.k==='beam'){cx.strokeStyle='#fff3b0';cx.lineWidth=(.08+.04*f.w)*f.life*4;cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo(f.x2,f.y2);cx.stroke()}
+    if(f.k==='zap'){cx.strokeStyle='#ffe066';cx.lineWidth=.05;cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo((f.x+f.x2)/2+.15,(f.y+f.y2)/2-.15);cx.lineTo(f.x2,f.y2);cx.stroke()}
+    if(f.k==='ult'){cx.strokeStyle=f.col;cx.lineWidth=.14*f.life/.6+.03;cx.beginPath();cx.arc(f.x,f.y,f.r*(1-f.life/.6)+.3,0,7);cx.stroke();cx.globalAlpha*=.25;circ(f.x,f.y,f.r*(1-f.life/.6)+.3,f.col)}
     if(f.k==='boom')circ(f.x,f.y,f.r*(1-f.life*2),'#ff9a5a66');
     if(f.k==='chomp'){cx.strokeStyle='#c9474f';cx.lineWidth=.07;cx.beginPath();cx.arc(f.x,f.y,.25+.3*(.3-f.life),0,7);cx.stroke()}
     if(f.k==='pop')circ(f.x,f.y,(f.r||.4)*(1-f.life*3),f.col);
@@ -462,7 +486,7 @@ function panel(){
     }
   }
   if(t){const s=stat(t),d=T[t.type];
-    info.innerHTML=`<b>${t.lvl===LV?'거대 ':''}${d.name} ${t.lvl}단계 ★${star(t.type)}</b> · `+(d.el?EL[d.el].name+' 속성 · ':'')+(s.income?`웨이브마다 코인 +${s.income}`:`공격 ${Math.round(s.dmg)} · 사거리 ${s.range.toFixed(1)}`+(s.slow?` · 감속 ${Math.round(s.slow*100)}%`:'')+(s.multi?` · ${s.multi}마리 동시`:'')+(d.pierce?' · 껍질 무시':'')+(s.splash?' · 범위':''))+(t.lvl<LV?' · 같은 단계와 겹치면 합체':` · ${d.giant.txt}`);
+    info.innerHTML=`<b>${t.lvl===LV?'거대 ':''}${d.name} ${t.lvl}단계 ★${star(t.type)}</b> · `+(d.el?EL[d.el].name+' 속성 · ':'')+(s.income?`웨이브마다 코인 +${s.income}`:`공격 ${Math.round(s.dmg)} · 사거리 ${s.range.toFixed(1)}`+(s.slow?` · 감속 ${Math.round(s.slow*100)}%`:'')+(s.multi?` · ${s.multi}마리 동시`:'')+(d.pierce?' · 껍질 무시':'')+(s.splash?' · 범위':''))+(d.el?` · ${t.lvl>=3?'':'3단계: '}${EFX3[d.el]}`:'')+(t.lvl<LV?' · 같은 단계와 겹치면 합체':` · ${d.giant.txt} · 필살기 ${ULT[t.type].name}: ${ULT[t.type].txt}`);
     $('sell').innerHTML=`<span class="n">팔기</span><span class="c">+${Math.round(t.spent*.7)}</span>`;$('sell').hidden=false;
   }else $('sell').hidden=true;
   {
@@ -499,7 +523,7 @@ function menu(tab){
   $('tb-s').onclick=()=>menu('s');$('tb-g').onclick=()=>menu('g');
   const body=$('tabbody');
   if(tab==='s'){
-    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 4단계는 거대 식물로 특수 효과가 생겨요</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>처음엔 식물 3종으로 시작해요. 스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 스테이지 ${S.stage} 기준)</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}</span>`).join('')}</div></details>`;
+    body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 3단계부터 속성 효과(물 느려짐·불 화상·바람 밀어내기·번개 튐)가 붙고, 4단계 거대 식물은 몇 번 공격할 때마다 필살기를 써요 (노란 게이지)</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>처음엔 식물 3종으로 시작해요. 스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 스테이지 ${S.stage} 기준)</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}</span>`).join('')}</div></details>`;
     const n=Math.max(STAGES.length,cleared+1);
     for(let s=1;s<=n;s++){const bw=(meta.best||{})[s],b=btn(`<span class="n">${s<=cleared?'✓ ':''}스테이지 ${s}</span>${bw?`<span class="c">최고 ${bw}웨이브</span>`:''}`,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
   }else{
