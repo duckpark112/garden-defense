@@ -196,6 +196,9 @@ let meta={seeds:0,star:{}};
 try{meta=JSON.parse(localStorage.getItem('garden-meta'))||meta}catch(e){}
 const saveMeta=()=>{try{localStorage.setItem('garden-meta',JSON.stringify(meta))}catch(e){}};
 const star=k=>meta.star[k]||1;
+/* 최고 기록: 스테이지별로 버틴 웨이브 수 */
+const ENDLESS_STEP=5,endlessBonus=st=>2+Math.floor(st/3);
+function recordBest(survived){meta.best=meta.best||{};const prev=meta.best[S.stage]||0;if(survived>prev){meta.best[S.stage]=survived;saveMeta();return prev>0}return false}
 const stars=n=>'★'.repeat(n)+'☆'.repeat(MAXSTAR-n);
 const IMG={};
 for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),'grass','path',...Array.from({length:8},(_,i)=>'structure_0'+(i+1)),...Object.keys(EL).map(e=>'shot_'+e)]){
@@ -205,7 +208,7 @@ let PAT={};
 const pat=(k,tiles)=>PAT[k]||(PAT[k]=(()=>{const p=cx.createPattern(IMG[k],'repeat');p.setTransform(new DOMMatrix([tiles/IMG[k].width,0,0,tiles/IMG[k].width,0,0]));return p})());
 
 function reset(stage){
-  S={stage,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,state:'play',won:false,t:0};
+  S={stage,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
   loadMap((stage-1)%MAPS.length);dirty=true;pkey='';drag=null;
   $('spd').firstChild.textContent='1배속';$('stg').textContent='스테이지 '+stage;
 }
@@ -272,17 +275,19 @@ function update(dt){
   for(const t of S.towers)t.kick=Math.max(0,(t.kick||0)-dt);
   if(S.lives<=0){S.lives=0;end(false)}
   else if(S.wave>=LAST&&!S.won&&!S.q.length&&!S.en.length){S.won=true;end(true)}
+  else if(S.won&&!S.q.length&&!S.en.length&&S.wave>=S.nextBonus){let got=0,w=0;while(S.wave>=S.nextBonus){got+=endlessBonus(S.stage);w=S.nextBonus;S.nextBonus+=ENDLESS_STEP}
+    meta.seeds+=got;saveMeta();recordBest(S.wave);toast(`${w}웨이브 돌파! 보너스 씨앗 +${got}`)}
 }
 
 function end(win){
   S.state=win?'won':'over';drag=null;
-  const first=win&&S.stage>cleared,got=win?4+S.stage*2+(first?5:0):Math.floor(S.wave/4);
+  const first=win&&S.stage>cleared,got=win?4+S.stage*2+(first?5:0):S.won?0:Math.floor(S.wave/4),bestW=(recordBest(win?LAST:S.wave-1),meta.best[S.stage]),newRec=S.startBest>0&&bestW>S.startBest;
   meta.seeds+=got;saveMeta();
   if(first){cleared=S.stage;try{localStorage.setItem('garden-cleared',cleared)}catch(e){}}
-  const seedTxt=`<p class="seeds">씨앗 +${got}${first?' (첫 클리어 보너스 포함)':''}</p>`;
-  if(win)showCard(`스테이지 ${S.stage} 클리어`,'정원을 지켜냈어요. 다음 스테이지는 길이 바뀌고 벌레가 더 단단해져요.',
+  const seedTxt=`<p class="seeds">${got?`씨앗 +${got}${first?' (첫 클리어 보너스 포함)':''}`:''}</p><p>${newRec?'새 기록! ':''}최고 기록 ${bestW}웨이브</p>`;
+  if(win)showCard(`스테이지 ${S.stage} 클리어`,'정원을 지켜냈어요. 다음 스테이지는 길이 바뀌고 벌레가 더 단단해져요. 이 판을 계속하면 5웨이브마다 보너스 씨앗을 받아요.',
     [['다음 스테이지',()=>{reset(S.stage+1);hideCard()}],['이 판 계속하기 (끝없이)',()=>{S.state='play';hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt);
-  else showCard('정원이 털렸어요',`스테이지 ${S.stage}, 웨이브 ${S.wave}에서 멈췄어요.`,[['다시 하기',()=>{reset(S.stage);hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt);
+  else showCard('정원이 털렸어요',`스테이지 ${S.stage}, ${S.wave-1}웨이브까지 버텼어요.${S.won?' 보너스 씨앗은 5웨이브마다 이미 받았어요.':''}`,[['다시 하기',()=>{reset(S.stage);hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt);
 }
 
 /* ===== 그리기 (ART에 이미지가 있으면 이미지, 없으면 아래 기본 그림) ===== */
@@ -454,7 +459,7 @@ function hud(){
 $('go').onclick=startWave;
 $('spd').onclick=()=>{S.speed=S.speed%3+1;$('spd').firstChild.textContent=S.speed+'배속'};
 $('sell').onclick=()=>{const t=S.sel&&towerAt(S.sel.c,S.sel.r);if(!t)return;S.gold+=Math.round(t.spent*.7);S.towers=S.towers.filter(x=>x!==t);S.sel=null;dirty=true};
-function pauseMenu(){if(S.state!=='play'||!$('ov').hidden)return;showCard('일시정지',`스테이지 ${S.stage} · 웨이브 ${S.wave}`,[['계속하기',hideCard],['처음부터 다시',()=>{reset(S.stage);hideCard()}],['나가기 (첫 화면으로)',()=>menu()]])}
+function pauseMenu(){if(S.state!=='play'||!$('ov').hidden)return;showCard('일시정지',`스테이지 ${S.stage} · 웨이브 ${S.wave}`,[['계속하기',hideCard],['처음부터 다시',()=>{recordBest(S.won?S.wave-1:0);reset(S.stage);hideCard()}],['나가기 (첫 화면으로)',()=>{recordBest(S.won?S.wave-1:0);menu()}]])}
 $('pause').onclick=pauseMenu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.q.length||S.en.length))pauseMenu()});
 
@@ -473,7 +478,7 @@ function menu(tab){
   if(tab==='s'){
     body.innerHTML=`<div class="stages" id="stg-list"></div><details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 4단계는 거대 식물로 특수 효과가 생겨요</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 1스테이지 기준)</li></ul><div class="wk">${Object.values(E).map(b=>`<span>${elSvg(b.weak)} ${b.name}</span>`).join('')}</div></details>`;
     const n=Math.max(STAGES.length,cleared+1);
-    for(let s=1;s<=n;s++){const b=btn((s<=cleared?'✓ ':'')+'스테이지 '+s,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
+    for(let s=1;s<=n;s++){const bw=(meta.best||{})[s],b=btn(`<span class="n">${s<=cleared?'✓ ':''}스테이지 ${s}</span>${bw?`<span class="c">최고 ${bw}웨이브</span>`:''}`,s<=cleared?'done':'',()=>{reset(s);hideCard()});b.disabled=s>cleared+1;$('stg-list').append(b)}
   }else{
     body.innerHTML=`<p class="seeds">씨앗 ${meta.seeds}</p><p style="font-size:13px">스테이지를 깨면 씨앗을 얻어요. 1성 오를 때마다 공격·수확 +15%, 사거리 +0.1.</p><div class="plist" id="plist"></div>`;
     for(const k in T){const d=T[k],n=star(k),cost=STAR_COST[n-1],row=document.createElement('div');row.className='prow';
