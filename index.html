@@ -291,7 +291,8 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 @keyframes sbx{from{transform:translateY(10px);opacity:.3}}
 .sbox .spic{position:absolute;bottom:calc(100% - 14px);width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 4px 4px #0005)}
 .sbox.l .spic{left:6px}
-#story.paper{background:#fbf4ec}#story.paper::before{display:none}
+#story.paper{background:#fbf4ec}
+#story.scene{background:#f8efcc top center/100% auto no-repeat}#story.scene::before{inset:auto;left:0;right:0;top:calc(150vw - 90px);height:92px;background:linear-gradient(#f8efcc00,#f8efcc)}/* 폭에 맞추고 위쪽 정렬: 남는 아래는 삽화 바닥색 */#story.paper::before{display:none}
 .sart{flex:1;min-height:0;width:100%;object-fit:contain;margin:calc(48px + env(safe-area-inset-top)) -10px 96px;width:calc(100% + 20px);pointer-events:none;animation:sin .5s}
 .sstage{position:relative;height:min(38vh,320px);margin-bottom:92px;pointer-events:none}
 .sk{position:absolute;bottom:0;height:100%;max-width:56%;object-fit:contain;object-position:bottom;filter:brightness(.72) saturate(.75) drop-shadow(0 4px 4px #0004);transition:.25s}
@@ -328,7 +329,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 </div>
 <script>
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
-const BUILD='12.10-e';
+const BUILD='12.10-f';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -964,7 +965,7 @@ const STORY={
     ['sis','우리가 정성껏 키운 채소들이 잘 자라고 있네!'],
     ['bro','어? 저기 풀숲에서 뭔가 움직여!'],
     ['sis','벌레들이야! 우리 정원을 지켜야 해!']]},
-  ch1_clear:{title:'챕터 1 · 끝',bg:'title.webp',lines:[
+  ch1_clear:{title:'챕터 1 · 끝',bg:'title.webp',scene:'story_ch1_clear.webp',/* scene: 화면 전체 삽화(아래 1/4은 대화창 자리), 인물이 그려져 있어 전신 캐릭터 안 겹침 */lines:[
     ['sis','휴… 벌레들을 다 막아 냈어!'],
     ['bro','누나, 여기 작은 새싹이 있어!'],
     ['leaf_fairy','안녕! 너희에게 보여주고 싶은 곳이 있어.'],
@@ -973,10 +974,10 @@ const STORY={
 };
 const storySeen=id=>!!(meta.story||{})[id];
 function playStory(id,done){const st=STORY[id];(meta.story=meta.story||{})[id]=1;saveMeta();
-  let i=0;const d=document.createElement('div');d.id='story';if(st.art)d.classList.add('paper');else d.style.backgroundImage=`url(art/${st.bg})`;document.body.append(d);
+  let i=0;const d=document.createElement('div');d.id='story';if(st.art)d.classList.add('paper');else if(st.scene){d.classList.add('scene');d.style.backgroundImage=`url(art/${st.scene})`}else d.style.backgroundImage=`url(art/${st.bg})`;document.body.append(d);
   const show=()=>{if(i>=st.lines.length){d.remove();done&&done();return}const[w,t]=st.lines[i];
     const kid=k=>`<img class="sk ${k}${w===k?' on':''}" src="${charSrc(k)}" alt="">`;/* 이야기 장면: 남매 전신(+요정), 말하는 사람만 또렷하게 */
-    d.innerHTML=`<div class="stt">${st.title}</div><button class="sskip">건너뛰기 ▸▸</button>${st.art?`<img class="sart" src="art/${st.art}" alt="">`:`<div class="sstage">${kid('sis')}${kid('bro')}${w==='leaf_fairy'?kid('leaf_fairy'):''}</div>`}<div class="sbox ${w==='sis'?'l':'r'}">${w==='sis'||w==='bro'?`<img class="spic" src="${charSrc(w+'_face')}" alt="">`:charImg(w,'spic')}<b>${WHO[w]||w}</b><p>${t}</p><i>▼</i></div>`;
+    d.innerHTML=`<div class="stt">${st.title}</div><button class="sskip">건너뛰기 ▸▸</button>${st.scene?'':st.art?`<img class="sart" src="art/${st.art}" alt="">`:`<div class="sstage">${kid('sis')}${kid('bro')}${w==='leaf_fairy'?kid('leaf_fairy'):''}</div>`}<div class="sbox ${w==='sis'?'l':'r'}">${w==='sis'||w==='bro'?`<img class="spic" src="${charSrc(w+'_face')}" alt="">`:charImg(w,'spic')}<b>${WHO[w]||w}</b><p>${t}</p><i>▼</i></div>`;
     d.querySelector('.sskip').onclick=e=>{e.stopPropagation();i=st.lines.length;show()}};
   d.onclick=()=>{i++;show()};show()}
 /* ===================== 첫 전투 가이드 (1-1, 처음 한 번) ===================== */
