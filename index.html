@@ -69,6 +69,18 @@ button:disabled{opacity:.42}
 .tabs button{font:18px "Do Hyeon",sans-serif;background:#2b4232}.tabs button.on{background:var(--acc);color:#2a1a08}
 .newf{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;padding:10px;border-radius:14px;background:#fff6dc;color:#5a4426}.newf b{color:#c4561e;font-size:17px}.newf img{width:84px;height:84px;object-fit:contain}.prow.lock{opacity:.55}
 .rate{font-size:34px;margin:4px 0;letter-spacing:4px}.rate span{filter:grayscale(1);opacity:.35}
+/* 클리어·패배 카드: 아래 전투 버튼을 숨기고 내용을 촘촘하게 → 선택 버튼이 스크롤 없이 보이게 */
+#app.endc #panel,#app.endc #ctrl,#app.endc #irow{display:none}
+#app.endc #ov{padding:10px 14px}
+#app.endc .card h1{font-size:30px;margin-bottom:6px}
+#app.endc .card p{margin:0 0 4px;font-size:13px;line-height:1.35}
+#app.endc .card .seeds{font-size:18px}
+#app.endc .rate{font-size:26px;margin:0}
+#app.endc .newf{margin:4px 0;padding:6px;flex-direction:row;text-align:left}
+#app.endc .newf img{width:48px;height:48px}
+#app.endc .card button{min-height:42px;margin-top:5px}
+#app.endc .cch{width:64px;height:64px}
+#app.endc .newf>b{white-space:nowrap}#app.endc .newf span{word-break:keep-all}
 .wmap{position:relative;width:100%;margin:6px 0 10px;border-radius:14px;overflow:hidden;background:url(art/map_bg.webp) center/cover,url(art/grass.webp) 0 0/120px,#7bb661}
 .wmap svg{position:absolute;inset:0;width:100%;height:100%}
 .node{position:absolute;width:58px;height:58px;min-height:0;margin:-29px 0 0 -29px;border-radius:50%;font:24px "Do Hyeon",sans-serif;box-shadow:0 4px 0 #0005,0 0 0 4px #fff8;z-index:2}
@@ -602,7 +614,7 @@ function update(dt){
 }
 
 function end(win){
-  S.state=win?'won':'over';drag=null;
+  S.state=win?'won':'over';drag=null;$('app').classList.add('endc');
   const first=win&&S.stage>cleared,got=win?5+S.stage+(first?5:0):S.won?0:Math.floor(S.wave/4),bestW=(recordBest(win?LAST:S.wave-1),meta.best[S.stage]),newRec=S.startBest>0&&bestW>S.startBest;
   /* 별 3개 평가: 생명 20=3개, 12 이상=2개, 그 밖=1개. 처음 받는 별마다 햇살 3 */
   const rt=win?(S.lives>=20?3:S.lives>=12?2:1):0,old=(meta.rate=meta.rate||{})[S.stage]||0,rGot=Math.max(0,rt-old)*3;if(rt>old)meta.rate[S.stage]=rt;
@@ -849,8 +861,9 @@ function showCard(h,p,btns,extra,ch){
   btns.forEach(([l,fn],i)=>{const b=btn(l,i?'':'main',fn);if(i)b.style.cssText='width:100%;margin-top:6px';$('card').append(b)});
   $('ov').hidden=false;
 }
-function hideCard(){$('ov').hidden=true;dirty=true}
+function hideCard(){$('ov').hidden=true;dirty=true;$('app').classList.remove('endc')}
 function menu(tab){
+  $('app').classList.remove('endc');
   tab=tab==='g'?'g':'s';S.state='menu';
   showCard('내 텃밭에서 나가!','',[],`<div class="tabs"><button id="tb-s" class="${tab==='s'?'on':''}">스테이지</button><button id="tb-f" class="${featOpen('farm')?'':'lockt'}">${featOpen('farm')?'':'🔒 '}내 텃밭${featOpen('farm')&&farmReady()?` <i class="fdot">${farmReady()}</i>`:''}</button><button id="tb-g" class="${tab==='g'?'on':''}">식물 강화</button></div><div id="tabbody"></div>`);
   $('card').querySelector('p').remove();
