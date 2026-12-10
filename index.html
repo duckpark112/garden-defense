@@ -198,6 +198,15 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 #say.stop::before{content:'';position:fixed;inset:0;background:#0007;z-index:-1}
 #say.stop img{width:120px;height:120px}
 #say.stop span{margin:0;font-size:18px;line-height:1.5;padding:14px 18px;border-radius:18px;border-width:3px;text-align:center;max-width:320px}
+#tip{position:fixed;inset:0;z-index:30;background:#0007;display:flex;align-items:center;justify-content:center;padding:20px}
+#tip>div{max-width:320px;background:#fff8e6;border:3px solid #7a4f2a;border-radius:18px;padding:14px 18px;font:16px/1.55 "Gowun Dodum",sans-serif;color:#4a2f16;text-align:center;box-shadow:0 4px 0 #7a4f2a55}
+#tip b{font:19px "Do Hyeon",sans-serif;color:#c4561e;font-weight:400}
+#tip em{display:block;font-style:normal;font-size:12px;color:#b07a3a;margin-top:8px}
+#tip .wk{display:flex;flex-direction:column;gap:4px;margin:8px 0;text-align:left;font-size:15px}
+#tip .wk small{color:#8a6a48}
+.qm{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;font:14px "Do Hyeon",sans-serif;background:#ffd75e;color:#5a3a1c;vertical-align:middle;margin-left:4px}
+.help li[data-more]{cursor:pointer;text-decoration:underline dotted #b08a5a}
+#say small{font-size:12px;color:#8a6a48}
 #say em{display:block;font-style:normal;font-size:13px;color:#b07a3a;margin-top:8px;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.35}}
 #panel.hl,#go.hl{position:relative;z-index:8;animation:hlg 1s infinite}
 #panel.hl::after,#go.hl::after{content:'⬇';position:absolute;left:50%;top:-44px;margin-left:-16px;font-size:32px;color:#ffd75e;text-shadow:0 2px 0 #7a4f2a;animation:hla .7s infinite alternate}
@@ -280,7 +289,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 <div id="title"><div class="tfg"></div><div class="petals"><i style="left:30%;animation-duration:10.6s,2.7s;animation-delay:-11.0s,0s;--s:0.88"></i><i style="left:74%;animation-duration:7.4s,2.5s;animation-delay:-10.0s,0s;--s:0.76"></i><i style="left:29%;animation-duration:8.2s,3.6s;animation-delay:-6.5s,0s;--s:0.93"></i><i style="left:50%;animation-duration:10.8s,2.7s;animation-delay:-7.6s,0s;--s:1.12"></i><i style="left:66%;animation-duration:9.3s,2.5s;animation-delay:-9.3s,0s;--s:0.70"></i><i style="left:75%;animation-duration:7.3s,3.7s;animation-delay:-9.9s,0s;--s:0.76"></i><i style="left:76%;animation-duration:11.3s,3.8s;animation-delay:-8.6s,0s;--s:1.15"></i><i style="left:50%;animation-duration:11.4s,3.4s;animation-delay:-11.6s,0s;--s:0.68"></i><i style="left:46%;animation-duration:7.6s,2.7s;animation-delay:-2.6s,0s;--s:1.18"></i><i style="left:55%;animation-duration:11.7s,3.8s;animation-delay:-5.1s,0s;--s:1.10"></i><i style="left:73%;animation-duration:9.1s,3.4s;animation-delay:-7.0s,0s;--s:1.14"></i><i style="left:87%;animation-duration:12.5s,2.5s;animation-delay:-3.4s,0s;--s:0.96"></i><i style="left:89%;animation-duration:8.0s,3.8s;animation-delay:-11.6s,0s;--s:1.14"></i><i style="left:72%;animation-duration:7.6s,3.5s;animation-delay:-7.6s,0s;--s:1.19"></i><i style="left:34%;animation-duration:8.7s,2.6s;animation-delay:-10.2s,0s;--s:1.19"></i><i style="left:11%;animation-duration:9.1s,2.6s;animation-delay:-10.8s,0s;--s:0.61"></i></div><h1 class="tt"><span class="l1"><b style="--r:-10deg;--y:2px;--z:1;--d:0.00s">내</b><b class="sp"> </b><b style="--r:-6deg;--y:3px;--z:0.96;--d:0.16s">텃</b><b style="--r:8deg;--y:-3px;--z:1.06;--d:0.24s">밭</b><b style="--r:-10deg;--y:1px;--z:1;--d:0.32s">에</b><b style="--r:6deg;--y:-2px;--z:0.95;--d:0.40s">서</b></span><span class="big"><b style="--r:-11deg;--y:0px;--z:1;--d:0.50s">나</b><b style="--r:10deg;--y:-6px;--z:1.08;--d:0.60s">가</b><b style="--r:19deg;--y:2px;--z:1.15;--d:0.70s">!</b></span><em>꼬마 식물들의 정원 수호 작전</em></h1><button id="startBtn" disabled>불러오는 중…</button><img id="crawl" src="art/char_cat_walk.webp" alt=""></div>
 <div id="app">
   <header>
-    <div class="hrow"><div class="pill stg"><b id="stg">1 ☀️</b><span id="stars" class="stars">★★★</span></div><div class="pill"><small>생명</small><b id="lives">20</b></div><div class="pill"><span class="coin"></span><b id="gold">150</b></div><div class="pill"><small>🚩</small><b id="wave">0/20</b></div><button id="pause" class="pill round" aria-label="일시정지">❚❚</button></div>
+    <div class="hrow"><div class="pill stg" data-tip="stage"><b id="stg">1 ☀️</b><span id="stars" class="stars">★★★</span></div><div class="pill"><small>생명</small><b id="lives">20</b></div><div class="pill"><span class="coin"></span><b id="gold">150</b></div><div class="pill" data-tip="bugs"><small>🚩</small><b id="wave">0/20</b></div><button id="pause" class="pill round" aria-label="일시정지">❚❚</button></div>
   </header>
   <div id="stage">
     <canvas id="cv"></canvas>
@@ -440,9 +449,9 @@ const E={
 /* 벌레 특수능력 */
 const AB={snail:'껍질로 첫 공격을 막아요',moth:'잠깐씩 투명해져요',ant:'떼로 몰려와요',beetle:'단단한 등껍질',stag:'체력이 반 남으면 돌진',wasp:'지나가며 식물을 기절시켜요',mantis:'날아오는 공격을 가끔 피해요',mole:'땅속으로 숨어요',king:'땅속에 숨고 진딧물을 불러요'};
 /* 스테이지 규칙 (6개 순환) */
-const RULES=[{n:'맑음',i:'☀️',txt:'특별한 규칙 없음'},{n:'바람 부는 날',i:'🍃',txt:'바람 식물 공격 +25%',el:{wind:1.25}},
-  {n:'비 오는 날',i:'🌧️',txt:'물 식물 +25%, 불 식물 -20%',el:{water:1.25,fire:.8},rain:1},{n:'밤',i:'🌙',txt:'모든 사거리 -10%, 번개 식물 +25%',el:{bolt:1.25},range:.9,dark:1},
-  {n:'폭염',i:'🔥',txt:'불 식물 +25%, 물 식물 -20%, 벌레 10% 빠름',el:{fire:1.25,water:.8},spd:1.1,heat:1},{n:'폭풍',i:'⛈️',txt:'바람·번개 +20%, 벌레 10% 빠름',el:{wind:1.2,bolt:1.2},spd:1.1,rain:1,dark:1}];
+const RULES=[{n:'맑음',i:'☀️',txt:'특별한 규칙 없어요',more:'특별한 규칙 없음'},{n:'바람 부는 날',i:'🍃',txt:'바람 식물이 세져요',more:'바람 식물 공격 +25%',el:{wind:1.25}},
+  {n:'비 오는 날',i:'🌧️',txt:'물 식물 UP · 불 식물 DOWN',more:'물 식물 +25%, 불 식물 -20%',el:{water:1.25,fire:.8},rain:1},{n:'밤',i:'🌙',txt:'사거리가 짧아져요 · 번개 UP',more:'모든 사거리 -10%, 번개 식물 +25%',el:{bolt:1.25},range:.9,dark:1},
+  {n:'폭염',i:'🔥',txt:'불 UP · 물 DOWN · 벌레가 빨라요',more:'불 식물 +25%, 물 식물 -20%, 벌레 10% 빠름',el:{fire:1.25,water:.8},spd:1.1,heat:1},{n:'폭풍',i:'⛈️',txt:'바람·번개 UP · 벌레가 빨라요',more:'바람·번개 +20%, 벌레 10% 빠름',el:{wind:1.2,bolt:1.2},spd:1.1,rain:1,dark:1}];
 const rule=()=>RULES[sdef(S.stage).w];
 const stat=t=>{const b=T[t.type],k=t.lvl-1,g=t.lvl===LV?b.giant:{},m=star(t.type)-1,f=1+.15*m;const ru=S?rule():{},rf=(ru.el||{})[b.el]||1;return{range:b.range?(b.range+.3*k+.1*Math.min(m,5))*(ru.range||1):0,dmg:(b.dmg||0)*DM[k]*f*rf,rate:(b.rate||1)*RT[k],slow:b.slow&&Math.min(.8,SLOW[k]+.03*m),splash:g.splash||b.splash,multi:g.multi||b.multi,income:b.income&&Math.round(INC[k]*f)}};
 const hpMul=w=>(1+.12*(w-1)+.008*(w-1)**2)*diff(S.stage);
@@ -473,7 +482,7 @@ const RING=['','#c98b4e','#dfe6ee','#ffd75e'],ringOf=n=>n>=5?`hsl(${(performance
 let meta={seeds:0,star:{}};
 try{meta=JSON.parse(localStorage.getItem('garden-meta'))||meta}catch(e){}
 /* 1회용 아이템: 햇살로 사고, 스테이지를 깨면 1개씩 받음 */
-const ITEMS={water:{i:'💧',name:'물뿌리개',cost:4,txt:'10초 동안 모든 식물 공격 속도 2배 (누르면 바로)'},fert:{i:'🌱',name:'비료',cost:8,txt:'식물 하나를 바로 1단계 올림 (누르고 식물 선택)'},glue:{i:'🍯',name:'끈끈이 덫',cost:3,txt:'길에 놓으면 벌레 6마리를 2초 붙잡음 (누르고 길 선택)'}};
+const ITEMS={water:{i:'💧',name:'물뿌리개',cost:4,txt:'10초 동안 2배 빨리 쏴요'},fert:{i:'🌱',name:'비료',cost:8,txt:'식물 하나를 1단계 올려요'},glue:{i:'🍯',name:'끈끈이 덫',cost:3,txt:'벌레 6마리를 잠깐 붙잡아요'}};
 if(!meta.items)meta.items={water:1,fert:1,glue:2};
 const saveMeta=()=>{try{localStorage.setItem('garden-meta',JSON.stringify(meta))}catch(e){}};
 const star=k=>meta.star[k]||1;
@@ -516,6 +525,14 @@ let sayT,sayQ=[];function say(ch,m,ms,stop){const el=$('say'),[im,tx]=el.childre
   if(S.hold){if(stop)sayQ.push([ch,m,ms,tg||stop]);return}
   im.src='art/char_'+ch+'.webp';tx.innerHTML=m+(stop?'<em>화면을 누르면 계속 ▶</em>':'');el.classList.add('on');el.classList.toggle('stop',!!stop);clearTimeout(sayT);
   if(stop){S.hold=1;if(tg)$(tg)?.classList.add('hl')}else sayT=setTimeout(()=>el.classList.remove('on'),ms||3200)}
+/* 눌러 보는 설명 팝업: 아무 데나 누르면 닫힘. 전투 중이면 그동안 멈춤 */
+function tip(h){$('tip')?.remove();const d=document.createElement('div');d.id='tip';d.innerHTML=`<div>${h}<em>눌러서 닫기</em></div>`;
+  const was=S.hold;S.hold=1;d.onclick=e=>{e.stopPropagation();d.remove();S.hold=was;if(!was&&sayQ.length)say(...sayQ.shift())};document.body.append(d)}
+const TIPS={star:()=>'<b>⭐ 별 강화</b><br>별 1개마다 공격·수확 +15%<br>사거리는 6성까지 조금씩 늘어요<br>발밑 고리: 2성 동 · 3성 은 · 4성 금 · 5성↑ 무지개',
+  stage:()=>{const r=rule(),D=sdef(S.stage);return `<b>${chName(S.stage)} ${r.i} ${r.n}</b><br>${r.more}${layTxt(S.stage)?'<br>'+layTxt(S.stage):''}<br>🎯 ${misTxt(D.mis)}${limTxt(D.lim)?'<br>⚠️ '+limTxt(D.lim):''}`},
+  bugs:()=>'<b>이번 판 벌레와 약점</b><div class="wk">'+Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>${AB[k]}</small>`:''}</span>`).join('')+'</div><small>약점 속성으로 치면 1.75배!</small>'};
+document.addEventListener('click',e=>{const q=e.target.closest('[data-tip]'),li=e.target.closest('li[data-more]');
+  if(q){e.preventDefault();tip(TIPS[q.dataset.tip]())}else if(li)tip(li.dataset.more)});
 function sayClose(){const el=$('say');el.classList.remove('on','stop');S.hold=0;document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));const q=sayQ.shift();if(q)setTimeout(()=>say(...q),250)}
 const chImg=ch=>charImg(ch);
 function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400)}
@@ -529,10 +546,10 @@ function startWave(){
   float(COLS/2,ROWS/2,'+'+bonus+' 웨이브 보너스','#f2a03d');
   for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d');if(t.lvl===LV&&S.lives<20){S.lives++;float(t.c+.5,t.r-.4,'생명 +1','#9be07a')}}
   const newE=Object.keys(E).filter(k=>E[k].at===S.wave&&bugOn(k)).map(k=>`${E[k].name}(약점 ${EL[weakOf(k)].name}${AB[k]?', '+AB[k]:''})`);
-  const ru=rule(),lt=layTxt(S.stage);if(S.wave===1&&S.stage>1)say('cactus_happy',ru.i+' '+ru.n+': '+ru.txt+(lt?'<br>'+lt:''),0,1);
+  const ru=rule(),lt=layTxt(S.stage);if(S.wave===1&&S.stage>1)say('cactus_happy','<b>'+ru.i+' '+ru.n+'</b><br>'+ru.txt+(lt?'<br>'+lt:''),0,1);
   const boss=S.wave%10===0?(S.wave%20===0?`두더지 대장(약점 ${EL[weakOf('king')].name})`:`두더지(약점 ${EL[weakOf('mole')].name})`):'';
-  const msg=[newE.length&&'새 벌레: '+newE.join(', '),boss&&'보스 웨이브! '+boss+(S.stage>=3?' + 대장 벌레':'')+' 출현',S.wave===1&&S.stage>1&&stageBugs(S.stage).length&&'이번 스테이지 새 벌레: '+stageBugs(S.stage).join(', ')].filter(Boolean);
-  if(msg.length)setTimeout(()=>say('cactus_surprise',msg.join('<br>'),4000,1),S.wave===1&&S.stage>1?3300:0);
+  const msg=[newE.length&&'새 벌레 등장! '+newE.join(', '),boss&&'보스 웨이브! '+boss+(S.stage>=3?' + 대장':'')+' 등장',S.wave===1&&S.stage>1&&stageBugs(S.stage).length&&'새 벌레가 와요: '+stageBugs(S.stage).join(', ')].filter(Boolean);
+  if(msg.length)setTimeout(()=>say('cactus_surprise',msg.join('<br>')+'<br><small>위 🚩를 누르면 약점이 보여요</small>',4000,1),S.wave===1&&S.stage>1?3300:0);
   if(!early)S.spawnT=0;dirty=true;
 }
 
@@ -625,12 +642,12 @@ function end(win){
   if(first){cleared=S.stage;try{localStorage.setItem('garden-cleared',cleared)}catch(e){}}
   const intro=nk?`<div class="newf"><b>새 친구 등장!</b><img src="art/${nk}_1.webp" onerror="this.remove()"><span>${T[nk].el?elSvg(T[nk].el)+' ':''}<b>${T[nk].name}</b> · ${T[nk].desc}</span></div>`:'';
   const bugTxt=nb.length?`<p>다음 스테이지 새 벌레: ${nb.join(', ')}</p>`:first&&S.stage===Math.max(...Object.values(UA))?'<p>이제 모든 식물이 열렸어요. 본격 전략전 시작!</p>':'';
-  const rateTxt=win?`<p>선물: ${ITEMS[gift].i} ${ITEMS[gift].name} 1개</p><p class="rate">${'⭐'.repeat(rt)}<span>${'⭐'.repeat(3-rt)}</span></p><p style="font-size:13px">생명 20 그대로 ⭐3 · 12 이상 ⭐2${rGot?` · 새 별 보상 햇살 +${rGot}`:''}</p>`:'';
+  const rateTxt=win?`<p>선물: ${ITEMS[gift].i} ${ITEMS[gift].name} 1개</p><p class="rate">${'⭐'.repeat(rt)}<span>${'⭐'.repeat(3-rt)}</span></p><p style="font-size:13px">생명 20 ⭐3 · 12↑ ⭐2${rGot?` · 새 별 보상 햇살 +${rGot}`:''}</p>`:'';
   const misLine=win?`<p class="mis">🎯 미션 ${misTxt(M)}: ${mOk?'성공!'+(mGot?' 햇살 +5':' (이미 받음)'):'실패, 다시 도전해 봐요'}</p>`:'';
   const gTxt=gs.length?`<p class="gseed">🌱 텃밭 씨앗: ${gs.map(k=>CROPS[k].name+' '+CROPS[k].em[3]).join(', ')}</p>`:'';
   const seedTxt=nfTxt+misLine+gTxt+rateTxt+intro+bugTxt+`<p class="seeds">${got?`햇살 +${got}${first?' (첫 클리어 보너스 포함)':''}`:''}</p><p>${newRec?'새 기록! ':''}최고 기록 ${bestW}웨이브</p>`;
-  if(win)showCard(`${chName(S.stage)} 클리어`,'정원을 지켜냈어요. 다음 스테이지는 길이 바뀌고 벌레가 더 단단해져요. 이 판을 계속하면 5웨이브마다 보너스 햇살을 받아요.',
-    [...(featNew()?[[`🎉 ${FEATURES[featNew()].name} 열어 보기`,()=>featIntro(featNew())]]:[]),['다음 스테이지',()=>{reset(S.stage+1);hideCard()}],['이 판 계속하기 (끝없이)',()=>{S.state='play';hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt,'cat_happy');
+  if(win)showCard(`${chName(S.stage)} 클리어`,'정원을 지켰어요! 🎉',
+    [...(featNew()?[[`🎉 ${FEATURES[featNew()].name} 열어 보기`,()=>featIntro(featNew())]]:[]),['다음 스테이지',()=>{reset(S.stage+1);hideCard()}],['이 판 계속하기 (5웨이브마다 햇살)',()=>{S.state='play';hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt,'cat_happy');
   else showCard('정원이 털렸어요',`${chName(S.stage)}, ${S.wave-1}웨이브까지 버텼어요.${S.won?' 보너스 햇살은 5웨이브마다 이미 받았어요.':''}`,[['다시 하기',()=>{reset(S.stage);hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt,'cactus_sweat');
 }
 
@@ -880,14 +897,14 @@ function menu(tab){
       const nk=unlockAt(st),side=x>150?'l':'r',nb=stageBugs(st);
       h+=`<button class="node ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${lock?'🔒':st}</b></button>`;
       h+=`<div class="nlab ${side}" style="left:${x/3}%;top:${y/H*100}%;max-width:calc(${side==='r'?100-x/3:x/3}% - 48px)"><b>${chName(st)} ${ru.i} ${ru.n}</b>${layTxt(st)?`<span class="pv">${layTxt(st)}</span>`:''}${limTxt(sdef(st).lim)?`<span class="lim">⚠️ ${limTxt(sdef(st).lim)}</span>`:''}<span class="ms">${(meta.mis||{})[st]?'✅':'🎯'} ${misTxt(sdef(st).mis)}</span>${done?`<span class="rt">${'⭐'.repeat(rt)}${bw>LAST?' · 최고 '+bw:''}</span>`:''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
-    body.innerHTML=h+'</div>'+`<details class="help"><summary><img class="hch" src="art/char_cat_stand.webp" alt="">게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 3단계부터 속성 효과(물 느려짐·불 화상·바람 밀어내기·번개 튐)가 붙고, 4단계 거대 식물은 몇 번 공격할 때마다 필살기를 써요 (노란 게이지)</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 햇살을 얻어요. 식물 강화 탭에서 햇살로 1~5성까지 미리 키워요</li><li>처음엔 식물 3종으로 시작해요. 스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요</li><li>패널 오른쪽 위 아이템: 💧 물뿌리개(누르면 10초 공격 속도 2배), 🌱 비료(누르고 식물 선택, 1단계 업), 🍯 끈끈이(누르고 길 선택). 스테이지를 깨면 하나씩 받고, 식물 강화 탭에서 햇살로 살 수 있어요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 스테이지 ${S.stage} 기준)</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
+    body.innerHTML=h+'</div>'+`<details class="help"><summary><img class="hch" src="art/char_cat_stand.webp" alt="">게임 방법 <small>(눌러서 자세히)</small></summary><ul><li data-more="아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요.">카드를 끌어다 풀밭에 심어요</li><li data-more="같은 식물, 같은 단계끼리 겹치면 합체해서 커져요.<br>3단계: 속성 효과 (물 느려짐 · 불 화상 · 바람 밀기 · 번개 튐)<br>4단계: 거대 식물, 노란 게이지가 차면 필살기">같은 식물끼리 겹치면 합체!</li><li data-more="심은 식물을 빈 칸으로 끌면 옮겨져요.<br>다른 식물 위로 끌면 자리를 바꿔요.<br>누르면 팔 수 있어요.">끌면 옮기고, 누르면 팔아요</li><li data-more="스테이지를 깨면 햇살을 얻어요.<br>식물 강화 탭에서 햇살로 별을 올려 미리 키워요.">깨면 햇살! 강화 탭에서 키워요</li><li data-more="처음엔 식물 3종으로 시작해요.<br>스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요.">깰 때마다 새 식물·벌레 등장</li><li data-more="💧 물뿌리개: 누르면 10초 동안 공격 속도 2배<br>🌱 비료: 누르고 식물 선택, 1단계 업<br>🍯 끈끈이: 누르고 길 선택, 벌레 6마리를 2초 붙잡기<br>깰 때마다 하나씩 받고, 강화 탭에서 살 수 있어요.">💧빨리 쏘기 🌱레벨업 🍯붙잡기</li><li data-more="식물마다 속성(물·바람·불·번개)이 있어요.<br>벌레 머리 위 아이콘과 둘레 색이 약점이에요.<br>약점을 맞히면 피해 1.75배. 약점은 스테이지마다 바뀌어요.">약점 색을 맞히면 1.75배!</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
     body.querySelectorAll('.node').forEach(b=>b.onclick=()=>{reset(+b.dataset.s);hideCard()});
     const rb=btn('기록 초기화 (처음부터)','',()=>showCard('기록을 모두 지울까요?','클리어한 스테이지, 햇살, 별 강화, 아이템, 최고 기록이 전부 지워지고 1스테이지부터 다시 시작해요. 되돌릴 수 없어요.',[['취소',()=>menu()],['모두 지우고 처음부터',()=>{['garden-meta','garden-cleared'].forEach(k=>localStorage.removeItem(k));location.reload()}]],'','cat_sleep'));
     rb.style.cssText='width:100%;margin-top:14px;font-size:13px;opacity:.75';body.append(rb);
     setTimeout(()=>{const c=body.querySelector('.node.cur')||[...body.querySelectorAll('.node.done')].pop();if(c)c.scrollIntoView({block:'center'})},0);
     return;
   }else{
-    body.innerHTML=`<div class="gtop">${chImg('cat_eat')}<p class="seeds">햇살 ${meta.seeds}</p></div><p style="font-size:13px">스테이지를 깨면 햇살을 얻어요. 1성 오를 때마다 공격·수확 +15% (사거리는 6성까지 +0.1씩). 식물 발밑 고리 색: 2성 동 · 3성 은 · 4성 금 · 5성부터 무지개, 5성마다 반짝이가 늘어요.</p><div class="plist" id="plist"></div><h3 style="margin:14px 0 6px">1회용 아이템</h3><div class="plist" id="ilist"></div>`;
+    body.innerHTML=`<div class="gtop">${chImg('cat_eat')}<p class="seeds">햇살 ${meta.seeds}</p></div><p style="font-size:13px">햇살로 식물을 미리 키워요 <button class="qm" data-tip="star">?</button></p><div class="plist" id="plist"></div><h3 style="margin:14px 0 6px">1회용 아이템</h3><div class="plist" id="ilist"></div>`;
     for(const k in ITEMS){const it=ITEMS[k],row=document.createElement('div');row.className='prow';row.innerHTML=`<i style="background:none;font-size:22px;font-style:normal">${it.i}</i><span><b>${it.name} <span class="st">×${meta.items[k]||0}</span></b><small>${it.txt}</small></span>`;
       const b=btn(`<span class="n">사기</span><span class="c">햇살 ${it.cost}</span>`,'',()=>{if(meta.seeds<it.cost)return;meta.seeds-=it.cost;meta.items[k]=(meta.items[k]||0)+1;saveMeta();pkey='';menu('g')});b.disabled=meta.seeds<it.cost;row.append(b);$('ilist').append(row)}
     for(const k of ORDER){const d=T[k],n=star(k),cost=starCost(n),row=document.createElement('div');row.className='prow';
@@ -924,9 +941,9 @@ function playStory(id,done){const st=STORY[id];(meta.story=meta.story||{})[id]=1
     d.querySelector('.sskip').onclick=e=>{e.stopPropagation();i=st.lines.length;show()}};
   d.onclick=()=>{i++;show()};show()}
 /* ===================== 첫 전투 가이드 (1-1, 처음 한 번) ===================== */
-const GUIDE=['cat_stand','아래 식물 카드를 <b>꾹 눌러</b> 길 옆 풀밭에 <b>끌어다 놓으면</b> 심어져요!',
-  'cactus_happy','심은 식물은 가까이 온 벌레를 <b>자동으로 공격</b>해요. 식물 아이콘 색이 벌레 머리 위 <b>약점</b>과 같으면 더 아파요!',
-  'cactus_surprise','벌레가 길 끝까지 가면 <b>생명</b>이 줄어요. 준비되면 <b>다음 웨이브</b>를 눌러 막아 봐요!'];
+const GUIDE=['cat_stand','식물 카드를 <b>꾹 눌러</b><br>풀밭에 <b>끌어다 놓아</b> 봐요!',
+  'cactus_happy','식물은 벌레를 <b>알아서 공격</b>해요<br>색이 <b>약점</b>과 같으면 더 아파요!',
+  'cactus_surprise','벌레가 끝까지 가면 <b>생명</b>이 줄어요<br>준비되면 <b>다음 웨이브</b>!'];
 function guide(n){const g=meta.guide=meta.guide||{};if(g.b1>=n||S.stage!==1)return;g.b1=n;saveMeta();say(GUIDE[n*2-2],GUIDE[n*2-1],7000,[0,'panel',1,'go'][n])}
 /* ===================== 기능 해금 =====================
    at = 이 스테이지 번호(1-1=1, 1-10=10)를 처음 깨면 열려요. 숫자만 바꾸면 조건이 바뀌어요.
@@ -943,7 +960,7 @@ const charSrc=ch=>`art/char_${ch}.webp`;
 const charImg=(ch,cls)=>`<img class="${cls||'cch'}" src="${charSrc(ch)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='art/char_${ch}.svg'}">`;
 function featIntro(k){featSeen(k);
   if(k==='farm'){if(!farm.started){farm.started=1;farm.seeds={carrot:3,tomato:1};saveFarm()}
-    const fairy=()=>showCard('나의 텃밭이 열렸어요!','정원을 지켜 줘서 고마워. 이곳이 너희만의 작은 텃밭이야.<br> 씨앗을 심으면 시간이 지나며 자라고, 다 자라면 거둬서 햇살과 씨앗을 얻을 수 있어. 게임을 꺼 둬도 자란단다.',
+    const fairy=()=>showCard('나의 텃밭이 열렸어요!','정원을 지켜 줘서 고마워!<br>씨앗을 심고, 다 자라면 거둬 봐.',
       [['텃밭 가 보기',()=>{hideCard();openFarm(true)}],['나중에',()=>menu('s')]],'<p class="gseed">🎁 첫 선물: 당근 씨앗 3개, 토마토 씨앗 1개</p>','leaf_fairy');
     /* 짧은 스토리 → 잎요정 (이미 텃밭을 쓰던 저장이면 스토리 생략) */
     if(farm.plots.length)fairy();
@@ -985,20 +1002,20 @@ function openFarm(first){if(first)tut=1;
   $('fback').onclick=()=>{F.hidden=true;clearInterval(farmT);menu('s')};
   $('fspd').onchange=e=>{farm.speed=e.target.checked?60:1;saveFarm();fmsg(e.target.checked?'이제부터 심는 작물은 60배 빨리 자라요 (테스트용)':'원래 속도로 돌아왔어요')};
   $('fzone').onclick=ev=>{if(ev.target.closest('.fplant'))return;const b=$('fzone').getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*100,y=(ev.clientY-b.top)/b.height*100;
-    if(farm.plots.some(p=>Math.hypot((p.x-x)*b.width/100,(p.y-y)*b.height/100)<46)){fmsg('너무 가까워요. 조금 떨어진 곳을 눌러요');return}
+    if(farm.plots.some(p=>Math.hypot((p.x-x)*b.width/100,(p.y-y)*b.height/100)<46)){fmsg('너무 가까워요! 조금 떨어뜨려요');return}
     farmSel={x:Math.max(7,Math.min(93,x)),y:Math.max(9,Math.min(92,y))};drawBag(true)};
   drawFarm();drawBag(false);clearInterval(farmT);farmT=setInterval(drawFarm,1000);
-  if(tut===1)fmsg('① 여기가 너희 텃밭이야! 흙밭의 빈 곳을 눌러 봐');else fmsg(farm.plots.length?farmReady()?'다 자란 작물이 있어요! 눌러서 거둬요':'작물이 자라고 있어요. 게임을 꺼 둬도 자라요':'빈 땅을 눌러 씨앗을 심어 봐요!');
+  if(tut===1)fmsg('① 여기가 텃밭이야! 빈 흙을 눌러 봐');else fmsg(farm.plots.length?farmReady()?'다 자랐어요! 눌러서 거둬요':'쑥쑥 자라는 중! 꺼 둬도 자라요':'빈 땅을 눌러 씨앗을 심어요');
 }
 function fmsg(m){const el=$('fmsg');if(el)el.textContent=m}
 function drawBag(pick){const B=$('fbag'),ks=Object.keys(CROPS).filter(k=>farm.seeds[k]>0);
   B.innerHTML=`<div class="fbt">${pick?'어떤 씨앗을 심을까요?':'가진 씨앗'}${pick?' <button id="fcancel">취소</button>':''}</div>`+(ks.length?ks.map(k=>`<button class="fseed" data-k="${k}" ${pick?'':'disabled'}><span class="fe">${CROPS[k].em[3]}</span><b>${CROPS[k].name}</b><small>×${farm.seeds[k]} · ${fmtH(CROPS[k].h/farm.speed)}</small></button>`).join(''):'<p class="fnone">씨앗이 없어요. 스테이지를 깨면 받아요</p>');
-  if(pick){$('fcancel').onclick=()=>{farmSel=null;drawBag(false)};B.querySelectorAll('.fseed').forEach(b=>b.onclick=()=>plantCrop(b.dataset.k));fmsg(tut===1?'② 아래에서 심을 씨앗을 골라 봐. 처음이니 당근이 좋아!':'심을 씨앗을 골라요')}}
+  if(pick){$('fcancel').onclick=()=>{farmSel=null;drawBag(false)};B.querySelectorAll('.fseed').forEach(b=>b.onclick=()=>plantCrop(b.dataset.k));fmsg(tut===1?'② 씨앗을 골라 봐. 당근 추천!':'심을 씨앗을 골라요')}}
 const fmtH=h=>h>=1?h+'시간':Math.round(h*60)+'분';
 function plantCrop(k){if(!farmSel||!(farm.seeds[k]>0))return;farm.seeds[k]--;
   farm.plots.push({id:Date.now()+''+Math.random(),crop:k,zone:ZONES[0].id,x:farmSel.x,y:farmSel.y,at:Date.now(),dur:CROPS[k].h*3600e3/farm.speed});
   if(tut===1){farm.plots[farm.plots.length-1].dur=15e3;tut=2}/* 첫 안내 땐 요정 마법으로 15초 만에 */
-  farmSel=null;saveFarm();drawFarm();drawBag(false);fmsg(tut===2?'③ 잘 심었어! 원래는 시간이 걸리지만 이번만 요정 마법으로 금방 자라게 해 줄게. 새싹 → 꽃 → 열매로 바뀌는 걸 봐!':`${CROPS[k].name}을(를) 심었어요! ${fmtH(CROPS[k].h/farm.speed)} 뒤에 거둘 수 있어요`)}
+  farmSel=null;saveFarm();drawFarm();drawBag(false);fmsg(tut===2?'③ 잘 심었어! 이번만 마법으로 금방 자라게 해 줄게':`${CROPS[k].name}을(를) 심었어요! ${fmtH(CROPS[k].h/farm.speed)} 뒤에 거둘 수 있어요`)}
 function harvest(p){const c=CROPS[p.crop],gold=Math.random()<.05,sun=rint(c.sun)*(gold?2:1),back=rint(c.back);
   meta.seeds+=sun;saveMeta();farm.seeds[p.crop]=(farm.seeds[p.crop]||0)+back;
   let extra='';if(Math.random()<.1){const it=Object.keys(ITEMS)[Math.floor(Math.random()*3)];meta.items[it]=(meta.items[it]||0)+1;saveMeta();extra=` · ${ITEMS[it].i}${ITEMS[it].name}`}
@@ -1006,9 +1023,9 @@ function harvest(p){const c=CROPS[p.crop],gold=Math.random()<.05,sun=rint(c.sun)
   farm.plots=farm.plots.filter(q=>q!==p);saveFarm();pkey='';
   fmsg(`${gold?'✨황금 ':''}${c.name} 수확! ☀️햇살 +${sun} · ${c.name} 씨앗 +${back}${extra}${firstH?' (처음 거뒀어요!)':''}`);
   const z=$('fzone'),f=document.createElement('div');f.className='fpop';f.textContent=`+${sun} ☀️`;f.style.left=p.x+'%';f.style.top=p.y+'%';z.append(f);setTimeout(()=>f.remove(),1200);
-  drawFarm();drawBag(false);if(tut===3){tut=0;setTimeout(()=>fmsg('⑤ 이렇게 거두면 햇살과 씨앗이 생겨. 햇살로 식물을 강화하고, 씨앗은 또 심으면 돼. 이제 다음부턴 진짜 시간으로 자라니까 가끔 들러 줘!'),1300)}}
+  drawFarm();drawBag(false);if(tut===3){tut=0;setTimeout(()=>fmsg('⑤ 햇살·씨앗 얻었다! 이제 진짜 시간으로 자라. 가끔 들러 줘!'),1300)}}
 function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;$('fsun').textContent=meta.seeds;
-  z.querySelectorAll('.fplant').forEach(e=>e.remove());if(tut===2&&farmReady()){tut=3;fmsg('④ 다 자랐어! 열매를 눌러서 거둬 봐')}
+  z.querySelectorAll('.fplant').forEach(e=>e.remove());if(tut===2&&farmReady()){tut=3;fmsg('④ 다 자랐어! 열매를 눌러 거둬 봐')}
   for(const p of [...farm.plots].sort((a,b)=>a.y-b.y)){const c=CROPS[p.crop],st=stg(p),ok=st===3,el=document.createElement('div');
     el.className='fplant s'+st+(ok?' ready':'');el.style.left=p.x+'%';el.style.top=p.y+'%';
     el.innerHTML=`<span class="fe">${c.em[st]}</span><img src="art/crop_${p.crop}_${st}.webp" alt="" onerror="this.remove()"><small>${ok?'거두기!':left(p)}</small><i style="width:${pct(p)*100}%"></i>`;
