@@ -222,7 +222,7 @@ function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');cl
 
 /* ===== 게임 규칙 ===== */
 function startWave(){
-  if(S.state!=='play'||!$('ov').hidden)return;
+  if(S.state!=='play'||!$('ov').hidden||(!S.won&&S.wave>=LAST))return;
   const early=S.q.length||S.en.length;
   S.wave++;S.q.push(...makeWave(S.wave));
   const bonus=10+S.wave*3+(early?10:0);S.gold+=bonus;
@@ -448,8 +448,8 @@ let last={};
 function hud(){
   const v={lives:S.lives,gold:S.gold,wave:S.won?S.wave:S.wave+'/'+LAST};
   for(const k in v)if(last[k]!==v[k]){$(k).textContent=v[k];last[k]=v[k]}
-  const g=(S.q.length||S.en.length)?'미리 부르면 +10':S.wave?'준비되면 눌러요':'시작!';if(last.go!==g)$('goSub').textContent=last.go=g;
-  $('go').classList.toggle('idle',S.state==='play'&&!S.q.length&&!S.en.length);
+  const last20=!S.won&&S.wave>=LAST,g=last20?'마지막 웨이브예요':(S.q.length||S.en.length)?'미리 부르면 +10':S.wave?'준비되면 눌러요':'시작!';$('go').disabled=last20;if(last.go!==g)$('goSub').textContent=last.go=g;
+  $('go').classList.toggle('idle',!last20&&S.state==='play'&&!S.q.length&&!S.en.length);
 }
 $('go').onclick=startWave;
 $('spd').onclick=()=>{S.speed=S.speed%3+1;$('spd').firstChild.textContent=S.speed+'배속'};
