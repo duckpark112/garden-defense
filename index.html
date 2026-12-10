@@ -832,7 +832,7 @@ function menu(tab){
   showCard('내 텃밭에서 나가!','',[],`<div class="tabs"><button id="tb-s" class="${tab==='s'?'on':''}">스테이지</button><button id="tb-f" class="${featOpen('farm')?'':'lockt'}">${featOpen('farm')?'':'🔒 '}내 텃밭${featOpen('farm')&&farmReady()?` <i class="fdot">${farmReady()}</i>`:''}</button><button id="tb-g" class="${tab==='g'?'on':''}">식물 강화</button></div><div id="tabbody"></div>`);
   $('card').querySelector('p').remove();
   $('tb-s').onclick=()=>menu('s');$('tb-g').onclick=()=>menu('g');$('tb-f').onclick=()=>featOpen('farm')?openFarm():toast(featLockMsg('farm'));
-  {const nf=featNew();if(nf){featIntro(nf);return}}
+  {const nf=featNew();if(nf&&!$('title')){featIntro(nf);return}}/* 첫 화면이 떠 있으면 시작하기 뒤에 소개 */
   const body=$('tabbody');
   if(tab==='s'){
     /* 지도식 스테이지 화면: art/map_bg.webp 를 넣으면 배경이 그 그림으로 바뀜 (없으면 잔디) */
@@ -991,7 +991,7 @@ reset(cleared+1);fit();menu();
   const ready=()=>{const b=$('startBtn');if(!b||!b.disabled)return;b.disabled=false;b.textContent='시작하기';$('crawl').classList.add('done')};
   let n=0;const tick=setInterval(()=>{if(++n>60||imgLeft<=0){clearInterval(tick);ready()}},100);
   const last=meta.last||0;meta.last=Date.now();saveMeta();
-  $('startBtn').onclick=()=>{$('title').classList.add('out');setTimeout(()=>$('title').remove(),600);
+  $('startBtn').onclick=()=>{$('title').classList.add('out');setTimeout(()=>{$('title').remove();if(featNew())menu()},600);
     if(!cleared&&!storySeen('ch1_start'))setTimeout(()=>playStory('ch1_start',()=>{reset(1);hideCard()}),350);
     if(last&&Date.now()-last>3*864e5)setTimeout(()=>say('cat_sleep','오랜만이에요! 정원이 기다리고 있었어요',3500),700)}}
 requestAnimationFrame(loop);
