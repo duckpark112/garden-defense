@@ -210,8 +210,8 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 #title .tfg{position:absolute;inset:0;background:url(art/title.webp) 49% 100%/cover no-repeat}
 @media (min-aspect-ratio:3/5){#title .tfg{background-size:cover;background-position:49% 60%;-webkit-mask-image:none;mask-image:none}}
 #title .tfg::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 16% at 50% 24%,#fff6dc66,#fff6dc00 70%)}
-.tt{position:absolute;left:0;right:0;top:15%;margin:0;text-align:center;font:400 clamp(46px,14vw,72px)/1.05 "Donghwa","Dongdong",sans-serif;color:#fff8e4;paint-order:stroke fill;-webkit-text-stroke:9px #6b4423;text-shadow:0 5px 0 #6b4423,0 10px 18px #0006;letter-spacing:1px;animation:tin .9s cubic-bezier(.3,1.5,.5,1) both}
-.tt small{display:block;font-size:.55em;color:#ffb347;-webkit-text-stroke:7px #6b4423;margin-bottom:4px}
+.tt{position:absolute;left:0;right:0;top:15%;margin:0;text-align:center;font:400 clamp(46px,14vw,72px)/1.05 "Dongdong",sans-serif;color:#fff8e4;paint-order:stroke fill;-webkit-text-stroke:7px #6b4423;text-shadow:0 4px 0 #6b4423,0 8px 14px #0005;letter-spacing:1px;animation:tin .9s cubic-bezier(.3,1.5,.5,1) both}
+.tt small{display:block;font-size:.55em;color:#ffb347;-webkit-text-stroke:6px #6b4423;margin-bottom:4px}
 .tt span{display:block}
 @keyframes tin{from{transform:translateY(-30px) scale(.8);opacity:0}}
 #startBtn{position:absolute;left:50%;bottom:calc(7% + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:210px;height:64px;font:400 30px "Dongdong",sans-serif;color:#5a3a1c;background:linear-gradient(#fffaf0,#fde9bf);border:3.5px solid #6b4423;border-radius:999px;box-shadow:0 6px 0 #6b4423,0 12px 22px #0005;animation:bob 1.8s ease-in-out infinite}
@@ -255,12 +255,12 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .tt{top:12%;font-size:clamp(40px,12vw,64px)}
 .tt .big{font-size:1.45em;color:#ffcf5a;line-height:1;margin-top:2px;transform:rotate(-3deg)}
 .tt em{display:inline-block;margin-top:14px;font:400 clamp(15px,4.4vw,20px) "Dongdong",sans-serif;color:#5a3a1c;-webkit-text-stroke:0;text-shadow:none;background:#fff5dc;border:2.5px solid #6b4423;border-radius:999px;padding:5px 16px;box-shadow:0 3px 0 #6b4423}
-.tt b{display:inline-block;font-weight:400;transform:translateY(var(--y)) rotate(var(--r)) scale(var(--z));animation:hop 2.6s ease-in-out var(--d) infinite}
+.tt b{display:inline-block;font-weight:400;transform:translateY(var(--y)) rotate(calc(var(--r) * .5));animation:hop 2.6s ease-in-out var(--d) infinite}
 .tt b.sp{width:.25em;animation:none}
-@keyframes hop{0%,70%,100%{transform:translateY(var(--y)) rotate(var(--r)) scale(var(--z))}80%{transform:translateY(calc(var(--y) - 7px)) rotate(calc(var(--r) * -1)) scale(var(--z))}}
+@keyframes hop{0%,70%,100%{transform:translateY(var(--y)) rotate(calc(var(--r) * .5))}80%{transform:translateY(calc(var(--y) - 5px)) rotate(calc(var(--r) * -.5))}}
 .tt .big{transform:none;margin-top:8px}
 .tt em{font-family:"Dongdong",sans-serif;font-weight:700;font-size:clamp(18px,5.2vw,23px);transform:rotate(-1.5deg)}
-.tt b{margin:0 .03em}.tt .l1 b{margin:0 .05em}
+.tt b{margin:0 .02em}.tt .l1 b{margin:0 .02em}
 .tt em{letter-spacing:0;word-spacing:.1em}
 #stage:has(#ov:not([hidden])) #irow{visibility:hidden}
 /* 나의 텃밭 */
@@ -363,7 +363,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[521,1412],[396,1243],[312,1049],[204,881],[444,848],[591,676],[532,474],[292,457],[276,267],[516,237]]};let mapArtBad=0;
-const BUILD='12.10-zd';
+const BUILD='12.10-ze';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
