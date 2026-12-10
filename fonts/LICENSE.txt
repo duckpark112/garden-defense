@@ -1,0 +1,6 @@
+이 폴더의 글꼴은 게임에 쓰는 글자만 남겨(서브셋) 줄인 파일입니다.
+
+- dongdong.woff2 : 카페24 동동 (Cafe24 Dongdong), (c) 카페24(주), https://fonts.cafe24.com/
+- donghwa.woff2  : 나눔손글씨 동화또박 (Nanum DongHwaDdoBag), (c) NAVER Corp., https://hangeul.naver.com/
+두 글꼴 모두 SIL Open Font License 1.1 에 따라 사용합니다. 전문: https://openfontlicense.org/open-font-license-official-text/
+글꼴 파일 자체를 판매하지 않습니다.
