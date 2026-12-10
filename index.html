@@ -248,6 +248,17 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 나의 텃밭 */
 #farm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:linear-gradient(#cfe8a8,#9fcf78);padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);max-width:520px;margin:0 auto;color:#4a2f16}
 #farm[hidden]{display:none}
+#farm.hasbg{background:#afc42f}
+#farm .fland{display:contents}
+#farm.hasbg .fland{display:block;position:absolute;z-index:0;left:0;right:0;top:0;aspect-ratio:2/3;background:url(art/garden_bg.webp) top/100% auto no-repeat}
+#farm.hasbg .fhead,#farm.hasbg .fsay,#farm.hasbg .fbag,#farm.hasbg .fdev{position:relative;z-index:2}
+#farm.hasbg .fhead>b{flex:0 auto;margin:0 auto;background:#fff5dcd8;border:2px solid #7a4f2a;border-radius:999px;padding:0 16px}
+#farm.hasbg .fzone{position:absolute;left:6%;width:88%;top:29%;height:46%;flex:none;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+#farm.hasbg .fsay{margin-top:auto}
+#farm.hasbg .fdev{background:#fff5dcb0;border-radius:8px;padding:1px 6px;align-self:flex-start}
+#farm.hasbg .fplant.hasimg img{width:72px;height:72px}
+#farm.hasbg .fland::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:12%;background:linear-gradient(#afc42f00,#afc42f)}
+#farm.hasbg .fplant.hasimg::before{display:block;bottom:18px;width:66px;height:22px;background:radial-gradient(#3a1e0a70,#3a1e0a30 50%,transparent 72%)}
 .fhead{display:flex;align-items:center;gap:8px;padding:8px 0}
 .fhead b{flex:1;text-align:center;font:24px "Jua","Do Hyeon",sans-serif}
 .fhead button{background:#fff5dc;border:2px solid #7a4f2a;border-radius:999px;padding:6px 12px;font:15px "Do Hyeon",sans-serif;color:#5a3a1c;min-height:0}
@@ -333,7 +344,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 </div>
 <script>
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
-const BUILD='12.10-j';
+const BUILD='12.10-k';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -1039,10 +1050,11 @@ function openFarm(first){if(first)tut=1;
   if(!$('farm')){const d=document.createElement('div');d.id='farm';document.body.append(d)}
   const F=$('farm');F.hidden=false;
   F.innerHTML=`<div class="fhead"><button id="fback">← 돌아가기</button><b>나의 텃밭</b><span class="fsun">☀️ <b id="fsun">${meta.seeds}</b></span></div>
-  <div class="fzone" id="fzone"><span class="fzname">${ZONES[0].name}</span></div>
+  <div class="fland"><div class="fzone" id="fzone"><span class="fzname">${ZONES[0].name}</span></div></div>
   <div class="fsay">${charImg(tut?'leaf_fairy':'cactus_happy','fch')}<span id="fmsg"></span></div>
   <div class="fbag" id="fbag"></div>
   <label class="fdev"><input type="checkbox" id="fspd" ${farm.speed>1?'checked':''}> 테스트용 빠르게 (1시간 → 1분)</label>`;
+  {const im=new Image();im.onload=()=>F.classList.add('hasbg');im.src='art/garden_bg.webp'}/* 배경 그림 있으면 흙 땅 안에 심는 칸 */
   $('fback').onclick=()=>{F.hidden=true;clearInterval(farmT);menu('s')};
   $('fspd').onchange=e=>{farm.speed=e.target.checked?60:1;saveFarm();fmsg(e.target.checked?'이제부터 심는 작물은 60배 빨리 자라요 (테스트용)':'원래 속도로 돌아왔어요')};
   $('fzone').onclick=ev=>{if(ev.target.closest('.fplant'))return;const b=$('fzone').getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*100,y=(ev.clientY-b.top)/b.height*100;
