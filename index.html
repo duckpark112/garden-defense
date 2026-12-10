@@ -43,8 +43,8 @@ button:active{transform:scale(.96)}
 button:disabled{opacity:.42}
 .n{font:15px/1.1 "Do Hyeon",sans-serif}
 .c{font-size:12px;color:var(--acc)}
-.seed svg.el{width:22px;height:22px;padding:4px}.seed i{width:22px;height:22px;border-radius:50%;flex:none}
-#ctrl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-bottom:8px}
+
+#ctrl{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-bottom:8px}
 #go{background:var(--acc);color:#2a1a08}
 #go.idle{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 5px #f2a03d66}}
 #go .n{font-size:18px}#go .c{color:#5a3a10}
@@ -83,14 +83,47 @@ button:disabled{opacity:.42}
 #toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#f2a03d;color:#2a1a08;font:17px "Do Hyeon",sans-serif;padding:6px 14px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){#go.idle{animation:none}button:active{transform:none}#toast{transition:none}}
+/* ===== 손그림 카툰 UI: 크림색 둥근 판, 갈색 외곽선 ===== */
+body{background:radial-gradient(120% 80% at 50% 0%,#cfe8a8,#8fbf6a 60%,#5e8f48)}
+header{flex-direction:column;gap:5px;padding:8px 2px 4px}
+.hrow{display:flex;gap:6px;align-items:center}
+.pill{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;height:36px;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:999px;box-shadow:0 3px 0 #7a4f2a66;color:#5a3a1c;padding:0 10px;white-space:nowrap}
+.pill b{font:20px/1 "Do Hyeon",sans-serif;font-weight:400;color:#5a3a1c}.pill small{font-size:12px;color:#8a6a48}
+.pill.stg{flex:3;justify-content:flex-start}.pill.stg b{font-size:18px}.leaf{font-size:18px}
+.stars{margin-left:auto;color:#f5b82e;font-size:20px;letter-spacing:1px;-webkit-text-stroke:1px #7a4f2a}.stars span{color:#e5d7b8}
+.pill.round{flex:none;width:40px;height:40px;min-height:0;padding:0;font:15px/1 sans-serif;letter-spacing:-2px;color:#5a3a1c}
+#lives{color:#d2553f}#gold{color:#b5701a}
+.coin{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe58a,#f2b632 60%,#c98a12);border:1.5px solid #8a5a12;flex:none}
+canvas{box-shadow:0 0 0 4px #7a4f2a,0 0 0 8px #fff5dc,0 10px 24px #0005}
+#panel{background:#fff5dc;border:2.5px solid #7a4f2a;box-shadow:0 3px 0 #7a4f2a55;color:#5a3a1c}
+#info{color:#8a6a48}#info b{color:#5a3a1c}
+#items button{background:#f6e6bf;border:2px solid #b08a5a;color:#5a3a1c}
+#sell{background:#e9a35c;color:#3a2210;border:2px solid #7a4f2a}
+.seed{flex-direction:column;justify-content:flex-start;align-items:center;gap:1px;padding:4px 2px 5px;min-height:86px;background:#fdebc4;border:2.5px solid #7a4f2a;border-radius:16px;box-shadow:0 3px 0 #7a4f2a55;color:#5a3a1c}
+.seed .pic{position:relative;width:46px;height:46px;display:block}.seed .pic img{width:46px;height:46px;object-fit:contain;display:block}.seed .pic i{display:block;width:30px;height:30px;margin:8px;border-radius:50%}
+.seed .pic svg.el{position:absolute;left:-6px;top:-4px;width:18px;height:18px;padding:3px;border:1.5px solid #7a4f2a}
+.seed .pic em{position:absolute;right:-8px;top:-4px;font:12px "Do Hyeon",sans-serif;font-style:normal;background:#5a3a1c;color:#ffd75e;border-radius:8px;padding:0 4px}
+.seed .lk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px}
+.seed .nm{font:13px/1.1 "Do Hyeon",sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seed .pr{display:flex;align-items:center;gap:3px;font:14px/1 "Do Hyeon",sans-serif;color:#8a5a12;background:#fff8e6;border:1.5px solid #c9a46a;border-radius:999px;padding:2px 7px 2px 3px}
+.seed .pr .coin{width:13px;height:13px}
+.seed.lock{opacity:1;background:#e8dcc0}.seed.lock .pic img{filter:grayscale(1) brightness(.85);opacity:.6}.seed.lock .pr{font-size:11px;padding:2px 6px;color:#8a7a60}
+.seed.poor{opacity:.55}.seed.arm{box-shadow:0 0 0 3px #f2a03d,0 3px 0 #7a4f2a55}
+#ctrl button{border:2.5px solid #7a4f2a;box-shadow:0 3px 0 #7a4f2a66;border-radius:999px}
+#go{background:#f6a93b;color:#3a2210}#go .c{color:#6a4010}
+#spd{background:#fff5dc;color:#5a3a1c}
+.seed .pr{flex-direction:row}
+.seed{min-height:0;padding:3px 2px 4px}
+.seed .pic,.seed .pic img{width:40px;height:40px}
+#irow{height:auto;min-height:32px}
+#info{font-size:13px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="stat"><small>생명</small><b id="lives">20</b></div>
-    <div class="stat"><small>코인</small><b id="gold">150</b></div>
-    <div class="stat"><small id="stg">웨이브</small><b id="wave">0/20</b></div>
+    <div class="hrow"><div class="pill stg"><span class="leaf">🌱</span><b id="stg">스테이지 1</b><span id="stars" class="stars">★★★</span></div><button id="pause" class="pill round" aria-label="일시정지">❚❚</button></div>
+    <div class="hrow"><div class="pill"><small>생명</small><b id="lives">20</b></div><div class="pill"><span class="coin"></span><b id="gold">150</b></div><div class="pill"><small>웨이브</small><b id="wave">0/20</b></div></div>
   </header>
   <div id="stage">
     <canvas id="cv"></canvas>
@@ -101,7 +134,6 @@ button:disabled{opacity:.42}
   <div id="ctrl">
     <button id="go"><span class="n">다음 웨이브</span><span class="c" id="goSub">시작!</span></button>
     <button id="spd"><span class="n">1배속</span></button>
-    <button id="pause"><span class="n">일시정지</span></button>
   </div>
 </div>
 <script>
@@ -584,7 +616,7 @@ function panel(){
   if(key!==pkey){pkey=key;box.innerHTML='';const ib=$('items');ib.innerHTML='';
     for(const k in ITEMS){const n=meta.items[k]||0,b=btn(ITEMS[k].i+n,S.item===k?'on':'',()=>{if(S.state!=='play')return;if(k==='water'){useItem('water');return}S.item=S.item===k?null:k;S.arm=null;S.sel=null;pkey='';dirty=true;if(S.item)toast(ITEMS[k].i+' '+ITEMS[k].txt)});b.disabled=!n||k==='water'&&S.boost>S.t;ib.append(b)}
     {
-      for(const k of ORDER){const d=T[k],b=btn(`${d.el?elSvg(d.el):`<i style="background:${d.col}"></i>`}<span><span class="n">${d.name}</span><span class="c">${open(k)?d.cost+' · ★'+star(k):'🔒 '+(UNLOCK.indexOf(k)+1)+'스테이지'}</span></span>`,'seed');b.dataset.k=k;
+      for(const k of ORDER){const d=T[k],b=btn(`<span class="pic"><img src="art/${k}_1.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{style:'background:${d.col}'}))">${d.el?elSvg(d.el):''}${open(k)&&star(k)>1?`<em>★${star(k)}</em>`:''}${open(k)?'':'<span class="lk">🔒</span>'}</span><span class="nm">${d.name}</span><span class="pr">${open(k)?`<span class="coin"></span>${d.cost}`:(UNLOCK.indexOf(k)+1)+'스테이지'}</span>`,'seed');b.dataset.k=k;
         b.onpointerdown=ev=>{if(S.state!=='play')return;if(!open(k)){toast(`${d.name}은(는) 스테이지 ${UNLOCK.indexOf(k)+1}을 처음 깨면 열려요`);return}ev.preventDefault();drag={type:k,from:null,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};S.sel=null};
         box.append(b)}
     }
@@ -602,7 +634,8 @@ function panel(){
 function preview(w){const c={};for(const s of makeWave(w))c[s.t]=(c[s.t]||0)+1;return Object.entries(c).map(([k,n])=>elSvg(weakOf(k))+E[k].name+' '+n).join(' ')}
 let last={};
 function hud(){
-  const v={lives:S.lives,gold:S.gold,wave:S.won?S.wave:S.wave+'/'+LAST};
+  const rt=S.lives>=20?3:S.lives>=12?2:1,v={lives:S.lives,gold:S.gold,wave:S.won?S.wave:S.wave+'/'+LAST};
+  if(last.rt!==rt){$('stars').innerHTML='★'.repeat(rt)+'<span>'+'★'.repeat(3-rt)+'</span>';last.rt=rt}
   for(const k in v)if(last[k]!==v[k]){$(k).textContent=v[k];last[k]=v[k]}
   const last20=!S.won&&S.wave>=LAST,g=last20?'마지막 웨이브예요':(S.q.length||S.en.length)?'미리 부르면 +10':S.wave?'준비되면 눌러요':'시작!';$('go').disabled=last20;if(last.go!==g)$('goSub').textContent=last.go=g;
   $('go').classList.toggle('idle',!last20&&S.state==='play'&&!S.q.length&&!S.en.length);
@@ -638,6 +671,8 @@ function menu(tab){
       h+=`<div class="nlab ${side}" style="left:${x/3}%;top:${y/H*100}%"><b>스테이지 ${st} ${ru.i}</b><span>${ru.n}</span>${LAYOUT_TXT[stageLayout(st)+1]?`<span class="pv">${LAYOUT_TXT[stageLayout(st)+1]}</span>`:''}${done?`<span class="rt">${'⭐'.repeat(rt)}${bw>LAST?' · 최고 '+bw:''}</span>`:''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
     body.innerHTML=h+'</div>'+`<details class="help"><summary>게임 방법</summary><ul><li>아래 식물을 꾹 눌러 풀밭으로 끌어다 놓으면 심어져요</li><li>같은 식물, 같은 단계끼리 끌어다 겹치면 합체해서 커져요. 3단계부터 속성 효과(물 느려짐·불 화상·바람 밀어내기·번개 튐)가 붙고, 4단계 거대 식물은 몇 번 공격할 때마다 필살기를 써요 (노란 게이지)</li><li>심은 식물을 빈 칸으로 끌면 옮겨지고, 합칠 수 없는 식물 위로 끌면 서로 자리를 바꿔요. 누르면 팔 수 있어요</li><li>스테이지를 깨면 씨앗을 얻어요. 식물 강화 탭에서 씨앗으로 1~5성까지 미리 키워요</li><li>처음엔 식물 3종으로 시작해요. 스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요</li><li>패널 오른쪽 위 아이템: 💧 물뿌리개(누르면 10초 공격 속도 2배), 🌱 비료(누르고 식물 선택, 1단계 업), 🍯 끈끈이(누르고 길 선택). 스테이지를 깨면 하나씩 받고, 식물 강화 탭에서 씨앗으로 살 수 있어요</li><li>식물마다 속성(물·바람·불·번개)이 있고, 벌레 머리 위엔 약점 속성이 보여요. 약점을 맞히면 피해가 1.75배예요. 벌레 약점은 스테이지마다 바뀌고, 벌레 둘레 색으로도 보여요 (아래 표는 스테이지 ${S.stage} 기준)</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
     body.querySelectorAll('.node').forEach(b=>b.onclick=()=>{reset(+b.dataset.s);hideCard()});
+    const rb=btn('기록 초기화 (처음부터)','',()=>showCard('기록을 모두 지울까요?','클리어한 스테이지, 씨앗, 별 강화, 아이템, 최고 기록이 전부 지워지고 1스테이지부터 다시 시작해요. 되돌릴 수 없어요.',[['취소',()=>menu()],['모두 지우고 처음부터',()=>{['garden-meta','garden-cleared'].forEach(k=>localStorage.removeItem(k));location.reload()}]]));
+    rb.style.cssText='width:100%;margin-top:14px;font-size:13px;opacity:.75';body.append(rb);
     setTimeout(()=>{const c=body.querySelector('.node.cur')||[...body.querySelectorAll('.node.done')].pop();if(c)c.scrollIntoView({block:'center'})},0);
     return;
   }else{
