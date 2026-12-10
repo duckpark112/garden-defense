@@ -191,7 +191,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .node.stump b{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%) scaleY(.95);font:18px/1 "Jua",sans-serif;letter-spacing:-.3px;color:#4a230f;text-shadow:0 1.5px 0 #fff0cc,0 -1px 0 #8a5a2e,0 0 4px #ffe8b8;white-space:nowrap}
 .node.stump .sst{position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);display:flex;gap:1px;align-items:flex-end}
 .node.stump .sst i{width:16px;height:16px;font-size:0;background:url(art/star_off.webp) center/contain no-repeat}.node.stump .sst i:nth-child(2){width:18px;height:18px;margin-bottom:1px}.node.stump .sst i.on{background-image:url(art/star_on.webp)}
-.wmap.art .node.stump.lock{filter:grayscale(.7) brightness(.75) drop-shadow(0 3px 2px #0007)}.node.stump .lk{position:absolute;right:-2px;top:-6px;font-style:normal;font-size:18px}
+.wmap.art .node.stump.lock{background-image:url(art/stone_lock.webp);width:80px;height:65px;margin:-53px 0 0 -40px;opacity:1}.node.stump.lock b{top:55%;font-size:15px;color:#3d3a38;text-shadow:0 1px 0 #ddd6d0}.node.stump.lock .sst{display:none}.node.stump .lk{position:absolute;right:-2px;top:-6px;font-style:normal;font-size:18px}
 .wmap.art .node.stump.cur{animation:sbob 1.1s ease-in-out infinite;background-image:url(art/stone_cur.webp);width:92px;height:70px;margin:-56px 0 0 -46px;filter:drop-shadow(0 3px 2px #0006)}.node.stump.cur b{top:41%;font-size:19px}.node.stump.cur .sst{display:none}
 @keyframes sbob{50%{translate:0 -4px}}
 .wmap.art .nlab{transform:translate(46px,-50%)}.wmap.art .nlab.l{transform:translate(calc(-100% - 46px),-50%)}
@@ -362,7 +362,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[506,1324],[360,1176],[240,1033],[232,862],[452,848],[588,708],[567,497],[348,467],[229,324],[420,251]]};let mapArtBad=0;
-const BUILD='12.10-y';
+const BUILD='12.10-z';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -981,7 +981,7 @@ function menu(tab){
     for(let i=0;i<n;i++){const st=i+1,[x,y]=P[i],ru=RULES[sdef(i+1).w],done=st<=cleared,cur=st===cleared+1,lock=st>cleared+1,rt=(meta.rate||{})[st]||0,bw=(meta.best||{})[st];
       const nk=unlockAt(st),side=x>150?'l':'r',nb=stageBugs(st);
       const sts=[1,2,3].map(k=>`<i class="${k<=rt?'on':''}">★</i>`).join('');
-      if(ma)h+=`<button class="node stump ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${chName(st)}</b><span class="sst">${sts}</span>${lock?'<i class="lk">🔒</i>':''}</button>`;/* 그루터기 발판: art/stump.webp */
+      if(ma)h+=`<button class="node stump ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${chName(st)}</b><span class="sst">${sts}</span></button>`;/* 그루터기 발판: art/stump.webp */
       else h+=`<button class="node ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${lock?'🔒':st}</b></button>`;
       if(done&&!ma)h+=`<span class="nst" style="left:${x/3}%;top:${y/H*100}%">${[1,2,3].map(k=>`<i class="${k<=rt?'on':''}">★</i>`).join('')}</span>`;/* 발판 위 별 3칸 */
       h+=`<div class="nlab ${side}${ma&&!cur?' hid':''}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%;max-width:calc(${side==='r'?100-x/3:x/3}% - 48px)"><b>${chName(st)} ${ru.i} ${ru.n}</b>${layTxt(st)?`<span class="pv">${layTxt(st)}</span>`:''}${limTxt(sdef(st).lim)?`<span class="lim">⚠️ ${limTxt(sdef(st).lim)}</span>`:''}<span class="ms">${(meta.mis||{})[st]?'✅':'🎯'} ${misTxt(sdef(st).mis)}</span>${done&&bw>LAST?`<span class="rt">끝없이 최고 ${bw}</span>`:''}${ma?'<span class="go">발판을 한 번 더 누르면 시작!</span>':''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
