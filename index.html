@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="내 텃밭">
 <meta name="application-name" content="내 텃밭">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#6b9a4a">
+<meta name="theme-color" content="#7fb05c">
 <meta name="claude:search" content="내 텃밭에서 나가! 꼬마 식물들의 정원 수호 작전. 휴대폰 세로 화면용 타워 디펜스 게임. 정원에 화분 식물을 끌어다 심고, 같은 식물끼리 겹쳐 합체시키면 더 커지고 강해진다. 애벌레부터 사슴벌레, 말벌, 두더지 대장까지 점점 강해지는 벌레를 막으며 스테이지를 하나씩 깨 나간다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&family=Jua&family=Gaegu:wght@700&display=swap" rel="stylesheet">
@@ -23,8 +23,9 @@
    LAYOUT: 위 상태바, 가운데 게임판, 아래 모종 상자(끌어다 심기)와 조작 버튼 */
 :root{color-scheme:dark;--bg:#1d2f24;--wood:#2b4232;--ink:#f4ead2;--dim:#b9c4a8;--acc:#f2a03d}
 *{box-sizing:border-box;min-width:0}
+#topcap{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#7fb05c;z-index:40;pointer-events:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Gowun Dodum",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-#app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 8px env(safe-area-inset-bottom);box-sizing:border-box}
 header{display:flex;gap:6px;padding:8px 2px 6px}
 .stat{flex:1;background:var(--wood);border-radius:12px;padding:4px 8px;display:flex;flex-direction:column;align-items:center}
 .stat small{font-size:12px;color:var(--dim)}
@@ -294,6 +295,8 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 </style>
 </head>
 <body>
+<!-- 아이폰 사파리(iOS 26)는 화면 맨 위 상태줄 아래 내용을 뿌옇게 흐리는 효과가 있어요. 맨 위에 단색 고정 띠를 두면 그 색으로 칠하고 흐림을 멈춰요 -->
+<div id="topcap"></div>
 <div id="title"><div class="tfg"></div><div class="petals"><i style="left:30%;animation-duration:10.6s,2.7s;animation-delay:-11.0s,0s;--s:0.88"></i><i style="left:74%;animation-duration:7.4s,2.5s;animation-delay:-10.0s,0s;--s:0.76"></i><i style="left:29%;animation-duration:8.2s,3.6s;animation-delay:-6.5s,0s;--s:0.93"></i><i style="left:50%;animation-duration:10.8s,2.7s;animation-delay:-7.6s,0s;--s:1.12"></i><i style="left:66%;animation-duration:9.3s,2.5s;animation-delay:-9.3s,0s;--s:0.70"></i><i style="left:75%;animation-duration:7.3s,3.7s;animation-delay:-9.9s,0s;--s:0.76"></i><i style="left:76%;animation-duration:11.3s,3.8s;animation-delay:-8.6s,0s;--s:1.15"></i><i style="left:50%;animation-duration:11.4s,3.4s;animation-delay:-11.6s,0s;--s:0.68"></i><i style="left:46%;animation-duration:7.6s,2.7s;animation-delay:-2.6s,0s;--s:1.18"></i><i style="left:55%;animation-duration:11.7s,3.8s;animation-delay:-5.1s,0s;--s:1.10"></i><i style="left:73%;animation-duration:9.1s,3.4s;animation-delay:-7.0s,0s;--s:1.14"></i><i style="left:87%;animation-duration:12.5s,2.5s;animation-delay:-3.4s,0s;--s:0.96"></i><i style="left:89%;animation-duration:8.0s,3.8s;animation-delay:-11.6s,0s;--s:1.14"></i><i style="left:72%;animation-duration:7.6s,3.5s;animation-delay:-7.6s,0s;--s:1.19"></i><i style="left:34%;animation-duration:8.7s,2.6s;animation-delay:-10.2s,0s;--s:1.19"></i><i style="left:11%;animation-duration:9.1s,2.6s;animation-delay:-10.8s,0s;--s:0.61"></i></div><h1 class="tt"><span class="l1"><b style="--r:-10deg;--y:2px;--z:1;--d:0.00s">내</b><b class="sp"> </b><b style="--r:-6deg;--y:3px;--z:0.96;--d:0.16s">텃</b><b style="--r:8deg;--y:-3px;--z:1.06;--d:0.24s">밭</b><b style="--r:-10deg;--y:1px;--z:1;--d:0.32s">에</b><b style="--r:6deg;--y:-2px;--z:0.95;--d:0.40s">서</b></span><span class="big"><b style="--r:-11deg;--y:0px;--z:1;--d:0.50s">나</b><b style="--r:10deg;--y:-6px;--z:1.08;--d:0.60s">가</b><b style="--r:19deg;--y:2px;--z:1.15;--d:0.70s">!</b></span><em>꼬마 식물들의 정원 수호 작전</em></h1><button id="startBtn" disabled>불러오는 중…</button><img id="crawl" src="art/char_cat_walk.webp" alt=""></div>
 <div id="app">
   <header>
