@@ -290,7 +290,13 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .sbox{position:relative;background:#fff8e6;border:3px solid #6b4423;border-radius:18px;padding:14px 16px 16px;box-shadow:0 5px 0 #6b4423;min-height:96px;animation:sbx .25s}
 @keyframes sbx{from{transform:translateY(10px);opacity:.3}}
 .sbox .spic{position:absolute;bottom:calc(100% - 14px);width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 4px 4px #0005)}
-.sbox.l .spic{left:6px}.sbox.r .spic{right:6px}
+.sbox.l .spic{left:6px}
+.sstage{position:relative;height:min(38vh,320px);margin-bottom:92px;pointer-events:none}
+.sk{position:absolute;bottom:0;height:100%;max-width:56%;object-fit:contain;object-position:bottom;filter:brightness(.72) saturate(.75) drop-shadow(0 4px 4px #0004);transition:.25s}
+.sk.sis{left:0}.sk.bro{right:0;transform:scaleX(-1)}
+.sk.leaf_fairy{left:28%;width:44%;bottom:35%;height:60%;opacity:1;filter:drop-shadow(0 4px 6px #0004);animation:cbob 2s ease-in-out infinite}
+.sk.on{filter:drop-shadow(0 4px 6px #0005)}
+.sk.sis.on{transform:scale(1.04);transform-origin:bottom}.sk.bro.on{transform:scaleX(-1) scale(1.04);transform-origin:bottom}.sbox.r .spic{right:6px}
 .sbox b{display:inline-block;font:17px "Jua",sans-serif;background:#ffcf5a;border:2px solid #6b4423;border-radius:999px;padding:0 10px;margin-bottom:6px}
 .sbox.r b{float:right}
 .sbox p{clear:both;margin:0;font:17px/1.5 "Gowun Dodum",sans-serif;color:#3a2414}
@@ -320,7 +326,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 </div>
 <script>
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
-const BUILD='12.10-b';
+const BUILD='12.10-c';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -967,7 +973,8 @@ const storySeen=id=>!!(meta.story||{})[id];
 function playStory(id,done){const st=STORY[id];(meta.story=meta.story||{})[id]=1;saveMeta();
   let i=0;const d=document.createElement('div');d.id='story';d.style.backgroundImage=`url(art/${st.bg})`;document.body.append(d);
   const show=()=>{if(i>=st.lines.length){d.remove();done&&done();return}const[w,t]=st.lines[i];
-    d.innerHTML=`<div class="stt">${st.title}</div><button class="sskip">건너뛰기 ▸▸</button><div class="sbox ${w==='sis'?'l':'r'}">${charImg(w,'spic')}<b>${WHO[w]||w}</b><p>${t}</p><i>▼</i></div>`;
+    const kid=k=>`<img class="sk ${k}${w===k?' on':''}" src="${charSrc(k)}" alt="">`;/* 이야기 장면: 남매 전신(+요정), 말하는 사람만 또렷하게 */
+    d.innerHTML=`<div class="stt">${st.title}</div><button class="sskip">건너뛰기 ▸▸</button><div class="sstage">${kid('sis')}${kid('bro')}${w==='leaf_fairy'?kid('leaf_fairy'):''}</div><div class="sbox ${w==='sis'?'l':'r'}">${w==='sis'||w==='bro'?`<img class="spic" src="${charSrc(w+'_face')}" alt="">`:charImg(w,'spic')}<b>${WHO[w]||w}</b><p>${t}</p><i>▼</i></div>`;
     d.querySelector('.sskip').onclick=e=>{e.stopPropagation();i=st.lines.length;show()}};
   d.onclick=()=>{i++;show()};show()}
 /* ===================== 첫 전투 가이드 (1-1, 처음 한 번) ===================== */
