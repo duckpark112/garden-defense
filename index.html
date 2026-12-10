@@ -96,6 +96,9 @@ button:disabled{opacity:.42}
 .wmap{position:relative;width:100%;margin:6px 0 10px;border-radius:14px;overflow:hidden;background:url(art/map_bg.webp) center/cover,url(art/grass.webp) 0 0/120px,#7bb661}
 .wmap svg{position:absolute;inset:0;width:100%;height:100%}
 .node{position:absolute;width:58px;height:58px;min-height:0;margin:-29px 0 0 -29px;border-radius:50%;font:24px "Do Hyeon",sans-serif;box-shadow:0 4px 0 #0005,0 0 0 4px #fff8;z-index:2}
+.nst{position:absolute;transform:translate(-50%,-50px);display:flex;gap:1px;z-index:3;pointer-events:none}
+.nst i{font:normal 17px/1 sans-serif;color:#fff5dcaa;-webkit-text-stroke:1.5px #7a5a2a;text-shadow:none}.nst i:nth-child(2){transform:translateY(-4px);font-size:20px}
+.nst i.on{color:#ffd23f;-webkit-text-stroke:1.5px #a8661a;filter:drop-shadow(0 1px 0 #7a4a10)}
 .node.done{background:#4d9a5a}.node.cur{background:var(--acc);color:#3a2210;animation:pulse 1.2s infinite}.node.lock{background:#5d6b60;opacity:1}
 @keyframes pulse{50%{box-shadow:0 4px 0 #0005,0 0 0 10px #f2a03d55}}
 .nlab{position:absolute;transform:translate(42px,-50%);display:flex;flex-direction:column;align-items:flex-start;background:#1e2f22d9;border-radius:10px;padding:5px 8px;font-size:12px;color:var(--dim);max-width:44%;z-index:1;text-align:left}
@@ -343,7 +346,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 </div>
 <script>
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
-const BUILD='12.10-r';
+const BUILD='12.10-s';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -961,7 +964,8 @@ function menu(tab){
     for(let i=0;i<n;i++){const st=i+1,[x,y]=P[i],ru=RULES[sdef(i+1).w],done=st<=cleared,cur=st===cleared+1,lock=st>cleared+1,rt=(meta.rate||{})[st]||0,bw=(meta.best||{})[st];
       const nk=unlockAt(st),side=x>150?'l':'r',nb=stageBugs(st);
       h+=`<button class="node ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${lock?'🔒':st}</b></button>`;
-      h+=`<div class="nlab ${side}" style="left:${x/3}%;top:${y/H*100}%;max-width:calc(${side==='r'?100-x/3:x/3}% - 48px)"><b>${chName(st)} ${ru.i} ${ru.n}</b>${layTxt(st)?`<span class="pv">${layTxt(st)}</span>`:''}${limTxt(sdef(st).lim)?`<span class="lim">⚠️ ${limTxt(sdef(st).lim)}</span>`:''}<span class="ms">${(meta.mis||{})[st]?'✅':'🎯'} ${misTxt(sdef(st).mis)}</span>${done?`<span class="rt">${'⭐'.repeat(rt)}${bw>LAST?' · 최고 '+bw:''}</span>`:''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
+      if(done)h+=`<span class="nst" style="left:${x/3}%;top:${y/H*100}%">${[1,2,3].map(k=>`<i class="${k<=rt?'on':''}">★</i>`).join('')}</span>`;/* 발판 위 별 3칸 */
+      h+=`<div class="nlab ${side}" style="left:${x/3}%;top:${y/H*100}%;max-width:calc(${side==='r'?100-x/3:x/3}% - 48px)"><b>${chName(st)} ${ru.i} ${ru.n}</b>${layTxt(st)?`<span class="pv">${layTxt(st)}</span>`:''}${limTxt(sdef(st).lim)?`<span class="lim">⚠️ ${limTxt(sdef(st).lim)}</span>`:''}<span class="ms">${(meta.mis||{})[st]?'✅':'🎯'} ${misTxt(sdef(st).mis)}</span>${done&&bw>LAST?`<span class="rt">끝없이 최고 ${bw}</span>`:''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
     body.innerHTML=h+'</div>'+`<details class="help"><summary><img class="hch" src="art/char_cat_stand.webp" alt="">게임 방법 <small>(눌러서 자세히)</small></summary><ul><li data-more="식물 카드를 풀밭으로 끌어다 놓으면 그 자리에 심어져요.<br>카드를 톡 누르면 알아서 심어져요.<br>같은 식물 1단계 옆자리를 먼저, 없으면 길 가까운 곳을 골라요. 연타하면 계속 심어져요.">카드를 끌거나 톡! 누르면 심어요</li><li data-more="같은 식물, 같은 단계끼리 겹치면 합체해서 커져요.<br>3단계: 속성 효과 (물 느려짐 · 불 화상 · 바람 밀기 · 번개 튐)<br>4단계: 거대 식물, 노란 게이지가 차면 필살기">같은 식물끼리 겹치면 합체!</li><li data-more="심은 식물을 빈 칸으로 끌면 옮겨져요.<br>다른 식물 위로 끌면 자리를 바꿔요.<br>누르면 팔 수 있어요.">끌면 옮기고, 누르면 팔아요</li><li data-more="스테이지를 깨면 햇살을 얻어요.<br>식물 강화 탭에서 햇살로 별을 올려 미리 키워요.">깨면 햇살! 강화 탭에서 키워요</li><li data-more="처음엔 식물 3종으로 시작해요.<br>스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요.">깰 때마다 새 식물·벌레 등장</li><li data-more="💧 물뿌리개: 누르면 10초 동안 공격 속도 2배<br>🌱 비료: 누르고 식물 선택, 1단계 업<br>🍯 끈끈이: 누르고 길 선택, 벌레 6마리를 2초 붙잡기<br>깰 때마다 하나씩 받고, 강화 탭에서 살 수 있어요.">💧빨리 쏘기 🌱레벨업 🍯붙잡기</li><li data-more="식물마다 속성(물·바람·불·번개)이 있어요.<br>벌레 머리 위 아이콘과 둘레 색이 약점이에요.<br>약점을 맞히면 피해 1.75배. 약점은 스테이지마다 바뀌어요.">약점 색을 맞히면 1.75배!</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
     body.querySelectorAll('.node').forEach(b=>b.onclick=()=>{reset(+b.dataset.s);hideCard()});
     body.insertAdjacentHTML('beforeend',`<p class="ver" id="ver">버전 ${BUILD}${localStorage.getItem(DEVBAK)?' · 🔧 개발자 모드':''}</p>`);
