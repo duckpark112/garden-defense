@@ -191,8 +191,8 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .node.stump b{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%) scaleY(.95);font:18px/1 "Jua",sans-serif;letter-spacing:-.3px;color:#4a230f;text-shadow:0 1.5px 0 #fff0cc,0 -1px 0 #8a5a2e,0 0 4px #ffe8b8;white-space:nowrap}
 .node.stump .sst{position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);display:flex;gap:1px;align-items:flex-end}
 .node.stump .sst i{width:16px;height:16px;font-size:0;background:url(art/star_off.webp) center/contain no-repeat}.node.stump .sst i:nth-child(2){width:18px;height:18px;margin-bottom:1px}.node.stump .sst i.on{background-image:url(art/star_on.webp)}
-.wmap.art .node.stump.lock{background-image:url(art/stone_lock.webp);width:80px;height:65px;margin:-53px 0 0 -40px;opacity:1}.node.stump.lock b{top:55%;font-size:15px;color:#3d3a38;text-shadow:0 1px 0 #ddd6d0}.node.stump.lock .sst{display:none}.node.stump .lk{position:absolute;right:-2px;top:-6px;font-style:normal;font-size:18px}
-.wmap.art .node.stump.cur{animation:sbob 1.1s ease-in-out infinite;background-image:url(art/stone_cur.webp);width:92px;height:70px;margin:-56px 0 0 -46px;filter:drop-shadow(0 3px 2px #0006)}.node.stump.cur b{top:41%;font-size:19px}.node.stump.cur .sst{display:none}
+.wmap.art .node.stump.lock{background-image:url(art/stone_lock.webp);width:80px;height:65px;margin:-53px 0 0 -40px;opacity:1}.node.stump.lock b{top:55%;color:#3d3a38;text-shadow:0 1px 0 #ddd6d0}.node.stump.lock .sst{display:none}.node.stump .lk{position:absolute;right:-2px;top:-6px;font-style:normal;font-size:18px}
+.wmap.art .node.stump.cur{animation:sbob 1.1s ease-in-out infinite;background-image:url(art/stone_cur.webp);width:92px;height:70px;margin:-56px 0 0 -46px;filter:drop-shadow(0 3px 2px #0006)}.node.stump.cur b{top:41%}.node.stump.cur .sst{display:none}
 @keyframes sbob{50%{translate:0 -4px}}
 .wmap.art .nlab{transform:translate(46px,-50%)}.wmap.art .nlab.l{transform:translate(calc(-100% - 46px),-50%)}
 .wmap.art .nlab{z-index:4;transform:translate(32px,-50%)}.wmap.art .nlab.l{transform:translate(calc(-100% - 32px),-50%)}.nlab .go{color:#ffd23f;font-size:11px}
@@ -362,7 +362,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[506,1324],[360,1176],[240,1033],[232,862],[452,848],[588,708],[567,497],[348,467],[229,324],[420,251]]};let mapArtBad=0;
-const BUILD='12.10-za';
+const BUILD='12.10-zb';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
