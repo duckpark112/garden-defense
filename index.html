@@ -117,22 +117,56 @@ canvas{box-shadow:0 0 0 4px #7a4f2a,0 0 0 8px #fff5dc,0 10px 24px #0005}
 .seed .pic,.seed .pic img{width:40px;height:40px}
 #irow{height:auto;min-height:32px}
 #info{font-size:13px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* 판 크게 (12/10) */
+#app{padding-left:4px;padding-right:4px}
+header{padding:6px 0 2px}
+.hrow{gap:4px}
+.pill{height:32px;padding:0 6px;gap:3px;border-width:2px;box-shadow:0 2px 0 #7a4f2a66}
+.pill b{font-size:17px}.pill small{font-size:10px}
+.pill.stg{flex:1.3;justify-content:center;gap:4px}.pill.stg b{font-size:16px}
+.stars{font-size:11px;letter-spacing:-1px}
+.pill.round{width:32px;height:32px;font-size:12px}
+.pill .coin{width:14px;height:14px}
+canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
+#stage{align-items:flex-start;padding-top:6px;box-sizing:border-box}
+#irow{position:absolute;margin:0;height:auto;min-height:0;display:flex;gap:6px;align-items:flex-end;pointer-events:none;z-index:2}
+#info{flex:1;font-size:12px;line-height:1.3;color:#5a3a1c;background:#fff5dce0;border:1.5px solid #b08a5a;border-radius:10px;padding:3px 8px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#info:empty{display:none}
+#sell{pointer-events:auto;min-height:40px;padding:0 10px}
+#panel{margin:6px 0 4px;padding:5px 4px;border-width:2px;border-radius:14px}
+#btns.row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+#btns.row::-webkit-scrollbar{display:none}
+.seed{flex:1 0 42px;min-width:42px;padding:2px 1px 3px;border-width:2px;border-radius:12px}
+.seed .pic,.seed .pic img{width:36px;height:36px}
+.seed .pic svg.el{width:15px;height:15px;padding:2px;left:-5px;top:-3px}
+.seed .pic em{font-size:10px;right:-6px}
+.seed .lk{font-size:18px}
+.seed .pr{font-size:12px;padding:1px 5px 1px 2px;gap:2px}.seed .pr .coin{width:11px;height:11px}
+.seed.lock .pr{font-size:9px;padding:1px 3px;letter-spacing:-.5px;white-space:nowrap}
+#sell .c{color:#3a2210}
+#ctrl{display:flex;gap:5px;margin-bottom:6px;align-items:stretch}
+#ctrl #go{flex:1;min-height:46px}
+#gold{font-size:clamp(13px,4.2vw,17px)!important}
+#ctrl #spd{flex:none;width:64px;min-height:46px;padding:0}
+#ctrl #go .n{font-size:16px}#ctrl #go .c{font-size:11px}
+#items{display:flex;gap:3px}
+#items button{min-height:46px;padding:0 5px;font-size:13px;border-radius:12px;border-width:1.5px}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><div class="pill stg"><span class="leaf">🌱</span><b id="stg">스테이지 1</b><span id="stars" class="stars">★★★</span></div><button id="pause" class="pill round" aria-label="일시정지">❚❚</button></div>
-    <div class="hrow"><div class="pill"><small>생명</small><b id="lives">20</b></div><div class="pill"><span class="coin"></span><b id="gold">150</b></div><div class="pill"><small>웨이브</small><b id="wave">0/20</b></div></div>
+    <div class="hrow"><div class="pill stg"><b id="stg">1 ☀️</b><span id="stars" class="stars">★★★</span></div><div class="pill"><small>생명</small><b id="lives">20</b></div><div class="pill"><span class="coin"></span><b id="gold">150</b></div><div class="pill"><small>🚩</small><b id="wave">0/20</b></div><button id="pause" class="pill round" aria-label="일시정지">❚❚</button></div>
   </header>
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="toast"></div>
+    <div id="irow"><div id="info"></div><button id="sell" hidden></button></div>
     <div id="ov"><div class="card" id="card"></div></div>
   </div>
-  <div id="panel"><div id="irow"><div id="info"></div><button id="sell" hidden></button><span id="items"></span></div><div id="btns" class="row"></div></div>
+  <div id="panel"><div id="btns" class="row"></div></div>
   <div id="ctrl">
-    <button id="go"><span class="n">다음 웨이브</span><span class="c" id="goSub">시작!</span></button>
+    <span id="items"></span><button id="go"><span class="n">다음 웨이브</span><span class="c" id="goSub">시작!</span></button>
     <button id="spd"><span class="n">1배속</span></button>
   </div>
 </div>
@@ -305,13 +339,14 @@ const pat=(k,tiles)=>PAT[k]||(PAT[k]=(()=>{const p=cx.createPattern(IMG[k],'repe
 function reset(stage){
   S={stage,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,item:null,glues:[],boost:0,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
   loadMap(stageLayout(stage),stageBg(stage),STAGE_FIT[stage]);S.rr=0;S.gold+=80*ROUTES.filter(r=>!r.burrow).length-80;dirty=true;pkey='';drag=null;
-  $('spd').firstChild.textContent='1배속';$('stg').textContent='스테이지 '+stage+' '+rule().i;
+  $('spd').firstChild.textContent='1배속';$('stg').textContent=stage+' '+rule().i;$('stg').parentNode.title='스테이지 '+stage;
 }
 
 function fit(){
-  const st=$('stage');tile=Math.floor(Math.min(st.clientWidth/COLS,st.clientHeight/ROWS));
+  const st=$('stage');tile=Math.floor(Math.min((st.clientWidth-12)/COLS,(st.clientHeight-12)/ROWS));
   dpr=window.devicePixelRatio||1;cv.width=tile*COLS*dpr;cv.height=tile*ROWS*dpr;
   cv.style.width=tile*COLS+'px';cv.style.height=tile*ROWS+'px';
+  const ir=$('irow');if(ir){const ox=(st.clientWidth-tile*COLS)/2,gap=st.clientHeight-tile*ROWS-6;ir.style.left=ox+6+'px';ir.style.right=ox+6+'px';ir.style.bottom=(gap>=46?gap-46:gap+8)+'px'}
 }
 const stageRO=new ResizeObserver(fit);stageRO.observe($('stage'));
 
@@ -616,7 +651,7 @@ function panel(){
   if(key!==pkey){pkey=key;box.innerHTML='';const ib=$('items');ib.innerHTML='';
     for(const k in ITEMS){const n=meta.items[k]||0,b=btn(ITEMS[k].i+n,S.item===k?'on':'',()=>{if(S.state!=='play')return;if(k==='water'){useItem('water');return}S.item=S.item===k?null:k;S.arm=null;S.sel=null;pkey='';dirty=true;if(S.item)toast(ITEMS[k].i+' '+ITEMS[k].txt)});b.disabled=!n||k==='water'&&S.boost>S.t;ib.append(b)}
     {
-      for(const k of ORDER){const d=T[k],b=btn(`<span class="pic"><img src="art/${k}_1.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{style:'background:${d.col}'}))">${d.el?elSvg(d.el):''}${open(k)&&star(k)>1?`<em>★${star(k)}</em>`:''}${open(k)?'':'<span class="lk">🔒</span>'}</span><span class="nm">${d.name}</span><span class="pr">${open(k)?`<span class="coin"></span>${d.cost}`:(UNLOCK.indexOf(k)+1)+'스테이지'}</span>`,'seed');b.dataset.k=k;
+      for(const k of ORDER){const d=T[k],b=btn(`<span class="pic"><img src="art/${k}_1.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{style:'background:${d.col}'}))">${d.el?elSvg(d.el):''}${open(k)&&star(k)>1?`<em>★${star(k)}</em>`:''}${open(k)?'':'<span class="lk">🔒</span>'}</span><span class="pr">${open(k)?`<span class="coin"></span>${d.cost}`:(UNLOCK.indexOf(k)+1)+'스테이지'}</span>`,'seed');b.dataset.k=k;
         b.onpointerdown=ev=>{if(S.state!=='play')return;if(!open(k)){toast(`${d.name}은(는) 스테이지 ${UNLOCK.indexOf(k)+1}을 처음 깨면 열려요`);return}ev.preventDefault();drag={type:k,from:null,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};S.sel=null};
         box.append(b)}
     }
