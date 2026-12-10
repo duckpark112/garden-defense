@@ -261,6 +261,10 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .fplant small{margin-top:2px;background:#fff5dce6;border-radius:8px;padding:0 6px;font:12px "Do Hyeon",sans-serif;white-space:nowrap}
 .fplant i{display:block;height:4px;width:0;max-width:44px;background:#7bc043;border-radius:2px;margin-top:2px;align-self:flex-start;margin-left:calc(50% - 22px)}
 .fplant.ready .fe{animation:fready 1s ease-in-out infinite}.fplant.ready small{background:#ffd75e}
+/* 작물 그림이 있으면 이모지·흙 그림자 대신 그림(같은 캔버스·같은 바닥선이라 단계별 크기 그대로) */
+.fplant.hasimg .fe{display:none}.fplant.hasimg::before{display:none}
+.fplant.hasimg img{position:static;width:88px;height:88px;margin-bottom:-2px;filter:drop-shadow(0 3px 2px #0004)}
+.fplant.hasimg.ready img{animation:fready 1s ease-in-out infinite}
 @keyframes fready{50%{transform:translateY(-6px) scale(1.08)}}
 .fplant::before{content:"";position:absolute;bottom:22px;left:50%;width:58px;height:18px;transform:translateX(-50%);background:radial-gradient(#5a3a22,#6e482b 60%,transparent 72%);border-radius:50%;z-index:-1}
 .fmark .fe{font-size:26px;opacity:.8}
@@ -329,7 +333,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 </div>
 <script>
 /* 버전: 올릴 때마다 바꿈. 홈 화면 앱이 예전 파일을 붙잡고 있으면(깃허브는 10분 캐시) 새 버전을 확인해 자동으로 다시 불러옴 */
-const BUILD='12.10-f';
+const BUILD='12.10-g';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -1068,7 +1072,7 @@ function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;$('fsun').
   z.querySelectorAll('.fplant').forEach(e=>e.remove());if(tut===2&&farmReady()){tut=3;fmsg('④ 다 자랐어! 열매를 눌러 거둬 봐')}
   for(const p of [...farm.plots].sort((a,b)=>a.y-b.y)){const c=CROPS[p.crop],st=stg(p),ok=st===3,el=document.createElement('div');
     el.className='fplant s'+st+(ok?' ready':'');el.style.left=p.x+'%';el.style.top=p.y+'%';
-    el.innerHTML=`<span class="fe">${c.em[st]}</span><img src="art/crop_${p.crop}_${st}.webp" alt="" onerror="this.remove()"><small>${ok?'거두기!':left(p)}</small><i style="width:${pct(p)*100}%"></i>`;
+    el.innerHTML=`<span class="fe">${c.em[st]}</span><img src="art/crop_${p.crop}_${st}.webp" alt="" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()"><small>${ok?'거두기!':left(p)}</small><i style="width:${pct(p)*100}%"></i>`;
     el.onclick=()=>ok?harvest(p):fmsg(`${c.name} · ${['새싹','자라는 중','꽃','열매'][st]} · 남은 시간 ${left(p)}`);z.append(el)}
   if(farmSel){const m=document.createElement('div');m.className='fplant fmark';m.style.left=farmSel.x+'%';m.style.top=farmSel.y+'%';m.innerHTML='<span class="fe">🕳️</span>';z.append(m)}}
 
