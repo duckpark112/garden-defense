@@ -387,7 +387,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[521,1412],[396,1243],[312,1049],[204,881],[444,848],[591,676],[532,474],[292,457],[276,267],[516,237]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-a';
+const BUILD='12.11-b';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -444,14 +444,14 @@ const diff=s=>.9+.075*(s-1);/* 벌레 체력 배율 */
 const CH1=[/* lay:'ch' = 챕터 통그림, r = 쓰는 길(입구-출구) */
   {lay:'ch',r:['A-L'],w:0,mis:{lives:15}},
   {lay:'ch',hp:0.8,r:['A-L'],w:1,mis:{max:6}},
-  {lay:'ch',hp:0.9,r:['B-R'],w:0,mis:{noSell:1}},
+  {lay:'ch',hp:0.72,r:['B-R'],w:0,mis:{noSell:1}},
   {lay:'ch',hp:0.7,r:['A-R'],w:2,lim:{half:1},mis:{noItem:1}},
   {lay:'ch',r:['A-L','B-L'],w:1,lim:{ban:'fire'},mis:{lives:18}},
   {lay:'ch',hp:0.6,r:['C-R'],w:3,lim:{cap:8},mis:{giant:1}},
-  {lay:'ch',hp:0.7,r:['A-L','A-R'],w:0,mis:{gold:300}},
-  {lay:'ch',hp:0.45,r:['B-L','C-R'],w:4,lim:{ban:'water'},mis:{lives:20}},
-  {lay:'ch',hp:0.45,r:['A-L','B-R','C-R'],w:1,lim:{rock:4},mis:{max:10}},
-  {lay:'ch',hp:0.55,r:['A-L','A-R','B-L','B-R','C-R'],w:5,mis:{lives:15}}];
+  {lay:'ch',hp:0.8,r:['A-L','A-R'],w:0,mis:{gold:300}},
+  {lay:'ch',hp:0.3,r:['B-L','C-R'],w:4,lim:{ban:'water'},mis:{lives:20}},
+  {lay:'ch',hp:0.42,r:['A-L','B-R','C-R'],w:1,lim:{rock:4},mis:{max:10}},
+  {lay:'ch',hp:0.47,r:['A-L','A-R','B-L','B-R','C-R'],w:5,mis:{lives:15}}];
 /* 챕터 2부터는 섞어서 자동으로 (그림·길이 정해지면 챕터별 표로 바꾸기) */
 const LIMS=[null,{half:1},{ban:'fire'},{cap:9},{rock:5},{ban:'water'},null,{ban:'wind'},{cap:10},{ban:'bolt'}],
   MISS=[{lives:15},{max:8},{noSell:1},{noItem:1},{giant:1},{gold:400},{lives:20},{max:10},{lives:18},{noItem:1}];
