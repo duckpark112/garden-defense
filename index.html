@@ -358,6 +358,12 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 /* 위아래 남는 곳: 지도 맨 윗줄·아랫줄 띠 그림(map_ch1_top/bot)을 #mapv 배경으로. 예전 ::before/::after 고정 덮개는 아이폰에서 가끔 지도를 가려서 뺌 */#mapv .homebtn{position:fixed;z-index:6}
 #ov.solid{background:#1b2a1f}
 #mapv .wmap{flex:none;margin:auto 0;border-radius:0}
+.wmap.sr{animation:mpin .3s ease-out}.wmap.sl{animation:mpinl .3s ease-out}@keyframes mpin{from{transform:translateX(40%);opacity:0}}@keyframes mpinl{from{transform:translateX(-40%);opacity:0}}
+.mplock{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#2a1a0e88;color:#fff5dc;font:15px "Dongdong",sans-serif;text-shadow:0 1px 2px #000}.mplock .lki{height:64px}.mplock b{font-size:24px;font-weight:400}
+.mpnav{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:10px}
+.mpnav button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:#fff5dc;border:2.5px solid #7a4f2a;box-shadow:0 3px 0 #7a4f2a66;color:#7a4f2a;font-size:18px}.mpnav button:disabled{opacity:.35}.mpnav button.r{transform:scaleX(-1)}
+.mpnav span{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:999px;padding:4px 16px;box-shadow:0 3px 0 #7a4f2a55;color:#5a3418;white-space:nowrap}.mpnav b{font:17px/1 "Dongdong",sans-serif;font-weight:400}
+.mpnav i{display:flex;gap:5px}.mpnav u{width:8px;height:8px;border-radius:50%;background:#c9b08a}.mpnav u.on{background:#e8902a;transform:scale(1.25)}.mpnav u.lk{background:#8a8070}
 .homebtn{position:fixed;z-index:6;left:max(8px,calc(50% - 252px));top:calc(env(safe-area-inset-top) + 8px);min-height:0;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:999px;padding:6px 14px;font:16px "Dongdong",sans-serif;color:#5a3a1c;box-shadow:0 3px 0 #7a4f2a55}
 #card .homebtn{position:sticky;top:-6px;left:auto;float:left;margin:-4px 0 6px}
 .verbtn{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#0001}
@@ -435,7 +441,7 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-o';
+const BUILD='12.11-p';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
@@ -1071,19 +1077,24 @@ function menu(tab){
   if(tab==='s'){hideCard();S.state='menu';$('say').classList.remove('on');let mv=$('mapv');if(!mv){mv=document.createElement('div');mv.id='mapv';document.body.append(mv)}mv.hidden=false;
     mv.innerHTML='<button class="homebtn" id="mvHome">🏠 홈으로</button><div id="mapbody" style="display:contents"></div>';$('mvHome').onclick=()=>showHome();body=$('mapbody');/* 강화 카드의 #tabbody와 이름이 겹치면 지도가 빈 화면이 돼서 따로 */
     /* 지도식 스테이지 화면: art/map_bg.webp 를 넣으면 배경이 그 그림으로 바뀜 (없으면 잔디) */
-    const n=Math.ceil((cleared+1)/CH)*CH,ma=MAPART&&!mapArtBad,nc=n/CH;let H=n*110+70,P=[];
-    if(ma){H=nc*450;for(let i=0;i<n;i++){const c=Math.floor(i/CH),fl=c%2,[ix,iy]=MAPART.nodes[i%CH];P.push([fl?300-ix*300/1024:ix*300/1024,(nc-1-c)*450+iy*450/1536])}}/* 시험: 그림 지도 (챕터마다 한 장, 그림 없는 챕터는 좌우 뒤집어 재사용) */
+    const n=Math.ceil((cleared+1)/CH)*CH,ma=MAPART&&!mapArtBad,nc=n/CH;let H=n*110+70,P=[],i0=0,i1=n,pg=0;
+    if(ma){/* 그림 지도: 챕터(스테이지 1, 2…)마다 한 화면, 좌우로 넘김. 마지막 한 장은 다음 챕터 잠김 미리보기 */
+      if(mapPg==null)mapPg=Math.floor(cleared/CH);pg=mapPg=Math.max(0,Math.min(nc,mapPg));H=450;i0=pg*CH;i1=i0+CH;const fl=pg%2;
+      for(let i=i0;i<i1;i++){const[ix,iy]=MAPART.nodes[i%CH];P[i]=[fl?300-ix*300/1024:ix*300/1024,iy*450/1536]}}/* 그림 없는 챕터는 좌우 뒤집어 재사용 */
     else for(let i=0;i<n;i++)P.push([150+80*Math.sin(i*1.25),H-55-i*110]);
     const line=P.map(p=>p.join(',')).join(' ');
-    let h=ma?`<div class="wmap art" style="aspect-ratio:300/${H}">${Array.from({length:nc},(_,c)=>`<img class="mapimg${c%2?' fl':''}" src="art/${MAPART.art}.webp" style="top:${(nc-1-c)/nc*100}%;height:${100/nc}%" onerror="mapArtBad=1;menu('s')">`).join('')}<svg></svg>`:`<div class="wmap" style="aspect-ratio:300/${H}"><svg viewBox="0 0 300 ${H}" preserveAspectRatio="none"><defs><pattern id="dirt" patternUnits="userSpaceOnUse" width="60" height="60"><image href="art/path.webp" width="60" height="60"/></pattern></defs><polyline points="${line}" fill="none" stroke="#7a5230" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="url(#dirt)" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="#e9c48f" stroke-width="32" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/></svg>`;
-    for(let i=0;i<n;i++){const st=i+1,[x,y]=P[i],ru=RULES[sdef(i+1).w],done=st<=cleared,cur=st===cleared+1,lock=st>cleared+1,rt=(meta.rate||{})[st]||0,bw=(meta.best||{})[st];
+    let h=ma?`<div class="wmap art${mapDir?' s'+mapDir:''}" style="aspect-ratio:300/${H}"><img class="mapimg${pg%2?' fl':''}" src="art/${MAPART.art}.webp" style="top:0;height:100%" onerror="mapArtBad=1;menu('s')"><svg></svg>${pg>=nc?`<div class="mplock">${LOCK}<b>스테이지 ${pg+1}</b>스테이지 ${pg}까지 다 깨면 열려요</div>`:''}`:`<div class="wmap" style="aspect-ratio:300/${H}"><svg viewBox="0 0 300 ${H}" preserveAspectRatio="none"><defs><pattern id="dirt" patternUnits="userSpaceOnUse" width="60" height="60"><image href="art/path.webp" width="60" height="60"/></pattern></defs><polyline points="${line}" fill="none" stroke="#7a5230" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="url(#dirt)" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="#e9c48f" stroke-width="32" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/></svg>`;
+    for(let i=i0;i<i1;i++){const st=i+1,[x,y]=P[i],ru=RULES[sdef(i+1).w],done=st<=cleared,cur=st===cleared+1,lock=st>cleared+1,rt=(meta.rate||{})[st]||0,bw=(meta.best||{})[st];
       const nk=unlockAt(st),side=x>150?'l':'r',nb=stageBugs(st);
       const sts=[1,2,3].map(k=>`<i class="${k<=rt?'on':''}">★</i>`).join('');
       if(ma)h+=`<button class="node stump ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${chName(st)}</b><span class="sst">${sts}</span></button>`;/* 그루터기 발판: art/stump.webp */
       else h+=`<button class="node ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${lock?LOCK:st}</b></button>`;
       if(done&&!ma)h+=`<span class="nst" style="left:${x/3}%;top:${y/H*100}%">${[1,2,3].map(k=>`<i class="${k<=rt?'on':''}">★</i>`).join('')}</span>`;/* 발판 위 별 3칸 */
       h+=`<div class="nlab ${side}${ma&&!cur?' hid':''}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%;max-width:calc(${side==='r'?100-x/3:x/3}% - 48px)"><b>${chName(st)} ${ru.i} ${ru.n}</b>${layTxt(st)?`<span class="pv">${layTxt(st)}</span>`:''}${limTxt(sdef(st).lim)?`<span class="lim">⚠️ ${limTxt(sdef(st).lim)}</span>`:''}<span class="ms">${(meta.mis||{})[st]?'✅':'🎯'} ${misTxt(sdef(st).mis)}</span>${done&&bw>LAST?`<span class="rt">끝없이 최고 ${bw}</span>`:''}${ma?'<span class="go">발판을 한 번 더 누르면 시작!</span>':''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
-    body.innerHTML=h+'</div>';
+    body.innerHTML=h+'</div>'+(ma?`<div class="mpnav"><button id="mpL" ${pg?'':'disabled'}>◀</button><span><b>스테이지 ${pg+1}</b><i>${Array.from({length:nc+1},(_,k)=>`<u class="${k===pg?'on':''}${k>=nc?' lk':''}"></u>`).join('')}</i></span><button id="mpR" class="r" ${pg<nc?'':'disabled'}>◀</button></div>`:'');mapDir='';
+    if(ma){const go=d=>{if(mapPg+d<0||mapPg+d>nc)return;mapPg+=d;mapDir=d>0?'r':'l';menu('s')};$('mpL').onclick=()=>go(-1);$('mpR').onclick=()=>go(1);
+      let tx=null,ty=0;const w=mv.querySelector('.wmap');w.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+      w.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?1:-1)})}/* 손가락으로 밀어도 넘어감 */
     mv.querySelectorAll('.node').forEach(b=>b.onclick=()=>{const l=mv.querySelector(`.nlab[data-s="${b.dataset.s}"]`);if(ma&&l.classList.contains('hid')){mv.querySelectorAll('.wmap.art .nlab').forEach(x=>x.classList.toggle('hid',x!==l));return}mapHide();reset(+b.dataset.s);hideCard()});/* 그림 지도: 처음 톡=정보, 한 번 더=시작 */
     setTimeout(()=>{const c=mv.querySelector('.node.cur')||[...mv.querySelectorAll('.node.done')].pop();if(c)c.scrollIntoView({block:'center'})},0);
     return;
@@ -1101,7 +1112,7 @@ function menu(tab){
 }
 
 const HELP_HTML=()=>`<details class="help"><summary><img class="hch" src="art/char_cat_stand.webp" alt="">게임 방법 <small>(눌러서 자세히)</small></summary><ul><li data-more="식물 카드를 풀밭으로 끌어다 놓으면 그 자리에 심어져요.<br>카드를 톡 누르면 알아서 심어져요.<br>같은 식물 1단계 옆자리를 먼저, 없으면 길 가까운 곳을 골라요. 연타하면 계속 심어져요.">카드를 끌거나 톡! 누르면 심어요</li><li data-more="같은 식물, 같은 단계끼리 겹치면 합체해서 커져요.<br>3단계: 속성 효과 (물 느려짐 · 불 화상 · 바람 밀기 · 번개 튐)<br>4단계: 거대 식물, 노란 게이지가 차면 필살기">같은 식물끼리 겹치면 합체!</li><li data-more="심은 식물을 빈 칸으로 끌면 옮겨져요.<br>다른 식물 위로 끌면 자리를 바꿔요.<br>누르면 팔 수 있어요.">끌면 옮기고, 누르면 팔아요</li><li data-more="스테이지를 깨면 햇살을 얻어요.<br>식물 강화 탭에서 햇살로 별을 올려 미리 키워요.">깨면 햇살! 강화 탭에서 키워요</li><li data-more="처음엔 식물 3종으로 시작해요.<br>스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요.">깰 때마다 새 식물·벌레 등장</li><li data-more="💧 물뿌리개: 누르면 10초 동안 공격 속도 2배<br>🌱 비료: 누르고 식물 선택, 1단계 업<br>🍯 끈끈이: 누르고 길 선택, 벌레 6마리를 2초 붙잡기<br>깰 때마다 하나씩 받고, 강화 탭에서 살 수 있어요.">💧빨리 쏘기 🌱레벨업 🍯붙잡기</li><li data-more="식물마다 속성(물·바람·불·번개)이 있어요.<br>벌레 머리 위 아이콘과 둘레 색이 약점이에요.<br>약점을 맞히면 피해 1.75배. 약점은 스테이지마다 바뀌어요.">약점 색을 맞히면 1.75배!</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;/* 게임 방법(홈 화면 ? 버튼) */
-const mapHide=()=>{const mv=$('mapv');if(mv)mv.hidden=true};
+let mapPg=null,mapDir='';const mapHide=()=>{mapPg=null;const mv=$('mapv');if(mv)mv.hidden=true};/* 지도를 닫으면 다음엔 지금 할 판이 있는 챕터부터 */
 const homeOn=()=>{const t=$('title');return t&&t.style.display!=='none'};
 let showHome=()=>{};/* 홈 화면 다시 보이기 (아래 홈 화면 코드에서 채움) */
 
