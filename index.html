@@ -419,6 +419,7 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 /* ===== 전투 화면 꽉 채우기(12.11-q): 판이 화면 끝까지, 위아래 남는 곳은 판 끝을 뒤집어 흐리게 깐 띠, 정보줄·카드는 위에 떠 있게 ===== */
 #app.bleed{padding-left:0;padding-right:0;background-repeat:no-repeat}
 #app.bleed canvas{box-shadow:0 3px 8px #0004;border-radius:0}
+#app.bleed.tall canvas{box-shadow:none}
 #app.bleed #stage{padding-top:0;align-items:flex-start}
 #app.bleed header{padding:4px 6px 2px}
 #app.bleed .pill{background:#fff5dcee}
@@ -488,7 +489,7 @@ html:has(#forestv:not([hidden])){background:#9fd0ea}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-u';
+const BUILD='12.11-v';
 const HOMEBTN='<img class="hbi" src="art/road_arrow_l.webp" alt="">홈으로';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
@@ -505,7 +506,7 @@ if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now()
    다른 경로를 쓰려면 여기에 적으세요. 예) cactus_1:'my/cactus.png' */
 const ART={};
 
-const COLS=9,ROWS=13,LAST=20,LV=4;
+const COLS=9,LAST=20,LV=4;let ROWS=13;/* 세로 칸 수: 챕터1 긴 그림 판은 CHMAP[1].rows */
 /* ===== 길 모양 (코드로 그림). 길 하나 = 점 목록, 마지막 점이 출구. 판 안에서 시작하는 길은 땅굴(중간 출현) ===== */
 const Cm=[[4,4],[4,6],[1,6],[1,9],[7,9],[7,11],[3,11],[3,13.6]],Sf=[[-1,1],[7,1],[7,4],[1,4],[1,7],[4,7]],Mb=[[2,-1.6],[2,3],[7,3],[7,6],[1,6],[1,10],[6,10],[6,13.6]],
   Lf=[[1,-1.6],[1,1],[3,1],[3,3],[1,3],[1,5],[3,5],[3,7],[1,7],[1,9],[3,9],[3,11],[1,11],[1,13.6]];
@@ -534,7 +535,7 @@ const STAGE_FIT={
 };
 /* 챕터 통그림(art/chapter_N, 1024x1536): 길 5개 = 입구 A·B(위)·C(오른쪽) → 출구 L(왼쪽 아래)·R(오른쪽 아래). 그림 길 가운데에 맞춰 딴 좌표(tools/map_check.py로 검증).
    심는 칸은 그림의 둥근 잔디 공터(allow)만. 스테이지마다 CH1[].r 로 쓸 길을 고르고, 안 쓰는 입구는 울타리로 막아요 */
-const CHMAP={1:{art:'chapter_1',routes:{"A-L":[[1.3,-2.07],[1.29,-1.52],[1.28,-0.97],[1.27,-0.42],[1.26,0.12],[1.29,0.66],[1.37,1.18],[1.61,1.71],[2.02,2.13],[2.56,2.42],[3.18,2.52],[3.72,2.57],[3.38,3.04],[3.06,3.54],[2.77,4.07],[2.36,4.45],[1.95,4.8],[1.59,5.2],[1.35,5.69],[1.24,6.2],[1.33,6.69],[1.54,7.14],[1.75,7.58],[2.2,7.89],[1.87,8.33],[1.65,8.83],[1.39,9.31],[1.16,9.85],[1.24,10.46],[1.51,11.02],[1.84,11.56],[1.88,12.15],[1.83,12.74],[1.83,13.3],[1.83,13.66]],"A-R":[[1.3,-2.07],[1.29,-1.52],[1.28,-0.97],[1.27,-0.42],[1.26,0.12],[1.29,0.66],[1.37,1.18],[1.61,1.71],[2.02,2.13],[2.56,2.42],[3.18,2.52],[3.72,2.57],[3.38,3.04],[3.06,3.54],[2.77,4.07],[2.36,4.45],[1.95,4.8],[1.59,5.2],[1.35,5.69],[1.24,6.2],[1.33,6.69],[1.54,7.14],[1.75,7.58],[2.2,7.89],[2.68,8.14],[3.23,8.33],[3.82,8.48],[4.38,8.62],[4.95,7.94],[4.81,9.04],[5.16,9.45],[5.45,9.93],[5.62,10.48],[5.67,11.03],[5.63,11.57],[5.61,12.15],[5.61,12.74],[5.61,13.3],[5.61,13.66]],"B-L":[[6.62,-2.07],[6.62,-1.52],[6.62,-0.97],[6.62,-0.42],[6.6,0.13],[6.56,0.67],[6.4,1.19],[6.14,1.7],[5.74,2.15],[5.2,2.47],[4.61,2.55],[4.07,2.55],[3.61,2.73],[3.26,3.19],[2.99,3.73],[2.64,4.21],[2.22,4.56],[1.83,4.93],[1.5,5.36],[1.29,5.85],[1.25,6.37],[1.4,6.84],[1.59,7.29],[1.88,7.7],[2.09,8.04],[1.78,8.49],[1.59,8.99],[1.29,9.48],[1.15,10.05],[1.31,10.65],[1.62,11.19],[1.9,11.75],[1.84,12.35],[1.83,12.93],[1.83,13.48],[1.83,13.66]],"B-R":[[6.62,-2.07],[6.62,-1.52],[6.62,-0.97],[6.62,-0.42],[6.6,0.13],[6.56,0.67],[6.4,1.19],[6.14,1.7],[5.74,2.15],[5.2,2.47],[4.61,2.55],[4.07,2.55],[3.61,2.73],[3.26,3.19],[2.99,3.73],[2.64,4.21],[2.22,4.56],[1.83,4.93],[1.5,5.36],[1.29,5.85],[1.25,6.37],[1.4,6.84],[1.59,7.29],[1.88,7.7],[2.36,7.97],[2.85,8.23],[3.43,8.36],[4.01,8.55],[4.57,8.53],[4.61,8.74],[4.93,9.17],[5.27,9.6],[5.52,10.12],[5.65,10.67],[5.66,11.21],[5.61,11.76],[5.61,12.35],[5.61,12.93],[5.61,13.48],[5.61,13.66]],"C-R":[[9.61,5.8],[9.05,5.8],[8.5,5.8],[7.96,5.78],[7.42,5.85],[6.89,5.89],[6.36,5.9],[5.86,6.05],[5.42,6.31],[5.13,6.62],[5.06,7.1],[5.02,7.66],[4.7,8.26],[4.7,8.89],[5.05,9.31],[5.37,9.76],[5.57,10.3],[5.67,10.85],[5.65,11.38],[5.61,11.95],[5.61,12.55],[5.61,13.11],[5.61,13.66],[5.61,13.66]]},allow:[[3,1,-0.2,-0.42],[8,1,-0.09,-0.25],[5,1,-0.35,0.58],[7,3,-0.29,-0.37],[1,3,-0.07,-0.09],[6,3,-0.46,0.44],[2,3,-0.03,0.65],[8,4,-0.15,0.42],[5,4,-0.36,0.43],[3,5,-0.47,0.48],[0,7,0.19,-0.22],[4,7,-0.42,0.29],[7,7,-0.49,0.33],[6,9,0.38,0.19],[3,9,-0.17,0.4],[4,10,-0.2,-0.05],[0,11,0.31,-0.22],[7,11,0.37,0.08]]}};/* allow=[칸c,칸r,그림풀밭까지 dx,dy]: 판정은 칸, 그리기·사거리 중심은 풀밭 */
+const CHMAP={1:{art:'chapter_1',rows:16,oy:2.128,routes:{"A-L":[[1.52,-0.5],[1.52,0.08],[1.52,0.66],[1.53,1.41],[1.72,2.17],[2.17,2.72],[2.8,2.97],[3.15,3.44],[3.05,4.26],[2.73,4.87],[2.32,5.42],[1.88,5.93],[1.51,6.5],[1.31,7.14],[1.39,7.79],[1.69,8.38],[1.94,9.03],[1.91,9.6],[1.73,10.17],[1.47,10.76],[1.29,11.4],[1.34,12.04],[1.57,12.65],[1.82,13.23],[2.05,13.83],[2.19,14.54],[2.22,15.32],[2.23,16.07],[2.23,16.4]],"A-R":[[1.52,-0.5],[1.52,0.08],[1.52,0.66],[1.53,1.41],[1.72,2.17],[2.17,2.72],[2.8,2.97],[3.15,3.44],[3.05,4.26],[2.73,4.87],[2.32,5.42],[1.88,5.93],[1.51,6.5],[1.31,7.14],[1.39,7.79],[1.69,8.38],[2.14,8.93],[2.61,9.26],[3.15,9.52],[3.78,9.73],[4.39,10.07],[4.87,10.54],[5.11,11.19],[5.42,11.8],[5.67,12.46],[5.73,13.17],[5.55,13.88],[5.37,14.57],[5.31,15.31],[5.32,16.06],[5.32,16.4]],"B-L":[[6.31,-0.5],[6.31,0.08],[6.3,0.64],[6.26,1.31],[6.11,1.98],[5.75,2.61],[5.14,3.07],[4.36,3.19],[3.77,3.51],[3.3,3.95],[2.89,4.51],[2.62,5.08],[2.16,5.59],[1.74,6.11],[1.42,6.71],[1.31,7.36],[1.47,7.99],[1.79,8.58],[1.94,9.31],[1.83,9.89],[1.63,10.45],[1.39,10.98],[1.28,11.61],[1.4,12.25],[1.65,12.84],[1.91,13.42],[2.11,14.06],[2.21,14.8],[2.22,15.58],[2.24,16.29],[2.24,16.4]],"B-R":[[6.31,-0.5],[6.31,0.08],[6.3,0.64],[6.26,1.31],[6.11,1.98],[5.75,2.61],[5.14,3.07],[4.36,3.19],[3.77,3.51],[3.3,3.95],[2.89,4.51],[2.62,5.08],[2.16,5.59],[1.74,6.11],[1.42,6.71],[1.31,7.36],[1.47,7.99],[1.79,8.58],[2.37,9.1],[2.86,9.41],[3.48,9.61],[4.0,9.84],[4.57,10.21],[4.98,10.74],[5.21,11.39],[5.49,12.03],[5.75,12.67],[5.68,13.41],[5.48,14.1],[5.34,14.81],[5.31,15.57],[5.31,16.29],[5.31,16.4]],"C-R":[[9.07,6.63],[8.54,6.63],[8.01,6.63],[7.37,6.68],[6.73,6.81],[6.05,7.03],[5.44,7.43],[5.08,7.99],[4.9,8.6],[4.6,9.2],[4.52,9.85],[4.79,10.49],[5.11,11.19],[5.42,11.8],[5.67,12.46],[5.73,13.17],[5.55,13.88],[5.37,14.57],[5.31,15.31],[5.32,16.06],[5.32,16.4]]},allow:[[3,1,-0.02,0.16],[8,2,-0.32,-0.3],[5,2,-0.33,0.17],[7,3,-0.35,0.33],[1,4,-0.02,-0.36],[6,4,-0.45,0.17],[2,4,0.04,0.44],[5,5,-0.31,0.32],[8,5,-0.24,0.4],[3,7,-0.5,-0.49],[0,8,0.22,0.03],[4,8,-0.35,0.43],[6,9,0.5,-0.44],[6,11,0.41,-0.43],[3,11,-0.02,-0.11],[4,12,-0.05,-0.44],[0,12,0.33,0.41],[7,13,0.43,-0.24],[4,14,-0.19,0.14]]}};/* allow=[칸c,칸r,그림풀밭까지 dx,dy]: 판정은 칸, 그리기·사거리 중심은 풀밭 */
 const chRoutes=s=>sdef(s).r.map(n=>CHMAP[1].routes[n]);
 const layCh=s=>{const r=sdef(s).r,en=new Set(r.map(n=>n[0])).size,ex=new Set(r.map(n=>n[2])).size;return en>1?`입구가 ${en}곳이에요!`:ex>1?'길이 두 갈래로 갈라져요!':''};
 /* ===== 스테이지: 벌레 체력 배율 ===== */
@@ -552,7 +553,7 @@ const CH1=[/* lay:'ch' = 챕터 통그림, r = 쓰는 길(입구-출구) */
   {lay:'ch',r:['A-L','B-L'],w:1,lim:{ban:'fire'},mis:{lives:18}},
   {lay:'ch',hp:0.6,r:['C-R'],w:3,lim:{cap:8},mis:{giant:1}},
   {lay:'ch',hp:0.8,r:['A-L','A-R'],w:0,mis:{gold:300}},
-  {lay:'ch',hp:0.3,r:['B-L','C-R'],w:4,lim:{ban:'water'},mis:{lives:20}},
+  {lay:'ch',hp:0.4,r:['B-L','C-R'],w:4,lim:{ban:'water'},mis:{lives:20}},
   {lay:'ch',hp:0.42,r:['A-L','B-R','C-R'],w:1,lim:{rock:4},mis:{max:10}},
   {lay:'ch',hp:0.47,r:['A-L','A-R','B-L','B-R','C-R'],w:5,mis:{lives:15}}];
 /* 챕터 2부터는 섞어서 자동으로 (그림·길이 정해지면 챕터별 표로 바꾸기) */
@@ -694,7 +695,7 @@ const pat=(k,tiles)=>PAT[k]||(PAT[k]=(()=>{const p=cx.createPattern(IMG[k],'repe
 
 function reset(stage){sunShow(0);
   sayQ=[];$('say')?.classList?.remove('on','stop');S={stage,hold:0,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,item:null,glues:[],boost:0,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
-  const D=sdef(stage);loadMap(stageLayout(stage),stageBg(stage),D.lay==='ch'?{routes:chRoutes(stage),allow:CHMAP[1].allow}:D.lay==='fit'?STAGE_FIT[1]:null);S.rr=0;if(cv.width)fit();S.gold+=80*(D.lay==='ch'?new Set(D.r.map(n=>n[0])).size:ROUTES.filter(r=>!r.burrow).length)-80;
+  const D=sdef(stage);ROWS=D.lay==='ch'?CHMAP[1].rows:13;loadMap(stageLayout(stage),stageBg(stage),D.lay==='ch'?{routes:chRoutes(stage),allow:CHMAP[1].allow}:D.lay==='fit'?STAGE_FIT[1]:null);S.rr=0;if(cv.width)fit();S.gold+=80*(D.lay==='ch'?new Set(D.r.map(n=>n[0])).size:ROUTES.filter(r=>!r.burrow).length)-80;
   S.peakT=0;S.sold=0;S.usedItem=0;S.madeGiant=0;S.rocks=[];const L=D.lim||{};if(L.half)S.gold=Math.round(S.gold/2);
   if(L.rock){let sd=stage*131;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,c=[];for(let r=1;r<ROWS-1;r++)for(let q=1;q<COLS-1;q++)if(canPlace(q,r)&&[...onPath].some(k=>{const[x,y]=k.split(',').map(Number);return Math.abs(x-q)+Math.abs(y-r)===1}))c.push([q,r]);
     for(let i=0;i<L.rock&&c.length;i++){const[q,r]=c.splice(Math.floor(rnd()*c.length),1)[0];S.rocks.push([q,r]);blocked.add(q+','+r);ZONE.add(q+','+r)}}dirty=true;pkey='';drag=null;
@@ -705,13 +706,15 @@ function reset(stage){sunShow(0);
 
 function fit(){
   const st=$('stage'),A=$('app'),sa=S&&S.stage&&stageArt(),bl=!!sa;A.classList.toggle('bleed',bl);
-  tile=bl?Math.floor(Math.min(st.clientWidth/COLS,st.clientHeight/ROWS)):Math.floor(Math.min((st.clientWidth-12)/COLS,(st.clientHeight-12)/ROWS));
+  const tall=bl&&sdef(S.stage).lay==='ch'&&CHMAP[1].oy!=null;
+  tile=tall?Math.min(st.clientWidth/COLS,(st.clientHeight+16)/ROWS):bl?Math.floor(Math.min(st.clientWidth/COLS,st.clientHeight/ROWS)):Math.floor(Math.min((st.clientWidth-12)/COLS,(st.clientHeight-12)/ROWS));
   dpr=window.devicePixelRatio||1;cv.width=tile*COLS*dpr;cv.height=tile*ROWS*dpr;
   cv.style.width=tile*COLS+'px';cv.style.height=tile*ROWS+'px';
   if(bl){const a=A.getBoundingClientRect(),c=cv.getBoundingClientRect(),n=sa.src.split('/').pop().replace(/\.\w+$/,''),ct=c.top-a.top,bh=a.width*330/1024;
     /* 위아래 띠 = art/<판그림>_top/_bot.webp (판 위·아래 끝 330px를 거울처럼 뒤집고 흐리게) → 정원이 이어지는 느낌 */
+    if(tall){/* 긴 그림 한 장: 판 밖(위 정보줄·아래 카드 뒤)도 같은 그림이 이어짐 */const w=tile*COLS,h=w*sa.height/sa.width;A.style.backgroundImage=`url(${sa.src})`;A.style.backgroundSize=`${w}px ${h}px`;A.style.backgroundPosition=`${c.left-a.left}px ${ct-CHMAP[1].oy*tile}px`;A.style.backgroundColor='#8cc63f';A.classList.add('tall')}else{A.classList.remove('tall');
     A.style.backgroundImage=`url(art/${n}_top.webp),url(art/${n}_bot.webp)`;A.style.backgroundSize=`100% ${bh}px,100% ${bh}px`;
-    A.style.backgroundPosition=`0 ${ct-bh+1}px,0 ${ct+ROWS*tile-1}px`;A.style.backgroundColor='#7fae4e'}else{A.style.backgroundImage='';A.style.backgroundColor=''}
+    A.style.backgroundPosition=`0 ${ct-bh+1}px,0 ${ct+ROWS*tile-1}px`;A.style.backgroundColor='#7fae4e'}}else{A.classList.remove('tall');A.style.backgroundImage='';A.style.backgroundColor=''}
   const ir=$('irow');if(ir){const ox=(st.clientWidth-tile*COLS)/2,gap=st.clientHeight-tile*ROWS-6;ir.style.left=ox+6+'px';ir.style.right=ox+6+'px';ir.style.bottom=(gap>=46?gap-46:gap+8)+'px'}
 }
 const stageRO=new ResizeObserver(fit);stageRO.observe($('stage'));
@@ -903,7 +906,7 @@ const fxHit=(k,x,y,lv,size,life)=>S.fx.push({k:'img',n:k,x,y,lv,s:size||.85,life
 function sprite(k,x,y,size,flip){const im=IMG[k];if(!im)return false;cx.save();cx.translate(x,y);if(flip<0)cx.scale(-1,1);cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();return true}
 /* 길 표지(챕터1 통그림): 쓰는 입구=벌레 출현 동굴, 출구=텃밭 침입 동굴, 안 쓰는 입구=막힘 조각(스테이지마다 다름),
    출구가 하나면 갈림길에 방향 화살표. [x, 그림 아래끝 y, 폭] 칸 단위. 그림 없으면 예전 나무 울타리 */
-const ROADPOS={A:[1.8,1.6,1.7],B:[7.1,1.6,1.7],C:[8.33,6.95,1.3],L:[2.33,13.03,1.6],R:[6.11,13.03,1.6]},ROADARROW=[3.1,8.2,.85];
+const ROADPOS={A:[2.02,1.62,1.7],B:[6.8,1.62,1.7],C:[8.4,7.75,1.25],L:[2.75,15.2,1.5],R:[5.75,15.2,1.5]},ROADARROW=[3.75,9.45,.85];
 const BLOCKS={1:{B:1,C:8},2:{B:2,C:8},3:{A:3,C:8},4:{B:4,C:8},5:{C:8},6:{A:5,B:6},7:{B:7,C:9},8:{A:1}};/* 숫자=block_N (8 자물쇠 덩굴=1-6에 열리는 C길, 9 노란 눈 덤불) */
 function roadImg(k,[x,yb,w]){const im=IMG[k];if(!im)return false;const h=w*im.height/im.width;cx.drawImage(im,x-w/2,yb-h,w,h);return true}
 function lifeSign(x){if(!IMG.road_life||S.fx.some(f=>f.k==='life'&&f.x===x&&f.life>.6))return;S.fx.push({k:'life',x,y:12.2,life:1.1,L:1.1})}
@@ -920,7 +923,7 @@ function drawGates(only){const use=new Set(sdef(S.stage).r.map(n=>n[0]));
     for(const xx of[-.58,-.2,.2,.58]){cx.fillStyle='#a8743f';cx.fillRect(xx-.06,-.26,.12,.42);cx.strokeRect(xx-.06,-.26,.12,.42)}cx.restore()}}
 function drawMap(){
   const sa=stageArt();
-  if(sa){const H=COLS*sa.height/sa.width;cx.drawImage(sa,0,(ROWS-H)/2,COLS,H);if(sdef(S.stage).lay==='ch')drawRoad();for(const R of burrows){const[x,y]=R.P[0];const p=.5+.5*Math.sin(S.t*4);cx.strokeStyle=`rgba(255,120,80,${.3+.5*p})`;cx.lineWidth=.05;cx.beginPath();cx.ellipse(x,y,.48,.36,0,0,7);cx.stroke()}return}
+  if(sa){const H=COLS*sa.height/sa.width,oy=sdef(S.stage).lay==='ch'?CHMAP[1].oy:null;cx.drawImage(sa,0,oy!=null?-oy:(ROWS-H)/2,COLS,H);if(sdef(S.stage).lay==='ch')drawRoad();for(const R of burrows){const[x,y]=R.P[0];const p=.5+.5*Math.sin(S.t*4);cx.strokeStyle=`rgba(255,120,80,${.3+.5*p})`;cx.lineWidth=.05;cx.beginPath();cx.ellipse(x,y,.48,.36,0,0,7);cx.stroke()}return}
   const bg=IMG['bg_'+curBg];
   if(bg){const H=COLS*bg.height/bg.width;cx.drawImage(bg,0,(ROWS-H)/2,COLS,H)}
   else if(IMG.grass){cx.fillStyle=pat('grass',4.5);cx.fillRect(0,0,COLS,ROWS)}
@@ -1020,7 +1023,7 @@ function draw(){
   if(dl&&drag.c!=null){const v=dropKind(),lv=v==='merge'?dl+1:dl;rangeCircle(drag.c,drag.r,stat({type:drag.type,lvl:lv}).range,v==='bad'?'#ff6060':v==='merge'?'#ffd75e':v==='swap'?'#7fd0ff':'#ffffff');if(v==='swap'){cx.strokeStyle='#7fd0ff';cx.lineWidth=.07;cx.setLineDash([.12,.08]);rr(drag.from.c+.06,drag.from.r+.06,.88,.88,.18);cx.stroke();cx.setLineDash([]);const o=towerAt(drag.c,drag.r);cx.globalAlpha=.6;drawPlant(o.type,o.lvl,drag.from.c+.5,drag.from.r+.5,0);cx.globalAlpha=1}cx.globalAlpha=.8;drawPlant(drag.type,lv,drag.c+.5,drag.r+.5,0);cx.globalAlpha=1}
   for(const p of S.shots)if(!(p.k&&fxDraw(p.k,'fly',p.big,p.x,p.y,.75*(1+(p.big-1)*.12),p.ang||0))&&!sprite('shot_'+p.el,p.x,p.y,.4*(1+(p.big-1)*.2),1))circ(p.x,p.y,(p.splash?.09:.06)*(1+(p.big-1)*.2),p.col);
   {const g=cx.createRadialGradient(1,0,0,1,0,COLS*1.2);g.addColorStop(0,'rgba(255,214,140,.22)');g.addColorStop(1,'rgba(255,214,140,0)');cx.fillStyle=g;cx.fillRect(0,0,COLS,ROWS);
-   const v=cx.createRadialGradient(COLS/2,ROWS/2,ROWS*.35,COLS/2,ROWS/2,ROWS*.75);v.addColorStop(0,'rgba(30,15,0,0)');v.addColorStop(1,'rgba(30,15,0,.38)');cx.fillStyle=v;cx.fillRect(0,0,COLS,ROWS)}
+   if(!$('app').classList.contains('tall')){const v=cx.createRadialGradient(COLS/2,ROWS/2,ROWS*.35,COLS/2,ROWS/2,ROWS*.75);v.addColorStop(0,'rgba(30,15,0,0)');v.addColorStop(1,'rgba(30,15,0,.38)');cx.fillStyle=v;cx.fillRect(0,0,COLS,ROWS)}}/* 긴 그림 판은 가장자리 어둡게 안 함(판 밖 그림과 이어지게) */
   for(const f of S.fx){
     cx.globalAlpha=Math.min(1,f.life*3);
     if(f.k==='ring'){cx.strokeStyle=f.col;cx.lineWidth=.05;cx.beginPath();cx.arc(f.x,f.y,f.r*(1-f.life),0,7);cx.stroke()}
@@ -1440,7 +1443,7 @@ reset(cleared+1);fit();menu();
     if(first)setTimeout(()=>playStory('ch1_start',()=>{reset(1);hideCard()}),350);
     if(last&&Date.now()-last>3*864e5)setTimeout(()=>say('cat_sleep','오랜만이에요! 정원이 기다리고 있었어요',3500),700)}}
 requestAnimationFrame(loop);
-window.__G={ofs,get ROUTES(){return ROUTES},canPlace,get ZONE(){return ZONE},get onPath(){return onPath},get blocked(){return blocked},meta,owned,menu,get S(){return S},allowed,sdef,get farm(){return farm},openFarm,update,startWave,T,E,makeWave,stat,plant,merge,reset};
+window.__G={ofs,get ROWS(){return ROWS},get ROUTES(){return ROUTES},canPlace,get ZONE(){return ZONE},get onPath(){return onPath},get blocked(){return blocked},meta,owned,menu,get S(){return S},allowed,sdef,get farm(){return farm},openFarm,update,startWave,T,E,makeWave,stat,plant,merge,reset};
 }
 </script>
 </body>
