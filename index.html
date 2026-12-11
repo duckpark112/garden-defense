@@ -243,6 +243,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 #say.stop img{width:120px;height:120px}
 #say.stop span{margin:0;font-size:18px;line-height:1.5;padding:14px 18px;border-radius:18px;border-width:3px;text-align:center;max-width:320px}
 #tip{position:fixed;inset:0;z-index:60;background:#0007;display:flex;align-items:center;justify-content:center;padding:20px}
+#tip .wkbtn{display:inline-block;white-space:nowrap;min-height:0;margin:6px 0 8px;padding:6px 14px;background:#fdebc4;border:2px solid #7a4f2a;border-radius:999px;color:#5a3a1c;font:15px "Dongdong",sans-serif}#tip .wkbtn b{color:#b5701a;font-weight:400;margin-left:4px}
 #tip>div{max-width:320px;background:#fff8e6;border:3px solid #7a4f2a;border-radius:18px;padding:14px 18px;font:16px/1.55 "Dongdong",sans-serif;color:#4a2f16;text-align:center;box-shadow:0 4px 0 #7a4f2a55}
 #tip b{font:19px "Dongdong",sans-serif;color:#c4561e;font-weight:400}
 #tip em{display:block;font-style:normal;font-size:12px;color:#b07a3a;margin-top:8px}
@@ -451,7 +452,7 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-q';
+const BUILD='12.11-r';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
@@ -678,6 +679,11 @@ function fit(){
 }
 const stageRO=new ResizeObserver(fit);stageRO.observe($('stage'));
 
+/* 화면 꺼짐 막기(Wake Lock): 게임이 보이는 동안 폰 화면이 저절로 잠기지 않게. 설정에서 끌 수 있음(기본 켬). 지원 안 하는 폰은 그냥 넘어감 */
+let wakeL=null;function wakeSet(){const on=meta.wake!==0&&document.visibilityState==='visible';
+  if(on&&!wakeL&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wakeL=l;l.addEventListener('release',()=>{wakeL=null})}).catch(()=>{});
+  else if(!on&&wakeL){wakeL.release().catch(()=>{});wakeL=null}}
+document.addEventListener('visibilitychange',wakeSet);addEventListener('pointerdown',wakeSet,{passive:true});
 let toastT;
 /* 대표 캐릭터 말풍선: art/char_<이름>.webp */
 let sayT,sayQ=[];function say(ch,m,ms,stop){const el=$('say'),[im,tx]=el.children;if(!tx)return;
@@ -1338,7 +1344,8 @@ reset(cleared+1);fit();menu();
   $('hsS').onclick=()=>closeHome(()=>menu('s'));
   $('hsG').onclick=()=>closeHome(()=>menu('g'));
   $('hsF').onclick=()=>featOpen('farm')?closeHome(()=>openFarm()):tip(LOCK+' '+featLockMsg('farm'));
-  $('hbSet').onclick=()=>{tip(`<b>설정</b><br><span class="verbtn" id="ver">버전 ${BUILD}${localStorage.getItem(DEVBAK)?' · 🔧 개발자 모드':''}</span>`);
+  $('hbSet').onclick=()=>{tip(`<b>설정</b><br><button class="wkbtn" id="wkTog">📱 화면 꺼짐 막기 <b>${meta.wake===0?'끔':'켬'}</b></button><br><span class="verbtn" id="ver">버전 ${BUILD}${localStorage.getItem(DEVBAK)?' · 🔧 개발자 모드':''}</span>`);
+    $('wkTog').onclick=e=>{e.stopPropagation();meta.wake=meta.wake===0?1:0;saveMeta();wakeSet();e.currentTarget.querySelector('b').textContent=meta.wake===0?'끔':'켬'};
     let n=0,t;$('ver').onclick=e=>{e.stopPropagation();clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n>=5){$('tip').remove();S.hold=0;closeHome(()=>devPanel())}}};/* 버전 글자 5번 톡 = 개발자 모드 */
   $('hbHelp').onclick=()=>{const u=new DOMParser().parseFromString(HELP_HTML(),'text/html').querySelector('ul');tip(`<b>게임 방법</b><div class="wk">${u?[...u.children].map(li=>'· '+li.textContent).join('<br>'):''}</div>`)};
   $('startBtn').onclick=()=>{const first=!cleared&&!storySeen('ch1_start');closeHome(first?null:()=>{reset(cleared+1);hideCard()});/* 이어하기: 다음 판 바로 시작 */
