@@ -387,7 +387,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[521,1412],[396,1243],[312,1049],[204,881],[444,848],[591,676],[532,474],[292,457],[276,267],[516,237]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-b';
+const BUILD='12.11-c';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -583,7 +583,7 @@ const ENDLESS_STEP=5,endlessBonus=st=>2+Math.floor(st/3);
 function recordBest(survived){meta.best=meta.best||{};const prev=meta.best[S.stage]||0;if(survived>prev){meta.best[S.stage]=survived;saveMeta();return prev>0}return false}
 const stars=n=>`<span style="color:${n>=5?'#ff9be0':RING[n-1]||'#ccc'}">★${n}</span><small style="display:inline"> / ${MAXSTAR}</small>`;
 const IMG={};let imgLeft=0;
-for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),...Object.keys(E).map(k=>k+'_boss'),'grass','path',...Array.from({length:BGN},(_,i)=>'bg_'+(i+1)),...Array.from({length:10},(_,i)=>'stage_'+(i+1)),'chapter_1',...Array.from({length:8},(_,i)=>'structure_0'+(i+1)),...Object.keys(EL).map(e=>'shot_'+e)]){
+for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object.keys(E),...Object.keys(E).map(k=>k+'_boss'),'grass','path',...Array.from({length:BGN},(_,i)=>'bg_'+(i+1)),...Array.from({length:10},(_,i)=>'stage_'+(i+1)),'chapter_1',...Array.from({length:8},(_,i)=>'structure_0'+(i+1)),...Object.keys(EL).map(e=>'shot_'+e),...Object.keys(T).flatMap(t=>['fly','hit','fly4','hit4','ult'].map(p=>'fx_'+t+'_'+p))]){
   /* art 폴더에서 .webp를 먼저 찾고, 없으면 .png */
   const im=new Image();imgLeft++;im.onload=()=>{IMG[k]=im;PAT={};imgLeft--};im.onerror=()=>{if(!ART[k]&&im.src.endsWith('.webp'))im.src=`art/${k}.png`;else imgLeft--};im.src=ART[k]||`art/${k}.webp`}
 let PAT={};
@@ -636,7 +636,7 @@ function startWave(){
   S.wave++;S.q.push(...makeWave(S.wave));
   const bonus=10+S.wave*3+(early?10:0);S.gold+=bonus;
   float(COLS/2,ROWS/2,'+'+bonus+' 웨이브 보너스','#f2a03d');
-  for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d');if(t.lvl===LV&&S.lives<20){S.lives++;float(t.c+.5,t.r-.4,'생명 +1','#9be07a')}}
+  for(const t of S.towers)if(t.type==='pumpkin'){const g=stat(t).income;S.gold+=g;float(t.c+.5,t.r,'+'+g,'#f2a03d');{const[ox,oy]=ofs(t.c,t.r);fxHit('pumpkin',t.c+.5+ox,t.r+.15+oy,t.lvl,.9,.6)}if(t.lvl===LV&&S.lives<20){S.lives++;float(t.c+.5,t.r-.4,'생명 +1','#9be07a')}}
   const newE=Object.keys(E).filter(k=>E[k].at===S.wave&&bugOn(k)).map(k=>`${E[k].name}(약점 ${EL[weakOf(k)].name}${AB[k]?', '+AB[k]:''})`);
   const ru=rule(),lt=layTxt(S.stage);if(S.wave===1&&S.stage>1)say('cactus_happy','<b>'+ru.i+' '+ru.n+'</b><br>'+ru.txt+(lt?'<br>'+lt:''),0,1);
   const boss=S.wave%10===0?(S.wave%20===0?`두더지 대장(약점 ${EL[weakOf('king')].name})`:`두더지(약점 ${EL[weakOf('mole')].name})`):'';
@@ -660,7 +660,7 @@ function hit(e,d,pierce,el,lv){if(!e.shell){e.hitT=.1;const wk=el&&weakOf(e.t)==
 /* 4단계(거대) 필살기: 공격 n번마다 한 번 */
 const ULT={cactus:{n:8,name:'가시 폭풍',txt:'범위 안 모두에게 3배 가시'},lavender:{n:6,name:'꽃바람',txt:'범위 안 벌레를 잠깐 멈춤'},pepper:{n:5,name:'불기둥',txt:'넓은 폭발 + 강한 화상'},
   dandy:{n:6,name:'씨앗 비',txt:'맨 앞 12마리에게 씨앗'},sun:{n:4,name:'일광',txt:'가장 튼튼한 5마리 강타'},trap:{n:5,name:'통째로 삼키기',txt:'보스 아닌 벌레를 한입에 (보스는 5배)'},pumpkin:{name:'황금 호박',txt:'웨이브마다 생명 +1'}};
-function ult(t,s,inR,x0,y0){const el=T[t.type].el,U=ULT[t.type],tg=inR[0];float(x0,y0-.6,U.name+'!','#ffe066');S.shake=Math.max(S.shake||0,.15);S.fx.push({k:'ult',x:x0,y:y0,r:Math.max(1.6,s.range),life:.6,col:EL[el].col});
+function ult(t,s,inR,x0,y0){const el=T[t.type].el,U=ULT[t.type],tg=inR[0];float(x0,y0-.6,U.name+'!','#ffe066');S.shake=Math.max(S.shake||0,.15);S.fx.push({k:'ult',x:x0,y:y0,r:Math.max(1.6,s.range),life:.6,col:EL[el].col});for(const e of inR.slice(0,4))fxHit(t.type,e.x,e.y,5,1.1,.5);
   if(t.type==='cactus')for(const e of inR)hit(e,s.dmg*3,0,el,3);
   else if(t.type==='lavender')for(const e of inR)e.stunT=E[e.t].boss?.6:1.5;
   else if(t.type==='pepper'){splashAt(tg.x,tg.y,2,s.dmg*2,0,el,3);for(const e of S.en)if(Math.hypot(e.x-tg.x,e.y-tg.y)<=2){e.burnT=3;e.burnD=Math.max(e.burnD||0,s.dmg*.5)}}
@@ -699,16 +699,16 @@ function update(dt){
     const el=T[t.type].el;t.cd=s.rate;t.kick=.15;inR.sort((a,b)=>b.d-a.d);const tg=inR[0];
     if(t.lvl===LV&&ULT[t.type].n&&(t.n=(t.n||0)+1)>=ULT[t.type].n){t.n=0;ult(t,s,inR,x0,y0);continue}
     const lv=t.lvl;
-    if(t.type==='lavender'){for(const e of inR){hit(e,s.dmg,0,el,lv);e.slowF=Math.max(e.slowT>0?e.slowF:0,s.slow);e.slowT=1.2}S.fx.push({k:'ring',x:x0,y:y0,r:s.range,life:.5,col:'#b9a4f0'})}
-    else if(t.type==='sun'){S.fx.push({k:'beam',x:x0,y:y0-.15,x2:tg.x,y2:tg.y,life:.25,w:t.lvl});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,0,el,lv):hit(tg,s.dmg,0,el,lv)}
-    else if(t.type==='trap'){S.fx.push({k:'chomp',x:tg.x,y:tg.y,life:.3});s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,1,el,lv):hit(tg,s.dmg,1,el,lv)}
-    else for(const e of inR.slice(0,s.multi||1))S.shots.push({x:x0,y:y0-.2,tg:e,tx:e.x,ty:e.y,dmg:s.dmg,splash:s.splash,col:T[t.type].col,spd:t.type==='pepper'?6:t.type==='dandy'?7:10,big:t.lvl,el});
+    if(t.type==='lavender'){for(const e of inR){hit(e,s.dmg,0,el,lv);e.slowF=Math.max(e.slowT>0?e.slowF:0,s.slow);e.slowT=1.2}S.fx.push({k:'ring',x:x0,y:y0,r:s.range,life:.5,col:'#b9a4f0'});for(const e of inR.slice(0,3))fxHit('lavender',e.x,e.y,lv,.75)}
+    else if(t.type==='sun'){S.fx.push({k:'beam',x:x0,y:y0-.15,x2:tg.x,y2:tg.y,life:.25,w:t.lvl},{k:'img',n:'sun',part:'fly',x:(x0+tg.x)/2,y:(y0-.15+tg.y)/2,a:Math.atan2(tg.y-y0+.15,tg.x-x0),lv,s:Math.min(2.2,Math.hypot(tg.x-x0,tg.y-y0)*.8),life:.22,L:.22});fxHit('sun',tg.x,tg.y,lv,1);s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,0,el,lv):hit(tg,s.dmg,0,el,lv)}
+    else if(t.type==='trap'){S.fx.push({k:'img',n:'trap',part:'fly',x:tg.x,y:tg.y-.1,lv,s:.9,life:.2,L:.2});fxHit('trap',tg.x,tg.y,lv,.95,.4);s.splash?splashAt(tg.x,tg.y,s.splash,s.dmg,1,el,lv):hit(tg,s.dmg,1,el,lv)}
+    else for(const e of inR.slice(0,s.multi||1))S.shots.push({x:x0,y:y0-.2,tg:e,tx:e.x,ty:e.y,dmg:s.dmg,splash:s.splash,col:T[t.type].col,spd:t.type==='pepper'?6:t.type==='dandy'?7:10,big:t.lvl,el,k:t.type});
   }
   for(const p of S.shots){
     if(p.tg.hp>0&&!p.tg.gone){p.tx=p.tg.x;p.ty=p.tg.y}
     const dx=p.tx-p.x,dy=p.ty-p.y,L=Math.hypot(dx,dy),m=p.spd*dt;
-    if(L<=m){p.done=true;if(p.tg.t==='mantis'&&!p.splash&&Math.random()<.2){float(p.tx,p.ty-.3,'피함','#c8f0a0')}else if(p.splash)splashAt(p.tx,p.ty,p.splash,p.dmg,0,p.el,p.big);else if(p.tg.hp>0&&!p.tg.gone)hit(p.tg,p.dmg,0,p.el,p.big)}
-    else{p.x+=dx/L*m;p.y+=dy/L*m}
+    if(L<=m){p.done=true;if(p.k)fxHit(p.k,p.tx,p.ty,p.big,p.splash?1.1:.8);if(p.tg.t==='mantis'&&!p.splash&&Math.random()<.2){float(p.tx,p.ty-.3,'피함','#c8f0a0')}else if(p.splash)splashAt(p.tx,p.ty,p.splash,p.dmg,0,p.el,p.big);else if(p.tg.hp>0&&!p.tg.gone)hit(p.tg,p.dmg,0,p.el,p.big)}
+    else{p.x+=dx/L*m;p.y+=dy/L*m;p.ang=Math.atan2(dy,dx)}
   }
   for(const e of S.en)if(e.hp<=0&&!e.gone){e.gone=true;const g=E[e.t].gold*(e.elite?6:1);S.gold+=g;dirty=true;float(e.x,e.y-.3,'+'+g,'#f2a03d');S.fx.push({k:'pop',x:e.x,y:e.y,life:.3,col:E[e.t].col,r:.55},{k:'burst',x:e.x,y:e.y,life:.4,col:'#fff8e0',r:E[e.t].boss||e.elite?1.4:.6});for(let i=0;i<8;i++){const a=i*.785+Math.random()*.4,v=2.5+Math.random()*2;S.fx.push({k:'spark',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:.45,col:i%2?E[e.t].col:'#fff3c0'})}if(E[e.t].boss||e.elite)S.shake=.35}
   S.en=S.en.filter(e=>!e.gone);S.shots=S.shots.filter(p=>!p.done);
@@ -749,6 +749,12 @@ let OL=0;/* 외곽선 두께: 캐릭터를 배경에서 또렷하게 */
 function fo(f){cx.fillStyle=f;cx.fill();if(OL){cx.strokeStyle='#241a12';cx.lineWidth=OL;cx.stroke()}}
 function circ(x,y,r,f){cx.beginPath();cx.arc(x,y,r,0,7);fo(f)}
 function ell(x,y,a,b,rot,f){cx.beginPath();cx.ellipse(x,y,a,b,rot,0,7);fo(f)}
+/* 식물별 공격 효과 그림: fx_<식물>_fly(날아감, 오른쪽을 봄) / _hit(맞음). 4단계는 _fly4/_hit4, 필살기는 _ult 그림이 있으면 그걸 쓰고, 없으면 기본 그림을 크게+반짝임 */
+const FXS=1.25;/* 효과 그림 전체 크기 배율 */
+function fxImg(k,part,lv){const sp=lv>=5?IMG['fx_'+k+'_ult']||IMG['fx_'+k+'_hit4']:lv===4?IMG['fx_'+k+'_'+part+'4']:null;return{im:sp||IMG['fx_'+k+'_'+part],big:sp?(lv>=5?2.6:1.6):lv>=4?(lv>=5?1.9:1.35):1}}
+function fxDraw(k,part,lv,x,y,size,ang,alpha){const{im,big}=fxImg(k,part,lv);if(!im)return false;const z=size*big*FXS;cx.save();cx.globalAlpha*=alpha??1;cx.translate(x,y);if(ang)cx.rotate(ang);cx.drawImage(im,-z/2,-z/2,z,z);cx.restore();
+  if(big>1)for(let i=0;i<(lv>=5?6:3);i++){const a=S.t*6+i*2.1,r=z*.42;circ(x+Math.cos(a)*r,y+Math.sin(a)*r*.6,.045,'#fff6b0')}return true}
+const fxHit=(k,x,y,lv,size,life)=>S.fx.push({k:'img',n:k,x,y,lv,s:size||.85,life:life||.32,L:life||.32});
 function sprite(k,x,y,size,flip){const im=IMG[k];if(!im)return false;cx.save();cx.translate(x,y);if(flip<0)cx.scale(-1,1);cx.drawImage(im,-size/2,-size/2,size,size);cx.restore();return true}
 /* 안 쓰는 입구에 나무 울타리 (그림 안쪽 첫 지점, 길 방향에 직각) */
 function drawGates(){const use=new Set(sdef(S.stage).r.map(n=>n[0]));
@@ -857,12 +863,13 @@ function draw(){
   if(S.boost>S.t)for(const t of S.towers){const[ox,oy]=ofs(t.c,t.r);cx.strokeStyle='#7fc8ff';cx.lineWidth=.04;cx.beginPath();cx.arc(t.c+.5+ox,t.r+.5+oy,.4+.05*Math.sin(S.t*8),0,7);cx.stroke()}
   [...S.en].sort((a,b)=>a.y-b.y).forEach(drawEnemy);
   if(dl&&drag.c!=null){const v=dropKind(),lv=v==='merge'?dl+1:dl;rangeCircle(drag.c,drag.r,stat({type:drag.type,lvl:lv}).range,v==='bad'?'#ff6060':v==='merge'?'#ffd75e':v==='swap'?'#7fd0ff':'#ffffff');if(v==='swap'){cx.strokeStyle='#7fd0ff';cx.lineWidth=.07;cx.setLineDash([.12,.08]);rr(drag.from.c+.06,drag.from.r+.06,.88,.88,.18);cx.stroke();cx.setLineDash([]);const o=towerAt(drag.c,drag.r);cx.globalAlpha=.6;drawPlant(o.type,o.lvl,drag.from.c+.5,drag.from.r+.5,0);cx.globalAlpha=1}cx.globalAlpha=.8;drawPlant(drag.type,lv,drag.c+.5,drag.r+.5,0);cx.globalAlpha=1}
-  for(const p of S.shots)if(!sprite('shot_'+p.el,p.x,p.y,.4*(1+(p.big-1)*.2),1))circ(p.x,p.y,(p.splash?.09:.06)*(1+(p.big-1)*.2),p.col);
+  for(const p of S.shots)if(!(p.k&&fxDraw(p.k,'fly',p.big,p.x,p.y,.75*(1+(p.big-1)*.12),p.ang||0))&&!sprite('shot_'+p.el,p.x,p.y,.4*(1+(p.big-1)*.2),1))circ(p.x,p.y,(p.splash?.09:.06)*(1+(p.big-1)*.2),p.col);
   {const g=cx.createRadialGradient(1,0,0,1,0,COLS*1.2);g.addColorStop(0,'rgba(255,214,140,.22)');g.addColorStop(1,'rgba(255,214,140,0)');cx.fillStyle=g;cx.fillRect(0,0,COLS,ROWS);
    const v=cx.createRadialGradient(COLS/2,ROWS/2,ROWS*.35,COLS/2,ROWS/2,ROWS*.75);v.addColorStop(0,'rgba(30,15,0,0)');v.addColorStop(1,'rgba(30,15,0,.38)');cx.fillStyle=v;cx.fillRect(0,0,COLS,ROWS)}
   for(const f of S.fx){
     cx.globalAlpha=Math.min(1,f.life*3);
     if(f.k==='ring'){cx.strokeStyle=f.col;cx.lineWidth=.05;cx.beginPath();cx.arc(f.x,f.y,f.r*(1-f.life),0,7);cx.stroke()}
+    if(f.k==='img'){const q=1-f.life/f.L;fxDraw(f.n,f.part||'hit',f.lv,f.x,f.y,f.s*(f.part==='fly'?1:.8+.35*q),f.a||0,Math.min(1,f.life/f.L*2.2))}
     if(f.k==='beam'){cx.strokeStyle='#fff3b0';cx.lineWidth=(.08+.04*f.w)*f.life*4;cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo(f.x2,f.y2);cx.stroke()}
     if(f.k==='zap'){cx.strokeStyle='#ffe066';cx.lineWidth=.05;cx.beginPath();cx.moveTo(f.x,f.y);cx.lineTo((f.x+f.x2)/2+.15,(f.y+f.y2)/2-.15);cx.lineTo(f.x2,f.y2);cx.stroke()}
     if(f.k==='ult'){cx.strokeStyle=f.col;cx.lineWidth=.14*f.life/.6+.03;cx.beginPath();cx.arc(f.x,f.y,f.r*(1-f.life/.6)+.3,0,7);cx.stroke();cx.globalAlpha*=.25;circ(f.x,f.y,f.r*(1-f.life/.6)+.3,f.col)}
