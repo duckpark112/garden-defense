@@ -281,8 +281,8 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 #title.home .tfg{background:url(art/home_bg.webp) 50% 100%/cover no-repeat}
 #title.home .tfg::after{display:none}
 .hlogo{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 3%);width:min(78vw,46vh,430px);transform:translateX(-50%);filter:drop-shadow(0 4px 4px #0003);animation:tin .9s cubic-bezier(.3,1.5,.5,1) both;pointer-events:none}
-.hsun{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:999px;padding:3px 12px;font:16px "Dongdong",sans-serif;color:#5a3418;box-shadow:0 3px 0 #7a4f2a55;z-index:2}
-.hsun b{font-size:18px;font-weight:400}
+#hsun{display:none}#hsun.on{display:block}.hsun{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:max(10px,calc(50% - 250px));background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:999px;padding:3px 12px;font:16px "Dongdong",sans-serif;color:#5a3418;box-shadow:0 3px 0 #7a4f2a55;z-index:58;pointer-events:none}
+.hsun b{font-size:18px;font-weight:400}.hsun.bump{animation:sbump .5s ease-out}/* 햇살 표시: 홈·지도·텃밭·강화 어디서나 같은 자리·크기(전투 땐 숨김) */
 .hsign{--w:min(37vw,22vh,210px);position:absolute;width:var(--w);aspect-ratio:440/352;padding:calc(var(--w)*.16) calc(var(--w)*.055) calc(var(--w)*.35) calc(var(--w)*.045);min-height:0;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2%;background:none;border:0;box-shadow:none;filter:drop-shadow(0 4px 3px #0004);animation:sgw 2.8s ease-in-out infinite}
 .hsign:nth-of-type(2){animation-delay:-.9s}.hsign:nth-of-type(3){animation-delay:-1.8s}
 @keyframes sgw{50%{transform:rotate(-1.5deg)}}
@@ -315,8 +315,8 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .fhead{display:flex;align-items:center;gap:8px;padding:8px 0}
 .fhead b{flex:1;text-align:center;font:21px/1.5 "Dongdong",sans-serif;padding-top:1px}
 .fhead button{background:#fff5dc;border:2px solid #7a4f2a;border-radius:999px;padding:6px 12px;font:15px "Dongdong",sans-serif;color:#5a3a1c;min-height:0}
-.fsun.bump{animation:sbump .5s ease-out}@keyframes sbump{40%{transform:scale(1.25);background:#ffe58a}}
-.fsun{background:#fff5dc;border:2px solid #7a4f2a;border-radius:999px;padding:4px 10px;font:15px "Dongdong",sans-serif}.fsun b{font-size:17px}
+@keyframes sbump{40%{transform:scale(1.25);background:#ffe58a}}
+.fsun{width:84px;flex:none}/* 햇살은 공용 #hsun이 그 자리에 떠요. 제목 가운데 맞춤용 빈칸 */
 .fzone{position:relative;flex:1;min-height:0;border-radius:22px;border:5px solid #8a5a32;box-shadow:inset 0 0 0 4px #b98a5a,0 6px 14px #0003;background:repeating-linear-gradient(0deg,#8b5e3c 0 14px,#7a5133 14px 28px);overflow:hidden;touch-action:manipulation}
 .fzname{position:absolute;left:10px;top:8px;background:#fff5dcd0;border-radius:10px;padding:2px 8px;font:13px "Dongdong",sans-serif}
 .fcell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4px;box-sizing:border-box;cursor:pointer}
@@ -351,11 +351,11 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .tabs .lockt{opacity:.6}
 .fch{width:52px;height:52px;object-fit:contain}
 /* 스테이지 지도 화면: 지도만 꽉 차게 + 홈으로 버튼 */
-#mapv{position:fixed;inset:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:linear-gradient(#98e3f4 50%,#eefa86 50%)}
+#mapv{position:fixed;inset:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:url(art/map_ch1_top.webp) 0 0/100% 50% no-repeat,url(art/map_ch1_bot.webp) 0 100%/100% 50% no-repeat,linear-gradient(#98e3f4 50%,#eefa86 50%)}
 #mapv[hidden]{display:none}
 html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){background:#eefa86}/* 아이폰 아래 빈 띠 대비: 바탕색을 화면 색과 맞춤 */
 #title.fin{animation:hfin .3s ease-out}@keyframes hfin{from{opacity:0}}
-#mapv::before,#mapv::after{content:"";position:fixed;left:max(0px,calc(50% - 260px));right:max(0px,calc(50% - 260px));height:50%;background:url(art/map_ch1.webp) 50% 0/100% 8000% no-repeat;filter:blur(4px);pointer-events:none}#mapv::before{top:0}#mapv::after{bottom:0;background-position:50% 100%}#mapv .wmap{z-index:1}#mapv .homebtn{position:fixed;z-index:6}
+/* 위아래 남는 곳: 지도 맨 윗줄·아랫줄 띠 그림(map_ch1_top/bot)을 #mapv 배경으로. 예전 ::before/::after 고정 덮개는 아이폰에서 가끔 지도를 가려서 뺌 */#mapv .homebtn{position:fixed;z-index:6}
 #ov.solid{background:#1b2a1f}
 #mapv .wmap{flex:none;margin:auto 0;border-radius:0}
 .homebtn{position:fixed;z-index:6;left:max(8px,calc(50% - 252px));top:calc(env(safe-area-inset-top) + 8px);min-height:0;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:999px;padding:6px 14px;font:16px "Dongdong",sans-serif;color:#5a3a1c;box-shadow:0 3px 0 #7a4f2a55}
@@ -412,7 +412,7 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 <body>
 <!-- 아이폰 사파리(iOS 26)는 화면 맨 위 상태줄 아래 내용을 뿌옇게 흐리는 효과가 있어요. 맨 위에 단색 고정 띠를 두면 그 색으로 칠하고 흐림을 멈춰요 -->
 <div id="topcap"></div>
-<!-- 첫 타이틀 화면(#splash, art/title_splash.webp)은 12.11-k에 뺐어요: 켜면 바로 홈 화면 --><div id="title" class="home"><div class="tfg"></div><div class="petals"><i style="left:30%;animation-duration:10.6s,2.7s;animation-delay:-11.0s,0s;--s:0.88"></i><i style="left:74%;animation-duration:7.4s,2.5s;animation-delay:-10.0s,0s;--s:0.76"></i><i style="left:29%;animation-duration:8.2s,3.6s;animation-delay:-6.5s,0s;--s:0.93"></i><i style="left:50%;animation-duration:10.8s,2.7s;animation-delay:-7.6s,0s;--s:1.12"></i><i style="left:66%;animation-duration:9.3s,2.5s;animation-delay:-9.3s,0s;--s:0.70"></i><i style="left:75%;animation-duration:7.3s,3.7s;animation-delay:-9.9s,0s;--s:0.76"></i><i style="left:76%;animation-duration:11.3s,3.8s;animation-delay:-8.6s,0s;--s:1.15"></i><i style="left:50%;animation-duration:11.4s,3.4s;animation-delay:-11.6s,0s;--s:0.68"></i><i style="left:46%;animation-duration:7.6s,2.7s;animation-delay:-2.6s,0s;--s:1.18"></i><i style="left:55%;animation-duration:11.7s,3.8s;animation-delay:-5.1s,0s;--s:1.10"></i><i style="left:73%;animation-duration:9.1s,3.4s;animation-delay:-7.0s,0s;--s:1.14"></i><i style="left:87%;animation-duration:12.5s,2.5s;animation-delay:-3.4s,0s;--s:0.96"></i><i style="left:89%;animation-duration:8.0s,3.8s;animation-delay:-11.6s,0s;--s:1.14"></i><i style="left:72%;animation-duration:7.6s,3.5s;animation-delay:-7.6s,0s;--s:1.19"></i><i style="left:34%;animation-duration:8.7s,2.6s;animation-delay:-10.2s,0s;--s:1.19"></i><i style="left:11%;animation-duration:9.1s,2.6s;animation-delay:-10.8s,0s;--s:0.61"></i></div><img class="hlogo" src="art/home_logo.webp" alt="CRAYON DEFENSE 내 텃밭에서 나가!"><span class="hsun" id="hsun"></span><button class="hsign" id="hsS" style="left:2%;top:31%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sword.webp" alt=""><span>스테이지</span></button><button class="hsign" id="hsF" style="right:2%;top:30%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_carrot.webp" alt=""><span>나의 텃밭</span></button><button class="hsign" id="hsG" style="right:2%;top:44%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sprout.webp" alt=""><span>식물 강화</span></button><img class="hchars" src="art/home_chars.webp" alt=""><button class="hbtn" id="hbSet" style="left:3%"><img src="art/home_btn_set.webp" alt="설정"></button><button class="hbtn" id="hbHelp" style="right:3%"><img src="art/home_btn_help.webp" alt="도움말"></button><button id="startBtn" disabled>불러오는 중…</button><img id="crawl" src="art/char_cat_walk.webp" alt=""></div>
+<!-- 첫 타이틀 화면(#splash, art/title_splash.webp)은 12.11-k에 뺐어요: 켜면 바로 홈 화면 --><div id="title" class="home"><div class="tfg"></div><div class="petals"><i style="left:30%;animation-duration:10.6s,2.7s;animation-delay:-11.0s,0s;--s:0.88"></i><i style="left:74%;animation-duration:7.4s,2.5s;animation-delay:-10.0s,0s;--s:0.76"></i><i style="left:29%;animation-duration:8.2s,3.6s;animation-delay:-6.5s,0s;--s:0.93"></i><i style="left:50%;animation-duration:10.8s,2.7s;animation-delay:-7.6s,0s;--s:1.12"></i><i style="left:66%;animation-duration:9.3s,2.5s;animation-delay:-9.3s,0s;--s:0.70"></i><i style="left:75%;animation-duration:7.3s,3.7s;animation-delay:-9.9s,0s;--s:0.76"></i><i style="left:76%;animation-duration:11.3s,3.8s;animation-delay:-8.6s,0s;--s:1.15"></i><i style="left:50%;animation-duration:11.4s,3.4s;animation-delay:-11.6s,0s;--s:0.68"></i><i style="left:46%;animation-duration:7.6s,2.7s;animation-delay:-2.6s,0s;--s:1.18"></i><i style="left:55%;animation-duration:11.7s,3.8s;animation-delay:-5.1s,0s;--s:1.10"></i><i style="left:73%;animation-duration:9.1s,3.4s;animation-delay:-7.0s,0s;--s:1.14"></i><i style="left:87%;animation-duration:12.5s,2.5s;animation-delay:-3.4s,0s;--s:0.96"></i><i style="left:89%;animation-duration:8.0s,3.8s;animation-delay:-11.6s,0s;--s:1.14"></i><i style="left:72%;animation-duration:7.6s,3.5s;animation-delay:-7.6s,0s;--s:1.19"></i><i style="left:34%;animation-duration:8.7s,2.6s;animation-delay:-10.2s,0s;--s:1.19"></i><i style="left:11%;animation-duration:9.1s,2.6s;animation-delay:-10.8s,0s;--s:0.61"></i></div><img class="hlogo" src="art/home_logo.webp" alt="CRAYON DEFENSE 내 텃밭에서 나가!"><button class="hsign" id="hsS" style="left:2%;top:31%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sword.webp" alt=""><span>스테이지</span></button><button class="hsign" id="hsF" style="right:2%;top:30%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_carrot.webp" alt=""><span>나의 텃밭</span></button><button class="hsign" id="hsG" style="right:2%;top:44%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sprout.webp" alt=""><span>식물 강화</span></button><img class="hchars" src="art/home_chars.webp" alt=""><button class="hbtn" id="hbSet" style="left:3%"><img src="art/home_btn_set.webp" alt="설정"></button><button class="hbtn" id="hbHelp" style="right:3%"><img src="art/home_btn_help.webp" alt="도움말"></button><button id="startBtn" disabled>불러오는 중…</button><img id="crawl" src="art/char_cat_walk.webp" alt=""></div><span class="hsun" id="hsun"></span>
 <div id="app">
   <header>
     <div class="hrow"><div class="pill stg" data-tip="stage"><b id="stg">1 ☀️</b><span id="stars" class="stars">★★★</span></div><div class="pill"><small>생명</small><b id="lives">20</b></div><div class="pill"><span class="coin"></span><b id="gold">150</b></div><div class="pill" data-tip="bugs"><small>🚩</small><b id="wave">0/20</b></div><button id="pause" class="pill round" aria-label="일시정지">❚❚</button></div>
@@ -435,7 +435,7 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-n';
+const BUILD='12.11-o';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
@@ -638,7 +638,7 @@ for(const k of[...Object.keys(T).flatMap(t=>[1,2,3,4].map(l=>t+'_'+l)),...Object
 let PAT={};
 const pat=(k,tiles)=>PAT[k]||(PAT[k]=(()=>{const p=cx.createPattern(IMG[k],'repeat');p.setTransform(new DOMMatrix([tiles/IMG[k].width,0,0,tiles/IMG[k].width,0,0]));return p})());
 
-function reset(stage){
+function reset(stage){sunShow(0);
   sayQ=[];$('say')?.classList?.remove('on','stop');S={stage,hold:0,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,item:null,glues:[],boost:0,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
   const D=sdef(stage);loadMap(stageLayout(stage),stageBg(stage),D.lay==='ch'?{routes:chRoutes(stage),allow:CHMAP[1].allow}:D.lay==='fit'?STAGE_FIT[1]:null);S.rr=0;S.gold+=80*(D.lay==='ch'?new Set(D.r.map(n=>n[0])).size:ROUTES.filter(r=>!r.burrow).length)-80;
   S.peakT=0;S.sold=0;S.usedItem=0;S.madeGiant=0;S.rocks=[];const L=D.lim||{};if(L.half)S.gold=Math.round(S.gold/2);
@@ -1065,11 +1065,11 @@ function showCard(h,p,btns,extra,ch){
 function hideCard(){$('ov').hidden=true;$('ov').classList.remove('solid');dirty=true;$('app').classList.remove('endc')}
 function menu(tab){
   $('app').classList.remove('endc');
-  tab=tab==='g'?'g':'s';S.state='menu';
+  tab=tab==='g'?'g':'s';S.state='menu';sunShow(1);
   {const nf=featNew();if(nf&&!homeOn()){mapHide();featIntro(nf);return}}/* 홈 화면이 떠 있으면 홈을 닫은 뒤에 소개 */
   let body;
   if(tab==='s'){hideCard();S.state='menu';$('say').classList.remove('on');let mv=$('mapv');if(!mv){mv=document.createElement('div');mv.id='mapv';document.body.append(mv)}mv.hidden=false;
-    mv.innerHTML='<button class="homebtn" id="mvHome">🏠 홈으로</button><div id="tabbody" style="display:contents"></div>';$('mvHome').onclick=()=>showHome();body=$('tabbody');
+    mv.innerHTML='<button class="homebtn" id="mvHome">🏠 홈으로</button><div id="mapbody" style="display:contents"></div>';$('mvHome').onclick=()=>showHome();body=$('mapbody');/* 강화 카드의 #tabbody와 이름이 겹치면 지도가 빈 화면이 돼서 따로 */
     /* 지도식 스테이지 화면: art/map_bg.webp 를 넣으면 배경이 그 그림으로 바뀜 (없으면 잔디) */
     const n=Math.ceil((cleared+1)/CH)*CH,ma=MAPART&&!mapArtBad,nc=n/CH;let H=n*110+70,P=[];
     if(ma){H=nc*450;for(let i=0;i<n;i++){const c=Math.floor(i/CH),fl=c%2,[ix,iy]=MAPART.nodes[i%CH];P.push([fl?300-ix*300/1024:ix*300/1024,(nc-1-c)*450+iy*450/1536])}}/* 시험: 그림 지도 (챕터마다 한 장, 그림 없는 챕터는 좌우 뒤집어 재사용) */
@@ -1088,7 +1088,7 @@ function menu(tab){
     setTimeout(()=>{const c=mv.querySelector('.node.cur')||[...mv.querySelectorAll('.node.done')].pop();if(c)c.scrollIntoView({block:'center'})},0);
     return;
   }else{mapHide();$('ov').classList.add('solid');showCard('식물 강화','',[],`<button class="homebtn" id="cdHome">🏠 홈으로</button><div id="tabbody"></div>`);$('card').querySelector('p').remove();$('cdHome').onclick=()=>showHome();body=$('tabbody');
-    body.innerHTML=`<div class="gtop">${chImg('cat_eat')}<p class="seeds">햇살 ${meta.seeds}</p></div><p style="font-size:13px">햇살로 식물을 미리 키워요 <button class="qm" data-tip="star">?</button></p><div class="plist" id="plist"></div><h3 style="margin:14px 0 6px">1회용 아이템</h3><div class="plist" id="ilist"></div>`;
+    body.innerHTML=`<div class="gtop">${chImg('cat_eat')}</div><p style="font-size:13px">햇살로 식물을 미리 키워요 <button class="qm" data-tip="star">?</button></p><div class="plist" id="plist"></div><h3 style="margin:14px 0 6px">1회용 아이템</h3><div class="plist" id="ilist"></div>`;
     for(const k in ITEMS){const it=ITEMS[k],row=document.createElement('div');row.className='prow';row.innerHTML=`${itemIc(k,34)}<span><b>${it.name} <span class="st">×${meta.items[k]||0}</span></b><small>${it.txt}</small></span>`;
       const b=btn(`<span class="n">사기</span><span class="c">햇살 ${it.cost}</span>`,'',()=>{if(meta.seeds<it.cost)return;meta.seeds-=it.cost;meta.items[k]=(meta.items[k]||0)+1;saveMeta();pkey='';menu('g')});b.disabled=meta.seeds<it.cost;row.append(b);$('ilist').append(row)}
     for(const k of ORDER){const d=T[k],n=star(k),cost=starCost(n),row=document.createElement('div');row.className='prow';
@@ -1213,7 +1213,7 @@ let tut=0;/* 텃밭 첫 안내 단계: 1 심기 → 2 자라는 중 → 3 거두
 function openFarm(first){if(first)tut=1;mapHide();
   if(!$('farm')){const d=document.createElement('div');d.id='farm';document.body.append(d)}
   const F=$('farm');F.hidden=false;
-  F.innerHTML=`<div class="fhead"><button id="fback">← 돌아가기</button><b>나의 텃밭</b><span class="fsun">☀️ <b id="fsun">${meta.seeds}</b></span></div>
+  F.innerHTML=`<div class="fhead"><button id="fback">← 돌아가기</button><b>나의 텃밭</b><span class="fsun"></span></div>
   <div class="fland"><div class="fzone" id="fzone"><span class="fzname">${ZONES[0].name}</span></div></div>
   <div class="fsay">${charImg(tut?'leaf_fairy':'cactus_happy','fch')}<span id="fmsg"></span></div>
   <div class="fbag" id="fbag"></div>
@@ -1247,8 +1247,9 @@ function nightShow(){const z=$('fzone');if(!z)return;const lv=nfLv(),d=document.
   if(lv>=3)T.push(setTimeout(()=>{d.insertAdjacentHTML('beforeend','<b class="nq">!</b>');d.classList.add('jump')},2300));
   T.push(setTimeout(bye,lv>=3?3200:2800));
   fmsg(['','밤사이 누가 다녀갔나 봐… 반짝이는 흔적이 있어요','수풀 뒤에 그림자가…? 작물이 조금 더 자랐어요','뿔 달린 그림자가 달빛을 뿌리고 숨었어요!','밤의 친구가 또 왔어요! 작물이 쑥 자랐어요'][lv])}
-let sunT;function sunCount(a,b){/* 수확하면 오른쪽 위 햇살 숫자가 톡톡 올라가요 */const el=$('fsun');if(!el)return;clearInterval(sunT);let v=a;const st=Math.max(1,Math.ceil((b-a)/12));
-  el.parentNode.classList.remove('bump');void el.offsetWidth;el.parentNode.classList.add('bump');sunT=setInterval(()=>{v=Math.min(b,v+st);el.textContent=v;if(v>=b)clearInterval(sunT)},45)}
+let sunT;function sunShow(on){const h=$('hsun');if(!h)return;h.classList.toggle('on',!!on);if(on&&!sunT)h.innerHTML=`☀️ <b>${meta.seeds||0}</b>`}
+function sunCount(a,b){/* 수확하면 오른쪽 위 햇살 숫자가 톡톡 올라가요 */const el=$('hsun').querySelector('b');if(!el)return;clearInterval(sunT);let v=a;const st=Math.max(1,Math.ceil((b-a)/12));
+  el.parentNode.classList.remove('bump');void el.offsetWidth;el.parentNode.classList.add('bump');sunT=setInterval(()=>{v=Math.min(b,v+st);el.textContent=v;if(v>=b){clearInterval(sunT);sunT=0}},45)}
 function fmsg(m){const el=$('fmsg');if(el)el.textContent=m}
 function drawBag(pick){const B=$('fbag'),ks=Object.keys(CROPS).filter(k=>farm.seeds[k]>0);
   B.innerHTML=`<div class="fbt">${pick?'어떤 씨앗을 심을까요?':'가진 씨앗'}${pick?' <button id="fcancel">취소</button>':''}</div>`+(ks.length?ks.map(k=>`<button class="fseed" data-k="${k}" ${pick?'':'disabled'}>${seedIc(k)}<b>${CROPS[k].name}</b><small>×${farm.seeds[k]} · ${fmtH(CROPS[k].h/farm.speed)}</small></button>`).join(''):'<p class="fnone">씨앗이 없어요. 스테이지를 깨면 받아요</p>');
@@ -1271,7 +1272,7 @@ function farmLayout(){const F=$('farm'),L=F&&F.querySelector('.fland'),sy=F&&F.q
   const W=F.clientWidth,yb=sy.offsetTop,H=Math.max(W*1.5,Math.min(yb+sy.offsetHeight,W*1.5*1.25)),Wf=H/1.5,cut=(Wf-W)/2/Wf*100,m=Math.max(7,cut+1.5);
   L.style.cssText=`width:${Wf}px;height:${H}px;left:${(W-Wf)/2}px;right:auto;background-size:100% 100%`;
   const z=$('fzone');z.style.left=m+'%';z.style.width=(100-2*m)+'%'}
-function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;if(!sunT||$('fsun').textContent==meta.seeds)$('fsun').textContent=meta.seeds;
+function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;sunShow(1);
   farmLayout();const Z=ZONES[0],used=placePlots(),b=z.getBoundingClientRect();
   z.style.setProperty('--fs',Math.max(40,Math.min(110,b.width/Z.cols*.9,b.height/Z.rows-27))+'px');/* 한 칸 안에 그림+타이머가 다 들어가는 크기 */
   z.querySelectorAll('.fcell,.fwait').forEach(e=>e.remove());if(tut===2&&farmReady()){tut=3;fmsg('④ 다 자랐어! 열매를 눌러 거둬 봐')}
@@ -1303,9 +1304,9 @@ reset(cleared+1);fit();menu();
   let homeT;const closeHome=after=>{clearTimeout(homeT);const t=$('title');mapHide();if(featNew())menu();else if(after)after();/* 갈 화면을 홈 뒤에 먼저 띄우고 홈만 흐려지게 → 전투 화면이 안 비침 */
     t.classList.remove('fin');t.classList.add('out');setTimeout(()=>{t.style.display='none';t.classList.remove('out')},500)};
   showHome=()=>{S.state='menu';$('say').classList.remove('on');const t=$('title');
-    $('hsun').innerHTML=`☀️ <b>${meta.seeds||0}</b>`;$('hsF').classList.toggle('lock',!featOpen('farm'));t.classList.remove('out');t.classList.add('fin');t.style.display='';
+    sunShow(1);$('hsF').classList.toggle('lock',!featOpen('farm'));t.classList.remove('out');t.classList.add('fin');t.style.display='';
     clearTimeout(homeT);homeT=setTimeout(()=>{hideCard();mapHide();const F=$('farm');if(F&&!F.hidden){F.hidden=true;clearInterval(farmT)}},300)};/* 홈이 먼저 서서히 덮은 뒤 뒤 화면 정리 *//* 게임·지도·텃밭·강화 어디서든 홈으로 */
-  $('hsun').innerHTML=`☀️ <b>${meta.seeds||0}</b>`;
+  sunShow(1);
   if(!featOpen('farm'))$('hsF').classList.add('lock');
   $('hsS').onclick=()=>closeHome(()=>menu('s'));
   $('hsG').onclick=()=>closeHome(()=>menu('g'));
