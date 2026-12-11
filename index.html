@@ -12,7 +12,7 @@
 <meta name="application-name" content="내 텃밭">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!-- 홈 화면 앱: 상태줄을 게임 화면과 분리된 단색 바로 (게임이 상태줄 아래로 깔리지 않음). 바꾸면 홈 화면 아이콘을 지우고 다시 추가해야 적용 -->
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#7fb05c">
 <meta name="claude:search" content="내 텃밭에서 나가! 꼬마 식물들의 정원 수호 작전. 휴대폰 세로 화면용 타워 디펜스 게임. 정원에 화분 식물을 끌어다 심고, 같은 식물끼리 겹쳐 합체시키면 더 커지고 강해진다. 애벌레부터 사슴벌레, 말벌, 두더지 대장까지 점점 강해지는 벌레를 막으며 스테이지를 하나씩 깨 나간다.">
 <link rel="preload" href="fonts/dongdong.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,9 +27,9 @@
 :root{color-scheme:dark;--bg:#1d2f24;--wood:#2b4232;--ink:#f4ead2;--dim:#b9c4a8;--acc:#f2a03d}
 *{box-sizing:border-box;min-width:0}
 .ver{text-align:center;font-size:11px;color:#9fb59a;margin:8px 0 0}
-#topcap{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#7fb05c;z-index:40;pointer-events:none}
+#topcap{display:none}/* 아이폰: 화면이 시계 줄 뒤까지 꽉 차게(black-translucent). 버튼·글자는 safe-area 안쪽 */
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Dongdong",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-#app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) * 2.2 + 6px) 8px env(safe-area-inset-bottom);box-sizing:border-box}/* 아이폰 상태줄 아래 흐림 구역(상태줄 높이의 약 1.2배, 아이폰 사진으로 측정)을 피해서 정보줄을 내림. 상태줄이 따로 있으면(inset 0) 6px만 */
+#app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 8px env(safe-area-inset-bottom);box-sizing:border-box}/* 아이폰 상태줄 아래 흐림 구역(상태줄 높이의 약 1.2배, 아이폰 사진으로 측정)을 피해서 정보줄을 내림. 상태줄이 따로 있으면(inset 0) 6px만 */
 header{display:flex;gap:6px;padding:8px 2px 6px}
 .stat{flex:1;background:var(--wood);border-radius:12px;padding:4px 8px;display:flex;flex-direction:column;align-items:center}
 .stat small{font-size:12px;color:var(--dim)}
@@ -72,7 +72,7 @@ button:disabled{opacity:.42}
 .stages button{font:17px "Dongdong",sans-serif}
 .stages button.done{background:#4d7a55}
 .plist{display:grid;gap:6px;margin:6px 0 4px;text-align:left}
-.prow{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center;background:#2b4232;border-radius:11px;padding:6px 6px 6px 10px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;background:#2b4232;border-radius:11px;padding:6px 6px 6px 10px}
 .prow i{width:14px;height:14px;border-radius:50%}
 .prow b{font:16px "Dongdong",sans-serif;font-weight:400;display:block}
 .prow small{color:var(--dim);font-size:12px}
@@ -298,7 +298,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 #title.home #crawl{bottom:calc(env(safe-area-inset-bottom) + 4% + 70px)}
 #stage:has(#ov:not([hidden])) #irow{visibility:hidden}
 /* 나의 텃밭 */
-#farm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:linear-gradient(#cfe8a8,#9fcf78);padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);max-width:520px;margin:0 auto;color:#4a2f16}
+#farm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:linear-gradient(#cfe8a8,#9fcf78);padding:calc(env(safe-area-inset-top) + 4px) 8px env(safe-area-inset-bottom);max-width:520px;margin:0 auto;color:#4a2f16}
 #farm[hidden]{display:none}
 #farm.hasbg{background:#afc42f;overflow:hidden}
 #farm .fland{display:contents}
@@ -338,7 +338,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .fbt{width:100%;font:14px "Dongdong",sans-serif;display:flex;justify-content:space-between;align-items:center}
 .fbt button{min-height:0;padding:2px 10px;font-size:13px;background:#e8dcc0;color:#5a3a1c;border-radius:999px}
 .fseed{flex:1 0 70px;max-width:110px;min-height:0;flex-direction:column;gap:0;padding:4px 2px;background:#fdebc4;border:2px solid #7a4f2a;border-radius:12px;color:#5a3a1c}
-.fseed:disabled{opacity:1}.fseed .fe{font-size:26px}.fseed b{font:14px "Dongdong",sans-serif}.fseed small{font-size:11px;color:#8a6a48}
+.fseed:disabled{opacity:1}.fseed .fe{font-size:26px}.fseed .sic{width:44px;height:44px;object-fit:contain;margin:-2px 0}.prow .pic{width:38px;height:38px;object-fit:contain;flex:none}.iic{object-fit:contain;vertical-align:middle;flex:none}.fseed b{font:14px "Dongdong",sans-serif}.fseed small{font-size:11px;color:#8a6a48}
 .fnone{margin:4px;font-size:13px}
 .fdev{font-size:11px;color:#3d5a2a;margin:4px 2px 6px;display:flex;gap:4px;align-items:center}
 .fdot{display:inline-block;font-style:normal;background:#e2553f;color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-left:2px}
@@ -398,7 +398,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-h';
+const BUILD='12.11-i';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -974,7 +974,7 @@ function panel(){
   if(S.sel&&!t)S.sel=null;
   const key='tray'+cleared+'/'+S.stage+JSON.stringify(meta.items)+S.item;
   if(key!==pkey){pkey=key;box.innerHTML='';const ib=$('items');ib.innerHTML='';
-    for(const k in ITEMS){const n=meta.items[k]||0,b=btn(ITEMS[k].i+n,S.item===k?'on':'',()=>{if(S.state!=='play')return;if(k==='water'){useItem('water');return}S.item=S.item===k?null:k;S.arm=null;S.sel=null;pkey='';dirty=true;if(S.item)toast(ITEMS[k].i+' '+ITEMS[k].txt)});b.disabled=!n||k==='water'&&S.boost>S.t;ib.append(b)}
+    for(const k in ITEMS){const n=meta.items[k]||0,b=btn(itemIc(k)+n,S.item===k?'on':'',()=>{if(S.state!=='play')return;if(k==='water'){useItem('water');return}S.item=S.item===k?null:k;S.arm=null;S.sel=null;pkey='';dirty=true;if(S.item)toast(ITEMS[k].i+' '+ITEMS[k].txt)});b.disabled=!n||k==='water'&&S.boost>S.t;ib.append(b)}
     {
       for(const k of ORDER){const d=T[k],b=btn(`<span class="pic"><img src="art/${k}_1.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{style:'background:${d.col}'}))">${d.el?elSvg(d.el):''}${open(k)&&star(k)>1?`<em>★${star(k)}</em>`:''}${!open(k)?'<span class="lk">🔒</span>':!allowed(k)?'<span class="lk">🚫</span>':''}</span><span class="pr">${open(k)?`<span class="coin"></span>${d.cost}`:chName(UA[k])+' 클리어'}</span>`,'seed');b.dataset.k=k;if(open(k)&&!allowed(k))b.classList.add('ban');
         b.onpointerdown=ev=>{if(S.state!=='play')return;if(!open(k)){toast(`${d.name}은(는) ${chName(UA[k])}을 처음 깨면 열려요`);return}if(!allowed(k)){toast(`이번 판은 ${limTxt(sdef(S.stage).lim)}`);return}ev.preventDefault();drag={type:k,from:null,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};S.sel=null};
@@ -1044,10 +1044,10 @@ function menu(tab){
     return;
   }else{
     body.innerHTML=`<div class="gtop">${chImg('cat_eat')}<p class="seeds">햇살 ${meta.seeds}</p></div><p style="font-size:13px">햇살로 식물을 미리 키워요 <button class="qm" data-tip="star">?</button></p><div class="plist" id="plist"></div><h3 style="margin:14px 0 6px">1회용 아이템</h3><div class="plist" id="ilist"></div>`;
-    for(const k in ITEMS){const it=ITEMS[k],row=document.createElement('div');row.className='prow';row.innerHTML=`<i style="background:none;font-size:22px;font-style:normal">${it.i}</i><span><b>${it.name} <span class="st">×${meta.items[k]||0}</span></b><small>${it.txt}</small></span>`;
+    for(const k in ITEMS){const it=ITEMS[k],row=document.createElement('div');row.className='prow';row.innerHTML=`${itemIc(k,34)}<span><b>${it.name} <span class="st">×${meta.items[k]||0}</span></b><small>${it.txt}</small></span>`;
       const b=btn(`<span class="n">사기</span><span class="c">햇살 ${it.cost}</span>`,'',()=>{if(meta.seeds<it.cost)return;meta.seeds-=it.cost;meta.items[k]=(meta.items[k]||0)+1;saveMeta();pkey='';menu('g')});b.disabled=meta.seeds<it.cost;row.append(b);$('ilist').append(row)}
     for(const k of ORDER){const d=T[k],n=star(k),cost=starCost(n),row=document.createElement('div');row.className='prow';
-      row.innerHTML=`<i style="background:${d.col}"></i><span><b>${d.el?elSvg(d.el)+' ':''}${d.name} <span class="st">${stars(n)}</span></b><small>${d.desc}</small></span>`;
+      row.innerHTML=`<img class="pic" src="art/icon_${k}.webp" alt="" onerror="this.outerHTML='<i style=&quot;background:${d.col}&quot;></i>'"><span><b>${d.el?elSvg(d.el)+' ':''}${d.name} <span class="st">${stars(n)}</span></b><small>${d.desc}</small></span>`;
       if(!owned(k)){row.classList.add('lock');row.append(btn(`<span class="n">🔒 잠김</span><span class="c">${chName(UA[k])} 클리어</span>`));row.lastChild.disabled=true;$('plist').append(row);continue}
       const b=btn(n>=MAXSTAR?'최대':`<span class="n">강화</span><span class="c">햇살 ${cost}</span>`,'',()=>{if(meta.seeds<cost)return;meta.seeds-=cost;meta.star[k]=n+1;saveMeta();pkey='';menu('g')});
       b.disabled=n>=MAXSTAR||meta.seeds<cost;row.append(b);$('plist').append(row)}
@@ -1126,8 +1126,15 @@ const CROPS={
   carrot:{name:'당근',cat:'채소',h:1,em:['🌱','🌿','🌼','🥕'],sun:[3,5],back:[1,2],w:5},
   tomato:{name:'토마토',cat:'채소',h:3,em:['🌱','🌿','🌼','🍅'],sun:[8,11],back:[1,2],w:4},
   tulip:{name:'튤립',cat:'꽃',h:4,em:['🌱','🌿','🌷','💐'],sun:[10,14],back:[1,1],w:3},
-  berry:{name:'딸기',cat:'과일',h:6,em:['🌱','☘️','🌸','🍓'],sun:[15,20],back:[1,2],w:2}
+  berry:{name:'딸기',cat:'과일',h:6,em:['🌱','☘️','🌸','🍓'],sun:[15,20],back:[1,2],w:2},
+  radish:{name:'무',cat:'채소',h:2,em:['🌱','🌿','🌿','🥬'],sun:[5,8],back:[1,2],w:4},
+  cucumber:{name:'오이',cat:'채소',h:3,em:['🌱','🌿','🌼','🥒'],sun:[8,11],back:[1,2],w:3},
+  eggplant:{name:'가지',cat:'채소',h:4,em:['🌱','🌿','🌸','🍆'],sun:[10,14],back:[1,2],w:3},
+  corn:{name:'옥수수',cat:'채소',h:5,em:['🌱','🌿','🌾','🌽'],sun:[12,17],back:[1,2],w:2}
 };
+/* 씨앗 봉지 그림 art/seed_<id>.webp(없으면 이모지), 식물 강화 아이콘 art/icon_<식물>.webp, 1회용 아이템 아이콘 art/item_<id>.webp */
+const seedIc=k=>`<span class="fe">${CROPS[k].em[3]}</span><img class="sic" src="art/seed_${k}.webp" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()">`;
+const itemIc=(k,sz)=>`<img class="iic" src="art/item_${k}.webp" alt="${ITEMS[k].i}" style="width:${sz||22}px;height:${sz||22}px" onerror="this.outerHTML=this.alt">`;
 const STAGE_AT=[0,.25,.6,1];/* 성장 비율이 이 값을 넘으면 다음 단계, 1이면 수확 */
 const FARM_KEY='garden-farm',ZONES=[{id:'front',name:'앞마당',x:4,y:6,w:92,h:88,cols:3,rows:3}];/* 구역(지금은 1개). 칸 늘리기 = cols·rows 숫자만 올리면 돼요 */
 let farm={plots:[],seeds:{},speed:1,harv:{},v:1};
@@ -1167,7 +1174,7 @@ function openFarm(first){if(first)tut=1;
 }
 function fmsg(m){const el=$('fmsg');if(el)el.textContent=m}
 function drawBag(pick){const B=$('fbag'),ks=Object.keys(CROPS).filter(k=>farm.seeds[k]>0);
-  B.innerHTML=`<div class="fbt">${pick?'어떤 씨앗을 심을까요?':'가진 씨앗'}${pick?' <button id="fcancel">취소</button>':''}</div>`+(ks.length?ks.map(k=>`<button class="fseed" data-k="${k}" ${pick?'':'disabled'}><span class="fe">${CROPS[k].em[3]}</span><b>${CROPS[k].name}</b><small>×${farm.seeds[k]} · ${fmtH(CROPS[k].h/farm.speed)}</small></button>`).join(''):'<p class="fnone">씨앗이 없어요. 스테이지를 깨면 받아요</p>');
+  B.innerHTML=`<div class="fbt">${pick?'어떤 씨앗을 심을까요?':'가진 씨앗'}${pick?' <button id="fcancel">취소</button>':''}</div>`+(ks.length?ks.map(k=>`<button class="fseed" data-k="${k}" ${pick?'':'disabled'}>${seedIc(k)}<b>${CROPS[k].name}</b><small>×${farm.seeds[k]} · ${fmtH(CROPS[k].h/farm.speed)}</small></button>`).join(''):'<p class="fnone">씨앗이 없어요. 스테이지를 깨면 받아요</p>');
   if(pick){$('fcancel').onclick=()=>{farmSel=null;drawBag(false)};B.querySelectorAll('.fseed').forEach(b=>b.onclick=()=>plantCrop(b.dataset.k));fmsg(tut===1?'② 씨앗을 골라 봐. 당근 추천!':'심을 씨앗을 골라요')}}
 const fmtH=h=>h>=1?h+'시간':Math.round(h*60)+'분';
 function plantCrop(k){if(!farmSel||!(farm.seeds[k]>0))return;farm.seeds[k]--;
