@@ -488,7 +488,7 @@ html:has(#forestv:not([hidden])){background:#9fd0ea}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-t';
+const BUILD='12.11-u';
 const HOMEBTN='<img class="hbi" src="art/road_arrow_l.webp" alt="">홈으로';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
@@ -601,7 +601,7 @@ const T={
   pepper:{el:'fire',name:'고추',cost:100,range:2.1,dmg:22,rate:1.3,splash:1.1,col:'#e2553f',at:4,desc:'터지는 범위 공격',giant:{splash:1.7,txt:'큰 폭발'}},
   dandy:{el:'wind',name:'민들레',cost:110,range:2.5,dmg:10,rate:.9,multi:3,col:'#f1efe4',at:6,desc:'씨앗으로 셋을 동시에',giant:{multi:6,txt:'씨앗 여섯 개'}},
   sun:{el:'bolt',name:'해바라기',cost:140,range:4.2,dmg:70,rate:2.2,col:'#f2c230',at:8,desc:'멀리 강한 한 방',giant:{splash:.9,txt:'빛 폭발'}},
-  trap:{el:'water',name:'파리지옥',cost:160,range:1.3,dmg:130,rate:1.8,pierce:1,col:'#c9474f',at:12,desc:'가까이서 껍질째 한입',giant:{splash:.7,txt:'주변까지 한입'}}
+  trap:{el:'water',name:'파리지옥',cost:160,range:1.6,rg:.08,rs:.02,dmg:130,rate:1.8,pierce:1,col:'#c9474f',at:12,desc:'가까이서 껍질째 한입',giant:{splash:.7,txt:'주변까지 한입'}}
 };
 /* 단계별 배율 (1~4단계). 합체할수록 한 칸에 더 큰 힘 */
 /* ===== 속성 상성: 식물 속성이 벌레 약점과 같으면 피해 1.75배 ===== */
@@ -648,7 +648,7 @@ const RULES=[{n:'맑음',i:'☀️',txt:'특별한 규칙 없어요',more:'특�
   {n:'비 오는 날',i:'🌧️',txt:'물 식물 UP · 불 식물 DOWN',more:'물 식물 +25%, 불 식물 -20%',el:{water:1.25,fire:.8},rain:1},{n:'밤',i:'🌙',txt:'사거리가 짧아져요 · 번개 UP',more:'모든 사거리 -10%, 번개 식물 +25%',el:{bolt:1.25},range:.9,dark:1},
   {n:'폭염',i:'🔥',txt:'불 UP · 물 DOWN · 벌레가 빨라요',more:'불 식물 +25%, 물 식물 -20%, 벌레 10% 빠름',el:{fire:1.25,water:.8},spd:1.1,heat:1},{n:'폭풍',i:'⛈️',txt:'바람·번개 UP · 벌레가 빨라요',more:'바람·번개 +20%, 벌레 10% 빠름',el:{wind:1.2,bolt:1.2},spd:1.1,rain:1,dark:1}];
 const rule=()=>RULES[sdef(S.stage).w];
-const stat=t=>{const b=T[t.type],k=t.lvl-1,g=t.lvl===LV?b.giant:{},m=star(t.type)-1,f=1+.15*m;const ru=S?rule():{},rf=(ru.el||{})[b.el]||1;return{range:b.range?(b.range+.3*k+.1*Math.min(m,5))*(ru.range||1):0,dmg:(b.dmg||0)*DM[k]*f*rf,rate:(b.rate||1)*RT[k],slow:b.slow&&Math.min(.8,SLOW[k]+.03*m),splash:g.splash||b.splash,multi:g.multi||b.multi,income:b.income&&Math.round(INC[k]*f)}};
+const stat=t=>{const b=T[t.type],k=t.lvl-1,g=t.lvl===LV?b.giant:{},m=star(t.type)-1,f=1+.15*m;const ru=S?rule():{},rf=(ru.el||{})[b.el]||1;return{range:b.range?(b.range+(b.rg??.3)*k+(b.rs??.1)*Math.min(m,5))*(ru.range||1):0,dmg:(b.dmg||0)*DM[k]*f*rf,rate:(b.rate||1)*RT[k],slow:b.slow&&Math.min(.8,SLOW[k]+.03*m),splash:g.splash||b.splash,multi:g.multi||b.multi,income:b.income&&Math.round(INC[k]*f)}};
 const hpMul=w=>(1+.12*(w-1)+.008*(w-1)**2)*diff(S.stage)*(sdef(S.stage).hp||1);/* hp: 통그림 판은 공터에만 심어서 길을 덜 덮음 → 스테이지별 벌레 체력 보정(봇으로 예전 난이도에 맞춤) */
 
 function makeWave(w){
@@ -1440,7 +1440,7 @@ reset(cleared+1);fit();menu();
     if(first)setTimeout(()=>playStory('ch1_start',()=>{reset(1);hideCard()}),350);
     if(last&&Date.now()-last>3*864e5)setTimeout(()=>say('cat_sleep','오랜만이에요! 정원이 기다리고 있었어요',3500),700)}}
 requestAnimationFrame(loop);
-window.__G={get ROUTES(){return ROUTES},canPlace,get ZONE(){return ZONE},get onPath(){return onPath},get blocked(){return blocked},meta,owned,menu,get S(){return S},allowed,sdef,get farm(){return farm},openFarm,update,startWave,T,E,makeWave,stat,plant,merge,reset};
+window.__G={ofs,get ROUTES(){return ROUTES},canPlace,get ZONE(){return ZONE},get onPath(){return onPath},get blocked(){return blocked},meta,owned,menu,get S(){return S},allowed,sdef,get farm(){return farm},openFarm,update,startWave,T,E,makeWave,stat,plant,merge,reset};
 }
 </script>
 </body>
