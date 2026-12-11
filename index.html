@@ -301,19 +301,19 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 #title.home #crawl{bottom:calc(env(safe-area-inset-bottom) + 4% + 70px)}
 #stage:has(#ov:not([hidden])) #irow{visibility:hidden}
 /* 나의 텃밭 */
-#farm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:linear-gradient(#cfe8a8,#9fcf78);padding:calc(env(safe-area-inset-top) + 4px) 8px env(safe-area-inset-bottom);max-width:520px;margin:0 auto;color:#4a2f16}
+#farm{position:fixed;inset:0;bottom:auto;height:100vh;height:100lvh;z-index:40;display:flex;flex-direction:column;background:linear-gradient(#cfe8a8,#9fcf78);padding:calc(env(safe-area-inset-top) + 4px) 8px env(safe-area-inset-bottom);max-width:520px;margin:0 auto;color:#4a2f16}
 #farm[hidden]{display:none}
 #farm.hasbg{background:#afc42f;overflow:hidden}
 #farm .fland{display:contents}
 #farm.hasbg .fland{display:block;position:absolute;z-index:0;left:0;right:0;top:0;aspect-ratio:2/3;background:url(art/garden_bg.webp) top/100% auto no-repeat}
 #farm.hasbg .fhead,#farm.hasbg .fsay,#farm.hasbg .fbag,#farm.hasbg .fdev{position:relative;z-index:2}
 #farm.hasbg .fhead>b{flex:0 auto;margin:0 auto;background:#fff5dcd8;border:2px solid #7a4f2a;border-radius:999px;padding:0 16px}
-#farm.hasbg .fzone{position:absolute;left:7%;width:86%;top:35.5%;height:41.5%;flex:none;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+#farm.hasbg .fzone{position:absolute;left:7%;width:86%;top:35%;height:37.5%;flex:none;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
 #farm.hasbg .fsay{margin-top:auto}
 #farm.hasbg .fdev{background:#fff5dcb0;border-radius:8px;padding:1px 6px;align-self:flex-start}
 #farm.hasbg .fland::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:12%;background:linear-gradient(#afc42f00,#afc42f)}
 .fhead{display:flex;align-items:center;gap:8px;padding:8px 0}
-.fhead b{flex:1;text-align:center;font:24px "Donghwa","Dongdong",sans-serif}
+.fhead b{flex:1;text-align:center;font:21px/1.5 "Dongdong",sans-serif;padding-top:1px}
 .fhead button{background:#fff5dc;border:2px solid #7a4f2a;border-radius:999px;padding:6px 12px;font:15px "Dongdong",sans-serif;color:#5a3a1c;min-height:0}
 .fsun{background:#fff5dc;border:2px solid #7a4f2a;border-radius:999px;padding:4px 10px;font:15px "Dongdong",sans-serif}.fsun b{font-size:17px}
 .fzone{position:relative;flex:1;min-height:0;border-radius:22px;border:5px solid #8a5a32;box-shadow:inset 0 0 0 4px #b98a5a,0 6px 14px #0003;background:repeating-linear-gradient(0deg,#8b5e3c 0 14px,#7a5133 14px 28px);overflow:hidden;touch-action:manipulation}
@@ -352,6 +352,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 스테이지 지도 화면: 지도만 꽉 차게 + 홈으로 버튼 */
 #mapv{position:fixed;inset:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:linear-gradient(#98e3f4 50%,#eefa86 50%)}
 #mapv[hidden]{display:none}
+html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){background:#eefa86}/* 아이폰 아래 빈 띠 대비: 바탕색을 화면 색과 맞춤 */
 #title.fin{animation:hfin .3s ease-out}@keyframes hfin{from{opacity:0}}
 #mapv::before,#mapv::after{content:"";position:fixed;left:max(0px,calc(50% - 260px));right:max(0px,calc(50% - 260px));height:50%;background:url(art/map_ch1.webp) 50% 0/100% 8000% no-repeat;filter:blur(4px);pointer-events:none}#mapv::before{top:0}#mapv::after{bottom:0;background-position:50% 100%}#mapv .wmap{z-index:1}#mapv .homebtn{position:fixed;z-index:6}
 #ov.solid{background:#1b2a1f}
@@ -433,7 +434,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-l';
+const BUILD='12.11-m';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
