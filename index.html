@@ -382,7 +382,7 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 .nf .ne i{width:30%;aspect-ratio:1.5;background:#ffe14a;border-radius:50%;box-shadow:0 0 6px #ffe14a,0 0 14px #ffc800;animation:nblink 1.3s .5s 2}
 .nf.l1 .nb{background:radial-gradient(#0b1030d0 35%,#0b103000 70%)}.nf.l1 .nb::before,.nf.l1 .nb::after{display:none}
 .nf.l2{opacity:.6;filter:blur(1.5px)}.nf.l3{opacity:.88}.nf.l3 .nh,.nf.l4 .nh{display:block}.nf.l4{width:36%}
-.nf.hasimg>:not(img){display:none}
+.nf.hasimg>:not(img):not(.nq){display:none}.nf.hasimg.l2{opacity:1;filter:none}/* 크레용 그림이 단계를 보여 주니 흐림 효과는 끔 */
 .nf.jump{animation:njump .35s ease-out 2}.nf.out{animation:nfout .5s ease-in forwards}
 .nf b.nq{position:absolute;right:6%;top:0;font:22px "Dongdong",sans-serif;color:#ffe14a;text-shadow:0 0 4px #000}
 .nsp{position:absolute;pointer-events:none;font-style:normal;font-size:24px;z-index:5;animation:nsp 1.8s ease-out forwards}
@@ -407,10 +407,10 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 .sart{flex:1;min-height:0;width:100%;object-fit:contain;margin:calc(48px + env(safe-area-inset-top)) -10px 96px;width:calc(100% + 20px);pointer-events:none;animation:sin .5s}
 .sstage{position:relative;height:min(38vh,320px);margin-bottom:92px;pointer-events:none}
 .sk{position:absolute;bottom:0;height:100%;max-width:56%;object-fit:contain;object-position:bottom;filter:brightness(.72) saturate(.75) drop-shadow(0 4px 4px #0004);transition:.25s}
-.sk.sis{left:0}.sk.bro{right:0;transform:scaleX(-1)}
+.sk.sis{left:0}.sk.bro{right:0}/* 크레용 남매(12.11-x)는 그림 방향 그대로 */
 .sk.leaf_fairy{left:28%;width:44%;bottom:35%;height:60%;opacity:1;filter:drop-shadow(0 4px 6px #0004);animation:cbob 2s ease-in-out infinite}
 .sk.on{filter:drop-shadow(0 4px 6px #0005)}
-.sk.sis.on{transform:scale(1.04);transform-origin:bottom}.sk.bro.on{transform:scaleX(-1) scale(1.04);transform-origin:bottom}.sbox.r .spic{right:6px}
+.sk.sis.on{transform:scale(1.04);transform-origin:bottom}.sk.bro.on{transform:scale(1.04);transform-origin:bottom}.sbox.r .spic{right:6px}
 .sbox b{display:inline-block;font:17px "Dongdong",sans-serif;background:#ffcf5a;border:2px solid #6b4423;border-radius:999px;padding:0 10px;margin-bottom:6px}
 .sbox.r b{float:right}
 .sbox p{clear:both;margin:0;font:17px/1.5 "Dongdong",sans-serif;color:#3a2414}
@@ -439,13 +439,21 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 .fwbar i{position:absolute;left:13%;top:57%;height:20%;border-radius:999px;background:linear-gradient(#a6e04a,#5fae2a);max-width:74%}
 .fwbar b{position:absolute;right:12%;top:15%;font:min(3.6vw,18px)/1.4 "Dongdong",sans-serif;font-weight:400;color:#5a2e0e}
 .fwgo{position:absolute;z-index:2;width:15%;min-height:0;padding:0;background:none;transform:translate(-50%,-50%);animation:sbob 1.2s ease-in-out infinite}.fwgo img{width:100%;display:block}
-.fdet{margin:auto 0;padding:calc(env(safe-area-inset-top) + 56px) 16px 24px;display:flex;flex-direction:column;align-items:center;gap:14px}
-#forestv:has(.fdet){background:#fbf4ec}
-.fdhead{position:relative;width:min(58vw,280px)}.fdhead img{width:100%;display:block;filter:drop-shadow(0 3px 2px #0005)}.fdhead b{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);font:min(6.4vw,32px)/1 "Dongdong",sans-serif;font-weight:400;color:#5a2e0e;white-space:nowrap}
-.fdbar{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;font:15px "Dongdong",sans-serif;color:#5a3418}.fdbar .fwbar{position:relative;transform:none;width:min(56vw,230px)}.fdbar .fwbar b{font-size:min(4.4vw,20px)}
-.fdart{display:flex;align-items:center;gap:8px;background:#fff8e6;border:2.5px dashed #b08a5a;border-radius:16px;padding:14px;font:16px/1.4 "Dongdong",sans-serif;color:#5a3418;width:min(86vw,380px);box-sizing:border-box;min-height:170px}.fdart .cch{width:72px;height:72px;flex:none}.fdart small{font-size:13px;color:#8a6a48}
-.fdslots{display:flex;gap:14px}.fdslots i{width:70px;height:70px;border-radius:18px;background:#fdebc4;border:3px solid #7a4f2a;box-shadow:0 3px 0 #7a4f2a55;display:flex;align-items:center;justify-content:center;font:34px "Dongdong",sans-serif;font-style:normal;color:#b08a5a}
-.fdback .hbi{height:24px}.fdback{display:flex;flex-direction:row;align-items:center;gap:3px;min-height:0;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:999px;padding:8px 18px;font:16px "Dongdong",sans-serif;color:#5a3418;box-shadow:0 3px 0 #7a4f2a66}
+.fdet{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;background:#d9c7a0}
+.fdbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none}
+.fdph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76%;text-align:center;background:#fff8e6d0;border:2.5px dashed #b08a5a;border-radius:16px;padding:12px;font:16px/1.4 "Dongdong",sans-serif;color:#5a3418}.fdph small{font-size:13px;color:#8a6a48}
+.fdtop{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
+.fdback2{position:absolute;left:8px;top:0;width:min(13vw,56px);min-height:0;padding:0;background:none;pointer-events:auto}.fdback2 img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0005)}
+.fdhead{position:relative;width:min(60vw,290px)}.fdhead img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0005)}.fdhead b{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font:min(7vw,34px)/1 "Dongdong",sans-serif;font-weight:400;color:#5a2e0e;white-space:nowrap}
+.fdbar{position:relative;width:min(66vw,310px);margin-top:-2px}.fdbar img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0004)}
+.fdbar i{position:absolute;left:19.6%;top:21.5%;height:45%;border-radius:999px;background:linear-gradient(#a6e04a,#5fae2a);box-shadow:inset 0 -3px 0 #3f8a1a55;max-width:58.4%}
+.fdbar b{position:absolute;left:80%;right:4%;top:50%;transform:translateY(-50%);text-align:center;font:min(4.4vw,20px)/1 "Dongdong",sans-serif;font-weight:400;color:#5a2e0e}
+.fdslots{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;justify-content:center;gap:2%;z-index:2}
+.fdit{position:relative;flex:0 0 30%;min-height:0;padding:0;background:none;display:block}.fdit img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0005)}
+.fdit b.sm{font-size:min(2.7vw,12px)}
+.fdit.fl b{left:12%;right:10%;bottom:14.5%}
+.fdbar.fl i{left:16%;top:23%;height:50%;max-width:66%}.fdbar.fl b{left:83%;right:3%}
+.fdit b{position:absolute;left:10%;right:10%;bottom:5%;height:16%;display:flex;align-items:center;justify-content:center;text-align:center;font:min(3.2vw,14px)/1.05 "Dongdong",sans-serif;font-weight:400;letter-spacing:-.04em;color:#5a2e0e;word-break:keep-all}
 html:has(#forestv:not([hidden])){background:#9fd0ea}
 
 /* 이야기책 */
@@ -489,7 +497,7 @@ html:has(#forestv:not([hidden])){background:#9fd0ea}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-v';
+const BUILD='12.11-x';
 const HOMEBTN='<img class="hbi" src="art/road_arrow_l.webp" alt="">홈으로';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
@@ -726,7 +734,12 @@ let wakeL=null;function wakeSet(){const on=meta.wake!==0&&document.visibilitySta
 document.addEventListener('visibilitychange',wakeSet);addEventListener('pointerdown',wakeSet,{passive:true});
 /* ===== 우리의 숲 (12.11-s, 화면 틀만): 홈 표지판 → 세계지도(아래→위 숲 4곳, 시작의 숲만 열림) → 시작의 숲(그림 준비 중)
    회복 %·특별 아이템은 아직 미정 → meta.forest={pct:{start:0}} 자리만. 숲 추가는 FORESTS 표에 한 줄 */
-const FORESTS=[{id:'start',name:'시작의 숲',x:50,y:84},{id:'flower',name:'꽃의 숲',x:28,y:63,cl:[34,62,78,0]},{id:'fruit',name:'열매의 숲',x:62,y:43,cl:[60,42,76,1]},{id:'myst',name:'신비의 숲',x:40,y:19,cl:[46,18,84,0]}];
+const FORESTS=[{id:'start',name:'시작의 숲',x:50,y:84,items:['비옥한 비료','마르지 않는 샘물','따뜻한 햇살']},{id:'flower',name:'꽃의 숲',x:28,y:63,cl:[34,62,78,0],ui:'flower',items:['생명의 꽃씨','영롱한 이슬','꽃잎을 부르는 바람']},{id:'fruit',name:'열매의 숲',x:62,y:43,cl:[60,42,76,1]},{id:'myst',name:'신비의 숲',x:40,y:19,cl:[46,18,84,0]}];/* items 없는 숲(열매·신비)=아이템 미정 */
+/* 저장(garden-meta 안): meta.forest.pct[숲id]=회복률 0~100, meta.forest.found[숲id]=[0/1,0/1,0/1] 아이템 발견. 둘은 따로 움직임 */
+const FSTEP=[0,25,50,75,100],forestStep=pc=>FSTEP.filter(n=>pc>=n).pop();/* 배경 = art/forest_<숲id>_<단계>.webp */
+const forestFound=(id,n)=>!!(((meta.forest||{}).found||{})[id]||[])[n];
+function forestFind(id,n){meta.forest=meta.forest||{};const fd=meta.forest.found=meta.forest.found||{};(fd[id]=fd[id]||[0,0,0])[n]=1;saveMeta()}/* 아이템 발견(언제 부를지=드롭 규칙은 미정) */
+function forestSetPct(id,pc){meta.forest=meta.forest||{};(meta.forest.pct=meta.forest.pct||{})[id]=Math.max(0,Math.min(100,pc));saveMeta()}
 const forestPct=id=>((meta.forest||{}).pct||{})[id]||0,forestOpenAt=i=>i===0;/* 다음 숲 열리는 조건은 나중에 */
 function forestView(){let v=$('forestv');if(!v){v=document.createElement('div');v.id='forestv';document.body.append(v)}v.hidden=false;S.state='menu';sunShow(1);$('say').classList.remove('on');return v}
 function forestOpen(){const v=forestView();
@@ -737,12 +750,20 @@ function forestOpen(){const v=forestView();
     if(op)h+=`<div class="fwbar" style="left:${f.x}%;top:${f.y+7.6}%"><i style="width:${forestPct(f.id)}%"></i><b>${forestPct(f.id)}%</b></div><button class="fwgo" data-i="${i}" style="left:${f.x+20}%;top:${f.y-1}%"><img src="art/forest_play.webp" alt="들어가기"></button>`});
   v.innerHTML=h+'</div>';$('fvHome').onclick=()=>showHome();
   v.querySelectorAll('.fwz,.fwgo').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(forestOpenAt(i))forestDetail(i);else tip(LOCK+' '+FORESTS[i].name+'<br>'+FORESTS[i-1].name+'을 되살리면 열려요')})}
-function forestDetail(i){const v=forestView(),f=FORESTS[i],pc=forestPct(f.id);storyUnlock(st=>st.forest&&st.forest[0]===f.id&&pc>=st.forest[1]);
-  v.innerHTML=`<button class="homebtn" id="fvHome">${HOMEBTN}</button><div class="fdet"><div class="fdhead"><img src="art/forest_plate_${i}.webp" alt=""><b>${f.name}</b></div>
-    <div class="fdbar"><span>숲 회복 진행률</span><div class="fwbar"><i style="width:${pc}%"></i><b>${pc}%</b></div></div>
-    <div class="fdart">${chImg('cat_stand')}<p>숲 그림을 준비하고 있어요<br><small>텃밭에서 거둔 작물로 숲이 조금씩 살아나요</small></p></div>
-    <div class="fdslots">${[0,1,2].map(()=>'<i>?</i>').join('')}</div><button class="fdback" id="fdBack"><img class="hbi" src="art/road_arrow_l.webp" alt="">숲 지도로</button></div>`;
-  $('fvHome').onclick=()=>showHome();$('fdBack').onclick=()=>forestOpen()}
+function forestDetail(i){const v=forestView(),f=FORESTS[i],pc=forestPct(f.id),stp=forestStep(pc);
+  storyUnlock(st=>st.forest&&st.forest[0]===f.id&&pc>=st.forest[1]||st.item&&st.item[0]===f.id&&forestFound(f.id,st.item[1]));
+  /* 아이템 칸: 못 찾음=물음표 상자(fd_card_q), 찾음=art/fd_card_<숲id>_<n>.webp (그림 없으면 물음표 상자 그대로) */
+  /* 숲마다 다른 UI 조각(ui:'flower' → fd_title_flower·fd_bar_flower, 꽃 카드는 이름 띠 위치가 달라 .fl) */
+  const ui=f.ui?'_'+f.ui:'',its=(f.items||['???','???','???']).map((nm,n)=>{const g=f.items&&forestFound(f.id,n);
+    return `<button class="fdit${g?' got':''}${g&&f.ui?' fl':''}" data-n="${n}"><img src="art/${g?`fd_card_${f.id}_${n}`:'fd_card_q'}.webp" alt="${nm}" onerror="this.onerror=null;this.src='art/fd_card_q.webp';this.parentNode.classList.remove('fl')"><b${nm.length>8?' class="sm"':''}>${nm}</b></button>`}).join('');
+  v.innerHTML=`<div class="fdet"><img class="fdbg" src="art/forest_${f.id}_${stp}.webp" alt="" onerror="this.remove();document.querySelector('.fdph').hidden=false">
+    <p class="fdph" hidden>${f.name} ${stp}% 그림 자리<br><small>그림을 받으면 이 자리에 들어가요</small></p>
+    <div class="fdtop"><button class="fdback2" id="fdBack"><img src="art/fd_back.webp" alt="숲 지도로"></button>
+    <div class="fdhead"><img src="art/fd_title${ui}.webp" alt=""><b>${f.name}</b></div>
+    <div class="fdbar${f.ui?' fl':''}" aria-label="숲 회복 진행률 ${pc}%"><img src="art/fd_bar${ui}.webp" alt=""><i style="width:${pc*(f.ui?.66:.584)}%"></i><b>${pc}%</b></div></div>
+    <div class="fdslots">${its}</div></div>`;
+  $('fdBack').onclick=()=>forestOpen();
+  v.querySelectorAll('.fdit').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;tip(f.items&&forestFound(f.id,n)?`<b>${f.items[n]}</b><br>${f.name}에서 찾은 특별한 물건이에요`:'아직 찾지 못했어요<br>스테이지를 하다 보면 찾을 수 있어요')})}
 /* ===== 이야기책: 갈래별 탭 + 한 쪽에 이야기 하나, 좌우로 넘김. 안 열린 이야기는 자물쇠+여는 방법 ===== */
 let bookCat='main',bookPg=0;
 function openBook(dir){let d=$('book');if(!d){d=document.createElement('div');d.id='book';document.body.append(d)}
@@ -1230,10 +1251,10 @@ const STORY={
   farm_30:{cat:'farm',farmN:30,bg:'garden_bg.webp',title:'텃밭 이야기 2 · 풍성한 밭',lines:[]},
   farm_60:{cat:'farm',farmN:60,bg:'garden_bg.webp',title:'텃밭 이야기 3 · 숲으로 보내는 선물',lines:[]},
   ...Object.fromEntries([0,25,50,75,100].map(n=>[`fs_start_${n}`,{cat:'forest',forest:['start',n],bg:'forest_map.webp',title:`시작의 숲 · ${n}%`,lines:[]}])),
-  ...Object.fromEntries(['비옥한 비료','마르지 않는 샘물','따뜻한 햇살'].map((n,i)=>[`fs_start_i${i}`,{cat:'forest',item:['start',i],bg:'forest_map.webp',title:`시작의 숲 · ${n}`,lines:[]}]))
+  ...Object.fromEntries(FORESTS[0].items.map((n,i)=>[`fs_start_i${i}`,{cat:'forest',item:['start',i],bg:'forest_map.webp',title:`시작의 숲 · ${n}`,lines:[]}]))
 };
 /* 텃밭·숲 이야기 대사(초안, docs/이야기-대사표.md 와 같음) */
-const STORYLINES={"farm_10": [["bro", "누나! 바구니가 꽉 찼어!"], ["sis", "우리가 키워서 더 맛있겠다."], ["leaf_fairy", "잘했어! 남는 건 숲에 나눠 줄래?"], ["bro", "배고픈 벌레들이 사는 그 숲?"], ["leaf_fairy", "응. 숲이 배부르면 벌레도 덜 와."]], "farm_30": [["sis", "아침에 보니 당근이 훌쩍 컸어."], ["bro", "밤에 누가 몰래 물 준 거 아냐?"], ["sis", "에이, 우리 말고 누가 와."], ["bro", "흙에 커다란 발자국이 있던데…"], ["sis", "…내일 아침에 같이 보자."]], "farm_60": [["leaf_fairy", "너희 텃밭 덕분에 숲이 웃고 있어."], ["sis", "정말? 우리가 도움이 됐어?"], ["leaf_fairy", "그럼! 숲 친구들이 고맙대."], ["bro", "그럼 다음엔 더 많이 키울래!"], ["leaf_fairy", "좋아. 씨앗 선물 더 가져올게."]], "fs_start_0": [["bro", "여기가… 시작의 숲이야?"], ["sis", "나무가 다 말라 버렸네."], ["leaf_fairy", "원래는 초록빛이 가득했어."], ["leaf_fairy", "너희가 키운 작물이 숲을 살릴 거야."], ["sis", "좋아. 우리가 꼭 되살려 줄게!"]], "fs_start_25": [["bro", "누나, 새싹이 올라왔어!"], ["sis", "정말이네! 풀냄새도 나."], ["leaf_fairy", "숲이 다시 숨을 쉬기 시작했어."]], "fs_start_50": [["sis", "꽃이 피었어! 나무도 자랐고."], ["bro", "저기 나비도 왔다!"], ["leaf_fairy", "벌레들도 여기서 먹이를 찾을 거야."], ["bro", "그럼 우리 텃밭엔 덜 오겠네?"]], "fs_start_75": [["bro", "쉿! 물소리 들려?"], ["sis", "시냇물이 다시 흐르나 봐."], ["leaf_fairy", "숲이 거의 다 깨어났어."], ["bro", "근데 저 큰 발자국은 뭐지?"], ["leaf_fairy", "음… 밤에 오는 친구일걸?"]], "fs_start_100": [["sis", "와… 숲이 이렇게 예뻤구나."], ["bro", "우리가 해낸 거야!"], ["leaf_fairy", "고마워. 시작의 숲이 살아났어!"], ["leaf_fairy", "저 너머 꽃의 숲도 기다리고 있어."]], "fs_start_i0": [["bro", "이 자루 뭐지? 흙냄새가 나!"], ["leaf_fairy", "비옥한 비료야! 메마른 땅을 깨워 줘."], ["sis", "숲에 뿌려 주자."]], "fs_start_i1": [["sis", "이 병, 물이 줄지를 않아."], ["leaf_fairy", "마르지 않는 샘물이야."], ["bro", "말라 버린 시냇물에 부어 보자!"]], "fs_start_i2": [["bro", "손이 따뜻해… 빛이 나!"], ["leaf_fairy", "따뜻한 햇살 조각이야."], ["sis", "그늘진 숲에 비춰 주자."]]};
+const STORYLINES={"farm_10": [["bro", "누나! 바구니가 꽉 찼어!"], ["sis", "우리가 키워서 더 맛있겠다."], ["leaf_fairy", "잘했어! 남는 건 숲에 나눠 줄래?"], ["bro", "배고픈 벌레들이 사는 그 숲?"], ["leaf_fairy", "응. 숲이 배부르면 벌레도 덜 와."]], "farm_30": [["sis", "아침에 보니 당근이 훌쩍 컸어."], ["bro", "밤에 누가 몰래 물 준 거 아냐?"], ["sis", "에이, 우리 말고 누가 와."], ["bro", "흙에 커다란 발자국이 있던데…"], ["sis", "…내일 아침에 같이 보자."]], "farm_60": [["leaf_fairy", "너희 텃밭 덕분에 숲이 웃고 있어."], ["sis", "정말? 우리가 도움이 됐어?"], ["leaf_fairy", "그럼! 숲 친구들이 고맙대."], ["bro", "그럼 다음엔 더 많이 키울래!"], ["leaf_fairy", "좋아. 씨앗 선물 더 가져올게."]], "fs_start_0": [["bro", "여기가… 시작의 숲이야?"], ["sis", "나무가 다 말라 버렸네."], ["leaf_fairy", "원래는 초록빛이 가득했어."], ["leaf_fairy", "너희가 키운 작물이 숲을 살릴 거야."], ["sis", "좋아. 우리가 꼭 되살려 줄게!"]], "fs_start_25": [["bro", "누나, 새싹이 올라왔어!"], ["sis", "정말이네! 풀냄새도 나."], ["leaf_fairy", "숲이 다시 숨을 쉬기 시작했어."]], "fs_start_50": [["sis", "꽃이 피었어! 나무도 자랐고."], ["bro", "저기 나비도 왔다!"], ["leaf_fairy", "벌레들도 여기서 먹이를 찾을 거야."], ["bro", "그럼 우리 텃밭엔 덜 오겠네?"]], "fs_start_75": [["bro", "쉿! 물소리 들려?"], ["sis", "시냇물이 다시 흐르나 봐."], ["leaf_fairy", "숲이 거의 다 깨어났어."], ["bro", "근데 저 큰 발자국은 뭐지?"], ["leaf_fairy", "음… 밤에 오는 친구일걸?", "surprise"]], "fs_start_100": [["sis", "와… 숲이 이렇게 예뻤구나."], ["bro", "우리가 해낸 거야!"], ["leaf_fairy", "고마워. 시작의 숲이 살아났어!"], ["leaf_fairy", "저 너머 꽃의 숲도 기다리고 있어."]], "fs_start_i0": [["bro", "이 자루 뭐지? 흙냄새가 나!"], ["leaf_fairy", "비옥한 비료야! 메마른 땅을 깨워 줘.", "surprise"], ["sis", "숲에 뿌려 주자."]], "fs_start_i1": [["sis", "이 병, 물이 줄지를 않아."], ["leaf_fairy", "마르지 않는 샘물이야.", "surprise"], ["bro", "말라 버린 시냇물에 부어 보자!"]], "fs_start_i2": [["bro", "손이 따뜻해… 빛이 나!"], ["leaf_fairy", "따뜻한 햇살 조각이야.", "surprise"], ["sis", "그늘진 숲에 비춰 주자."]]};
 for(const k in STORYLINES)if(STORY[k])STORY[k].lines=STORYLINES[k];
 const STORYCAT=[['main','메인 이야기'],['farm','텃밭 이야기'],['forest','숲 이야기']];/* 갈래 추가는 여기 한 줄 */
 const storyHint=st=>st.hint||(st.farmN?`텃밭에서 작물을 ${st.farmN}번 거두면`:st.forest?`${FORESTS.find(f=>f.id===st.forest[0]).name}이 ${st.forest[1]}%가 되면`:st.item?'숲의 특별한 물건을 찾으면':'');
@@ -1244,9 +1265,9 @@ function storyUnlock(test,done){const ids=Object.keys(STORY).filter(k=>!storySee
 const storySeen=id=>!!(meta.story||{})[id];
 function playStory(id,done){const st=STORY[id];(meta.story=meta.story||{})[id]=1;saveMeta();
   let i=0;const d=document.createElement('div');d.id='story';if(st.art)d.classList.add('paper');else if(st.scene){d.classList.add('scene');d.style.backgroundImage=`url(art/${st.scene})`}else d.style.backgroundImage=`url(art/${st.bg})`;document.body.append(d);
-  const show=()=>{if(i>=st.lines.length){d.remove();done&&done();return}const[w,t]=st.lines[i];
-    const kid=k=>`<img class="sk ${k}${w===k?' on':''}" src="${charSrc(k)}" alt="">`;/* 이야기 장면: 남매 전신(+요정), 말하는 사람만 또렷하게 */
-    d.innerHTML=`<div class="stt">${st.title}</div><button class="sskip">건너뛰기 ▸▸</button>${st.scene?'':st.art?`<img class="sart" src="art/${st.art}" alt="">`:`<div class="sstage">${kid('sis')}${kid('bro')}${w==='leaf_fairy'?kid('leaf_fairy'):''}</div>`}<div class="sbox ${w==='sis'?'l':'r'}">${w==='sis'||w==='bro'?`<img class="spic" src="${charSrc(w+'_face')}" alt="">`:charImg(w,'spic')}<b>${WHO[w]||w}</b><p>${t}</p><i>▼</i></div>`;
+  const show=()=>{if(i>=st.lines.length){d.remove();done&&done();return}const[w,t,m]=st.lines[i],fm=w==='leaf_fairy'?fairySrc(m||(t.includes('!')?'happy':'')):'';
+    const kid=k=>`<img class="sk ${k}${w===k?' on':''}" src="${k==='leaf_fairy'?fm:charSrc(k)}" alt="">`;/* 이야기 장면: 남매 전신(+요정), 말하는 사람만 또렷하게 */
+    d.innerHTML=`<div class="stt">${st.title}</div><button class="sskip">건너뛰기 ▸▸</button>${st.scene?'':st.art?`<img class="sart" src="art/${st.art}" alt="">`:`<div class="sstage">${kid('sis')}${kid('bro')}${w==='leaf_fairy'?kid('leaf_fairy'):''}</div>`}<div class="sbox ${w==='sis'?'l':'r'}">${w==='sis'||w==='bro'?`<img class="spic" src="${charSrc(w+'_face')}" alt="">`:fm?`<img class="spic" src="${fm}" alt="">`:charImg(w,'spic')}<b>${WHO[w]||w}</b><p>${t}</p><i>▼</i></div>`;
     d.querySelector('.sskip').onclick=e=>{e.stopPropagation();i=st.lines.length;show()}};
   d.onclick=()=>{i++;show()};show()}
 /* ===================== 첫 전투 가이드 (1-1, 처음 한 번) ===================== */
@@ -1275,17 +1296,21 @@ function devPanel(){const bak=localStorage.getItem(DEVBAK),go=f=>()=>{f();locati
     [farm.speed>1?'⏩ 텃밭 빠르게: 켜짐 → 끄기':'⏩ 텃밭 빠르게 켜기 (1시간→1분)',()=>{farm.speed=farm.speed>1?1:60;saveFarm();devPanel()}],
     ['🌙 밤의 요정 부르기 (다음 텃밭 입장 때)',()=>{farm.nforce=1;saveFarm();devPanel()}],
     [`🌙 요정 모습 단계: 다음 방문 ${Math.min(4,nfLv()+1)}단계 → 바꾸기`,()=>{const l=nfLv()%4;farm.nv=NIGHT.lv[(l+1)%4]-1;saveFarm();devPanel()}],
+    ...(bak?[[`🌳 시작의 숲 회복률 ${forestPct('start')}% → +25%`,()=>{forestSetPct('start',(forestPct('start')+25)%125);devPanel()}],
+    ['🎁 시작의 숲 아이템 하나 찾기',()=>{const n=[0,1,2].find(n=>!forestFound('start',n));if(n==null){meta.forest.found.start=[0,0,0];saveMeta()}else forestFind('start',n);devPanel()}]]:[]),/* 모두 열기(백업) 뒤에만 */
     ['🗑️ 기록 초기화',()=>showCard('기록을 모두 지울까요?','클리어한 스테이지, 햇살, 별 강화, 아이템, 최고 기록이 전부 지워지고 1스테이지부터 다시 시작해요. 되돌릴 수 없어요.',[['취소',()=>menu()],['모두 지우고 처음부터',go(()=>['garden-meta','garden-cleared',DEVBAK].forEach(k=>localStorage.removeItem(k)))]],'','cat_sleep')],
     ['닫기',()=>menu()]],
     `<p class="gseed" style="font-size:13px">모두 열기 = 챕터1 전체·모든 식물·텃밭·스토리·기능 해금 + 텃밭 씨앗 각 3개${bak?'<br>원래대로 = 모두 열기 전 기록으로 되돌려요':''}<br>텃밭 빠르게는 켠 뒤 새로 심는 작물부터 적용돼요</p>`,'cat_stand')}
 const featLockMsg=k=>`${FEATURES[k].name}은(는) ${chName(FEATURES[k].at)}을 깨면 열려요`;
 /* 캐릭터 그림: webp 가 없으면 svg(임시) */
 const charSrc=ch=>`art/char_${ch}.webp`;
+/* 잎요정 표정: ''=기본, 'happy'=웃음, 'surprise'=놀람. 이야기 대사 3번째 칸에 적으면 그 표정, 없으면 '!' 있는 대사는 웃음 */
+const fairySrc=m=>charSrc('leaf_fairy'+(m?'_'+m:''));
 const charImg=(ch,cls)=>`<img class="${cls||'cch'}" src="${charSrc(ch)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='art/char_${ch}.svg'}">`;
 function featIntro(k){featSeen(k);
   if(k==='farm'){if(!farm.started){farm.started=1;farm.seeds={carrot:3,tomato:1};saveFarm()}
     const fairy=()=>showCard('나의 텃밭이 열렸어요!','정원을 지켜 줘서 고마워!<br>씨앗을 심고, 다 자라면 거둬 봐.',
-      [['텃밭 가 보기',()=>{hideCard();openFarm(true)}],['나중에',()=>menu('s')]],'<p class="gseed">🎁 첫 선물: 당근 씨앗 3개, 토마토 씨앗 1개</p>','leaf_fairy');
+      [['텃밭 가 보기',()=>{hideCard();openFarm(true)}],['나중에',()=>menu('s')]],'<p class="gseed">🎁 첫 선물: 당근 씨앗 3개, 토마토 씨앗 1개</p>','leaf_fairy_happy');
     /* 짧은 스토리 → 잎요정 (이미 텃밭을 쓰던 저장이면 스토리 생략) */
     if(farm.plots.length)fairy();
     else playStory('ch1_clear',fairy)}}
@@ -1371,15 +1396,15 @@ let sunT;function sunShow(on){const h=$('hsun');if(!h)return;h.classList.toggle(
 function sunCount(a,b){/* 밭 크기는 화면 높이로만 정함(씨앗 칸·말풍선 높이와 무관) → 땅을 눌러도 화면이 안 흔들려요 */
 /* 수확하면 오른쪽 위 햇살 숫자가 톡톡 올라가요 */const el=$('hsun').querySelector('b');if(!el)return;clearInterval(sunT);let v=a;const st=Math.max(1,Math.ceil((b-a)/12));
   el.parentNode.classList.remove('bump');void el.offsetWidth;el.parentNode.classList.add('bump');sunT=setInterval(()=>{v=Math.min(b,v+st);el.textContent=v;if(v>=b){clearInterval(sunT);sunT=0}},45)}
-function fmsg(m){const el=$('fmsg');if(el)el.textContent=m}
+function fmsg(m,face){const el=$('fmsg');if(el)el.textContent=m;const f=face!=null&&$('farm').querySelector('.fch');if(f)f.src=fairySrc(face)}/* face: 가이드 중 잎요정 표정 */
 function drawBag(pick){const B=$('fbag'),ks=Object.keys(CROPS).filter(k=>farm.seeds[k]>0);
   B.innerHTML=`<div class="fbt">${pick?'어떤 씨앗을 심을까요?':'가진 씨앗'}${pick?' <button id="fcancel">취소</button>':''}</div>`+(ks.length?ks.map(k=>`<button class="fseed" data-k="${k}" ${pick?'':'disabled'}>${seedIc(k)}<b>${CROPS[k].name}</b><small>×${farm.seeds[k]} · ${fmtH(CROPS[k].h/farm.speed)}</small></button>`).join(''):'<p class="fnone">씨앗이 없어요. 스테이지를 깨면 받아요</p>');
-  if(pick){$('fcancel').onclick=()=>{farmSel=null;drawBag(false)};B.querySelectorAll('.fseed').forEach(b=>b.onclick=()=>plantCrop(b.dataset.k));fmsg(tut===1?'② 씨앗을 골라 봐. 당근 추천!':'심을 씨앗을 골라요')}}
+  if(pick){$('fcancel').onclick=()=>{farmSel=null;drawBag(false)};B.querySelectorAll('.fseed').forEach(b=>b.onclick=()=>plantCrop(b.dataset.k));tut===1?fmsg('② 씨앗을 골라 봐. 당근 추천!',''):fmsg('심을 씨앗을 골라요')}}
 const fmtH=h=>h>=1?h+'시간':Math.round(h*60)+'분';
 function plantCrop(k){if(!farmSel||!(farm.seeds[k]>0))return;farm.seeds[k]--;
   farm.plots.push({id:Date.now()+''+Math.random(),crop:k,zone:ZONES[0].id,r:farmSel.r,c:farmSel.c,...cellXY(farmSel.r,farmSel.c),at:Date.now(),dur:CROPS[k].h*3600e3/farm.speed});
   if(tut===1){farm.plots[farm.plots.length-1].dur=15e3;tut=2}/* 첫 안내 땐 요정 마법으로 15초 만에 */
-  farmSel=null;saveFarm();drawFarm();drawBag(false);fmsg(tut===2?'③ 잘 심었어! 이번만 마법으로 금방 자라게 해 줄게':`${CROPS[k].name}을(를) 심었어요! ${fmtH(CROPS[k].h/farm.speed)} 뒤에 거둘 수 있어요`)}
+  farmSel=null;saveFarm();drawFarm();drawBag(false);tut===2?fmsg('③ 잘 심었어! 이번만 마법으로 금방 자라게 해 줄게','happy'):fmsg(`${CROPS[k].name}을(를) 심었어요! ${fmtH(CROPS[k].h/farm.speed)} 뒤에 거둘 수 있어요`)}
 function harvest(p){const c=CROPS[p.crop],gold=Math.random()<.05,sun=rint(c.sun)*(gold?2:1),back=rint(c.back);
   sunCount(meta.seeds,meta.seeds+sun);meta.seeds+=sun;saveMeta();farm.seeds[p.crop]=(farm.seeds[p.crop]||0)+back;
   let extra='';if(Math.random()<.1){const it=Object.keys(ITEMS)[Math.floor(Math.random()*3)];meta.items[it]=(meta.items[it]||0)+1;saveMeta();extra=` · ${ITEMS[it].i}${ITEMS[it].name}`}
@@ -1388,7 +1413,7 @@ function harvest(p){const c=CROPS[p.crop],gold=Math.random()<.05,sun=rint(c.sun)
   fmsg(`${gold?'✨황금 ':''}${c.name} 수확! ☀️햇살 +${sun} · ${c.name} 씨앗 +${back}${extra}${firstH?' (처음 거뒀어요!)':''}`);
   const z=$('fzone'),f=document.createElement('div');f.className='fpop';f.textContent=`+${sun} ☀️`;f.style.left=p.x+'%';f.style.top=p.y+'%';z.append(f);setTimeout(()=>f.remove(),1200);
   drawFarm();drawBag(false);{const n=Object.values(farm.harv).reduce((a,b)=>a+(+b||0),0);storyUnlock(st=>st.farmN&&n>=st.farmN)}
-  if(tut===3){tut=0;setTimeout(()=>fmsg('⑤ 햇살·씨앗 얻었다! 이제 진짜 시간으로 자라. 가끔 들러 줘!'),1300)}}
+  if(tut===3){tut=0;setTimeout(()=>fmsg('⑤ 햇살·씨앗 얻었다! 이제 진짜 시간으로 자라. 가끔 들러 줘!','happy'),1300)}}
 /* 화면 높이에 맞춰 배경을 키움(비율 그대로). 그림 아래 끝이 말풍선 아래까지 오게(빈 초록 없앰), 양옆은 최대 10%까지만 잘림. 작은 화면은 그대로 */
 function farmLayout(){const F=$('farm'),L=F&&F.querySelector('.fland'),sy=F&&F.querySelector('.fsay');if(!L||!F.classList.contains('hasbg'))return;
   const W=F.clientWidth,H=Math.max(W*1.5,Math.min(F.clientHeight-128,W*1.5*1.25)),Wf=H/1.5,cut=(Wf-W)/2/Wf*100,m=Math.max(7,cut+1.5);
@@ -1397,7 +1422,7 @@ function farmLayout(){const F=$('farm'),L=F&&F.querySelector('.fland'),sy=F&&F.q
 function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;sunShow(1);
   farmLayout();const Z=ZONES[0],used=placePlots(),b=z.getBoundingClientRect();
   z.style.setProperty('--fs',Math.max(40,Math.min(110,b.width/Z.cols*.9,b.height/Z.rows-27))+'px');/* 한 칸 안에 그림+타이머가 다 들어가는 크기 */
-  z.querySelectorAll('.fcell,.fwait').forEach(e=>e.remove());if(tut===2&&farmReady()){tut=3;fmsg('④ 다 자랐어! 열매를 눌러 거둬 봐')}
+  z.querySelectorAll('.fcell,.fwait').forEach(e=>e.remove());if(tut===2&&farmReady()){tut=3;fmsg('④ 다 자랐어! 열매를 눌러 거둬 봐','surprise')}
   const at={};farm.plots.forEach(p=>{if(p.r!=null)at[p.r+','+p.c]=p});
   for(let r=0;r<Z.rows;r++)for(let c=0;c<Z.cols;c++){const p=at[r+','+c],el=document.createElement('div'),sel=farmSel&&farmSel.r===r&&farmSel.c===c;
     el.style.cssText=`left:${c/Z.cols*100}%;top:${r/Z.rows*100}%;width:${100/Z.cols}%;height:${100/Z.rows}%`;
