@@ -315,6 +315,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .fhead{display:flex;align-items:center;gap:8px;padding:8px 0}
 .fhead b{flex:1;text-align:center;font:21px/1.5 "Dongdong",sans-serif;padding-top:1px}
 .fhead button{background:#fff5dc;border:2px solid #7a4f2a;border-radius:999px;padding:6px 12px;font:15px "Dongdong",sans-serif;color:#5a3a1c;min-height:0}
+.fsun.bump{animation:sbump .5s ease-out}@keyframes sbump{40%{transform:scale(1.25);background:#ffe58a}}
 .fsun{background:#fff5dc;border:2px solid #7a4f2a;border-radius:999px;padding:4px 10px;font:15px "Dongdong",sans-serif}.fsun b{font-size:17px}
 .fzone{position:relative;flex:1;min-height:0;border-radius:22px;border:5px solid #8a5a32;box-shadow:inset 0 0 0 4px #b98a5a,0 6px 14px #0003;background:repeating-linear-gradient(0deg,#8b5e3c 0 14px,#7a5133 14px 28px);overflow:hidden;touch-action:manipulation}
 .fzname{position:absolute;left:10px;top:8px;background:#fff5dcd0;border-radius:10px;padding:2px 8px;font:13px "Dongdong",sans-serif}
@@ -434,7 +435,7 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-m';
+const BUILD='12.11-n';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
@@ -1246,6 +1247,8 @@ function nightShow(){const z=$('fzone');if(!z)return;const lv=nfLv(),d=document.
   if(lv>=3)T.push(setTimeout(()=>{d.insertAdjacentHTML('beforeend','<b class="nq">!</b>');d.classList.add('jump')},2300));
   T.push(setTimeout(bye,lv>=3?3200:2800));
   fmsg(['','밤사이 누가 다녀갔나 봐… 반짝이는 흔적이 있어요','수풀 뒤에 그림자가…? 작물이 조금 더 자랐어요','뿔 달린 그림자가 달빛을 뿌리고 숨었어요!','밤의 친구가 또 왔어요! 작물이 쑥 자랐어요'][lv])}
+let sunT;function sunCount(a,b){/* 수확하면 오른쪽 위 햇살 숫자가 톡톡 올라가요 */const el=$('fsun');if(!el)return;clearInterval(sunT);let v=a;const st=Math.max(1,Math.ceil((b-a)/12));
+  el.parentNode.classList.remove('bump');void el.offsetWidth;el.parentNode.classList.add('bump');sunT=setInterval(()=>{v=Math.min(b,v+st);el.textContent=v;if(v>=b)clearInterval(sunT)},45)}
 function fmsg(m){const el=$('fmsg');if(el)el.textContent=m}
 function drawBag(pick){const B=$('fbag'),ks=Object.keys(CROPS).filter(k=>farm.seeds[k]>0);
   B.innerHTML=`<div class="fbt">${pick?'어떤 씨앗을 심을까요?':'가진 씨앗'}${pick?' <button id="fcancel">취소</button>':''}</div>`+(ks.length?ks.map(k=>`<button class="fseed" data-k="${k}" ${pick?'':'disabled'}>${seedIc(k)}<b>${CROPS[k].name}</b><small>×${farm.seeds[k]} · ${fmtH(CROPS[k].h/farm.speed)}</small></button>`).join(''):'<p class="fnone">씨앗이 없어요. 스테이지를 깨면 받아요</p>');
@@ -1256,7 +1259,7 @@ function plantCrop(k){if(!farmSel||!(farm.seeds[k]>0))return;farm.seeds[k]--;
   if(tut===1){farm.plots[farm.plots.length-1].dur=15e3;tut=2}/* 첫 안내 땐 요정 마법으로 15초 만에 */
   farmSel=null;saveFarm();drawFarm();drawBag(false);fmsg(tut===2?'③ 잘 심었어! 이번만 마법으로 금방 자라게 해 줄게':`${CROPS[k].name}을(를) 심었어요! ${fmtH(CROPS[k].h/farm.speed)} 뒤에 거둘 수 있어요`)}
 function harvest(p){const c=CROPS[p.crop],gold=Math.random()<.05,sun=rint(c.sun)*(gold?2:1),back=rint(c.back);
-  meta.seeds+=sun;saveMeta();farm.seeds[p.crop]=(farm.seeds[p.crop]||0)+back;
+  sunCount(meta.seeds,meta.seeds+sun);meta.seeds+=sun;saveMeta();farm.seeds[p.crop]=(farm.seeds[p.crop]||0)+back;
   let extra='';if(Math.random()<.1){const it=Object.keys(ITEMS)[Math.floor(Math.random()*3)];meta.items[it]=(meta.items[it]||0)+1;saveMeta();extra=` · ${ITEMS[it].i}${ITEMS[it].name}`}
   const firstH=!farm.harv[p.crop];farm.harv[p.crop]=(farm.harv[p.crop]||0)+1;
   farm.plots=farm.plots.filter(q=>q!==p);saveFarm();pkey='';
@@ -1268,7 +1271,7 @@ function farmLayout(){const F=$('farm'),L=F&&F.querySelector('.fland'),sy=F&&F.q
   const W=F.clientWidth,yb=sy.offsetTop,H=Math.max(W*1.5,Math.min(yb+sy.offsetHeight,W*1.5*1.25)),Wf=H/1.5,cut=(Wf-W)/2/Wf*100,m=Math.max(7,cut+1.5);
   L.style.cssText=`width:${Wf}px;height:${H}px;left:${(W-Wf)/2}px;right:auto;background-size:100% 100%`;
   const z=$('fzone');z.style.left=m+'%';z.style.width=(100-2*m)+'%'}
-function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;$('fsun').textContent=meta.seeds;
+function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;if(!sunT||$('fsun').textContent==meta.seeds)$('fsun').textContent=meta.seeds;
   farmLayout();const Z=ZONES[0],used=placePlots(),b=z.getBoundingClientRect();
   z.style.setProperty('--fs',Math.max(40,Math.min(110,b.width/Z.cols*.9,b.height/Z.rows-27))+'px');/* 한 칸 안에 그림+타이머가 다 들어가는 크기 */
   z.querySelectorAll('.fcell,.fwait').forEach(e=>e.remove());if(tut===2&&farmReady()){tut=3;fmsg('④ 다 자랐어! 열매를 눌러 거둬 봐')}
