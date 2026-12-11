@@ -382,7 +382,7 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 .nf .ne i{width:30%;aspect-ratio:1.5;background:#ffe14a;border-radius:50%;box-shadow:0 0 6px #ffe14a,0 0 14px #ffc800;animation:nblink 1.3s .5s 2}
 .nf.l1 .nb{background:radial-gradient(#0b1030d0 35%,#0b103000 70%)}.nf.l1 .nb::before,.nf.l1 .nb::after{display:none}
 .nf.l2{opacity:.6;filter:blur(1.5px)}.nf.l3{opacity:.88}.nf.l3 .nh,.nf.l4 .nh{display:block}.nf.l4{width:36%}
-.nf.hasimg>:not(img){display:none}
+.nf.hasimg>:not(img):not(.nq){display:none}.nf.hasimg.l2{opacity:1;filter:none}/* 크레용 그림이 단계를 보여 주니 흐림 효과는 끔 */
 .nf.jump{animation:njump .35s ease-out 2}.nf.out{animation:nfout .5s ease-in forwards}
 .nf b.nq{position:absolute;right:6%;top:0;font:22px "Dongdong",sans-serif;color:#ffe14a;text-shadow:0 0 4px #000}
 .nsp{position:absolute;pointer-events:none;font-style:normal;font-size:24px;z-index:5;animation:nsp 1.8s ease-out forwards}
@@ -496,7 +496,7 @@ html:has(#forestv:not([hidden])){background:#9fd0ea}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-v';
+const BUILD='12.11-w';
 const HOMEBTN='<img class="hbi" src="art/road_arrow_l.webp" alt="">홈으로';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
