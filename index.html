@@ -169,6 +169,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .seed .pic svg.el{width:15px;height:15px;padding:2px;left:-5px;top:-3px}
 .seed .pic em{font-size:10px;right:-6px}
 .seed .lk{font-size:18px}
+.lki{height:1.15em;width:auto;vertical-align:-.22em;filter:drop-shadow(0 1px 1px #0005)}.seed .lk .lki{height:26px}
 .seed .pr{font-size:12px;padding:1px 5px 1px 2px;gap:2px}.seed .pr .coin{width:11px;height:11px}
 .seed.lock .pr{font-size:9px;padding:1px 3px;letter-spacing:-.5px;white-space:nowrap}
 #sell .c{color:#3a2210}
@@ -206,9 +207,11 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 첫 화면 (art/title.webp) */
 #title{position:fixed;inset:0;z-index:50;overflow:hidden;background:#f3e6c8;transition:opacity .5s}
 #title.out{opacity:0;pointer-events:none}
-#splash{position:fixed;inset:0;z-index:60;overflow:hidden;background:#bfe39a;transition:opacity .5s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#splash{position:fixed;inset:0;z-index:60;overflow:hidden;background:linear-gradient(#a9dfba 50%,#cef051 50%);}
+#splash::before,#splash::after{content:"";position:absolute;left:-10px;right:-10px;height:52%;background:url(art/title_splash.webp) 50% 0/100% 8000% no-repeat;filter:blur(4px);z-index:0}#splash::before{top:-10px}#splash::after{bottom:-10px;background-position:50% 100%}/* 위아래 남는 곳 = 그림 맨 윗줄·아랫줄을 늘려 이음 */
+#splash{transition:opacity .5s;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #splash.out{opacity:0;pointer-events:none}
-#splash .sp{position:absolute;left:50%;top:50%;width:max(100vw,66.67vh);aspect-ratio:2/3;transform:translate(-50%,-50%);background:url(art/title_splash.webp) center/100% 100% no-repeat}
+#splash .sp{position:absolute;z-index:1;left:50%;top:50%;width:min(100vw,66.67vh);aspect-ratio:2/3;transform:translate(-50%,-50%);background:url(art/title_splash.webp) center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(#0000,#000 4%,#000 96%,#0000);mask-image:linear-gradient(#0000,#000 4%,#000 96%,#0000)}/* 그림은 가로 폭에 맞춰 양옆 안 잘림, 남는 위·아래는 그림 가장자리 색(하늘·풀밭) */
 #splash .spglow{position:absolute;left:50%;top:89.6%;width:30%;aspect-ratio:2/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fff8 0,#fff0 70%);opacity:0;pointer-events:none}
 #splash.ready .spglow{animation:spglow 1.4s ease-in-out infinite}
 @keyframes spglow{50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
@@ -288,7 +291,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .hsign .hic{position:relative;width:26%;aspect-ratio:1;flex:none;object-fit:contain}
 .hsign span{position:relative;font:min(5.6vw,30px)/1 "Dongdong",sans-serif;color:#5a2e0e;text-shadow:0 1.5px 0 #fff3c4;white-space:nowrap;letter-spacing:-.5px}
 .hsign.lock{filter:grayscale(.75) brightness(.92) drop-shadow(0 4px 3px #0004)}
-.hsign.lock::after{content:'🔒';position:absolute;right:4%;top:11%;font-size:calc(var(--w)*.13);line-height:1;filter:grayscale(0) drop-shadow(0 1px 1px #0006)}
+.hsign.lock::after{content:'';position:absolute;right:4%;top:9%;width:calc(var(--w)*.13);aspect-ratio:137/160;background:url(art/ui_lock.webp) center/contain no-repeat;filter:drop-shadow(0 1px 1px #0006)}
 .hchars{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 13%);width:min(92vw,44vh,520px);transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 4px 3px #0003)}
 .hbtn{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 4.5%);width:min(16vw,84px);aspect-ratio:200/204;padding:0;min-height:0;background:none;border:0;box-shadow:none;filter:drop-shadow(0 3px 2px #0004)}
 .hbtn img{width:100%;height:100%}.hbtn:active{transform:translateY(3px)}
@@ -346,6 +349,15 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 .gseed{font-size:14px;color:#3d6b2a}
 .tabs .lockt{opacity:.6}
 .fch{width:52px;height:52px;object-fit:contain}
+/* 스테이지 지도 화면: 지도만 꽉 차게 + 홈으로 버튼 */
+#mapv{position:fixed;inset:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:linear-gradient(#98e3f4 50%,#eefa86 50%)}
+#mapv[hidden]{display:none}
+#mapv::before,#mapv::after{content:"";position:fixed;left:max(0px,calc(50% - 260px));right:max(0px,calc(50% - 260px));height:50%;background:url(art/map_ch1.webp) 50% 0/100% 8000% no-repeat;filter:blur(4px);pointer-events:none}#mapv::before{top:0}#mapv::after{bottom:0;background-position:50% 100%}#mapv .wmap{z-index:1}#mapv .homebtn{position:fixed;z-index:6}
+#ov.solid{background:#1b2a1f}
+#mapv .wmap{flex:none;margin:auto 0;border-radius:0}
+.homebtn{position:fixed;z-index:6;left:max(8px,calc(50% - 252px));top:calc(env(safe-area-inset-top) + 8px);min-height:0;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:999px;padding:6px 14px;font:16px "Dongdong",sans-serif;color:#5a3a1c;box-shadow:0 3px 0 #7a4f2a55}
+#card .homebtn{position:sticky;top:-6px;left:auto;float:left;margin:-4px 0 6px}
+.verbtn{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#0001}
 /* 밤의 요정 (임시 표시: 그림 art/night_fairy_1~4.webp 오면 그 그림으로) */
 #farm.night{background:#6f7f3a}#farm.night .fland::before{content:"";position:absolute;inset:0;background:#141c5a;opacity:.38;pointer-events:none}
 .fmoon{position:absolute;right:4%;top:2%;font-style:normal;font-size:calc(var(--fs,72px)*.22);filter:drop-shadow(0 0 4px #ffe680);z-index:2}
@@ -397,7 +409,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 <body>
 <!-- 아이폰 사파리(iOS 26)는 화면 맨 위 상태줄 아래 내용을 뿌옇게 흐리는 효과가 있어요. 맨 위에 단색 고정 띠를 두면 그 색으로 칠하고 흐림을 멈춰요 -->
 <div id="topcap"></div>
-<div id="splash"><div class="sp"><div class="spglow"></div></div><img id="spcrawl" src="art/char_cat_walk.webp" alt=""><div class="spmsg" id="spmsg">불러오는 중…</div></div><div id="title" class="home"><div class="tfg"></div><div class="petals"><i style="left:30%;animation-duration:10.6s,2.7s;animation-delay:-11.0s,0s;--s:0.88"></i><i style="left:74%;animation-duration:7.4s,2.5s;animation-delay:-10.0s,0s;--s:0.76"></i><i style="left:29%;animation-duration:8.2s,3.6s;animation-delay:-6.5s,0s;--s:0.93"></i><i style="left:50%;animation-duration:10.8s,2.7s;animation-delay:-7.6s,0s;--s:1.12"></i><i style="left:66%;animation-duration:9.3s,2.5s;animation-delay:-9.3s,0s;--s:0.70"></i><i style="left:75%;animation-duration:7.3s,3.7s;animation-delay:-9.9s,0s;--s:0.76"></i><i style="left:76%;animation-duration:11.3s,3.8s;animation-delay:-8.6s,0s;--s:1.15"></i><i style="left:50%;animation-duration:11.4s,3.4s;animation-delay:-11.6s,0s;--s:0.68"></i><i style="left:46%;animation-duration:7.6s,2.7s;animation-delay:-2.6s,0s;--s:1.18"></i><i style="left:55%;animation-duration:11.7s,3.8s;animation-delay:-5.1s,0s;--s:1.10"></i><i style="left:73%;animation-duration:9.1s,3.4s;animation-delay:-7.0s,0s;--s:1.14"></i><i style="left:87%;animation-duration:12.5s,2.5s;animation-delay:-3.4s,0s;--s:0.96"></i><i style="left:89%;animation-duration:8.0s,3.8s;animation-delay:-11.6s,0s;--s:1.14"></i><i style="left:72%;animation-duration:7.6s,3.5s;animation-delay:-7.6s,0s;--s:1.19"></i><i style="left:34%;animation-duration:8.7s,2.6s;animation-delay:-10.2s,0s;--s:1.19"></i><i style="left:11%;animation-duration:9.1s,2.6s;animation-delay:-10.8s,0s;--s:0.61"></i></div><img class="hlogo" src="art/home_logo.webp" alt="CRAYON DEFENSE 내 텃밭에서 나가!"><span class="hsun" id="hsun"></span><button class="hsign" id="hsS" style="left:2%;top:31%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sword.webp" alt=""><span>스테이지</span></button><button class="hsign" id="hsF" style="right:2%;top:30%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_carrot.webp" alt=""><span>나의 텃밭</span></button><button class="hsign" id="hsG" style="right:2%;top:44%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sprout.webp" alt=""><span>식물 강화</span></button><img class="hchars" src="art/home_chars.webp" alt=""><button class="hbtn" id="hbSet" style="left:3%"><img src="art/home_btn_set.webp" alt="설정"></button><button class="hbtn" id="hbHelp" style="right:3%"><img src="art/home_btn_help.webp" alt="도움말"></button><button id="startBtn" disabled>불러오는 중…</button><img id="crawl" src="art/char_cat_walk.webp" alt=""></div>
+<!-- 첫 타이틀 화면(#splash, art/title_splash.webp)은 12.11-k에 뺐어요: 켜면 바로 홈 화면 --><div id="title" class="home"><div class="tfg"></div><div class="petals"><i style="left:30%;animation-duration:10.6s,2.7s;animation-delay:-11.0s,0s;--s:0.88"></i><i style="left:74%;animation-duration:7.4s,2.5s;animation-delay:-10.0s,0s;--s:0.76"></i><i style="left:29%;animation-duration:8.2s,3.6s;animation-delay:-6.5s,0s;--s:0.93"></i><i style="left:50%;animation-duration:10.8s,2.7s;animation-delay:-7.6s,0s;--s:1.12"></i><i style="left:66%;animation-duration:9.3s,2.5s;animation-delay:-9.3s,0s;--s:0.70"></i><i style="left:75%;animation-duration:7.3s,3.7s;animation-delay:-9.9s,0s;--s:0.76"></i><i style="left:76%;animation-duration:11.3s,3.8s;animation-delay:-8.6s,0s;--s:1.15"></i><i style="left:50%;animation-duration:11.4s,3.4s;animation-delay:-11.6s,0s;--s:0.68"></i><i style="left:46%;animation-duration:7.6s,2.7s;animation-delay:-2.6s,0s;--s:1.18"></i><i style="left:55%;animation-duration:11.7s,3.8s;animation-delay:-5.1s,0s;--s:1.10"></i><i style="left:73%;animation-duration:9.1s,3.4s;animation-delay:-7.0s,0s;--s:1.14"></i><i style="left:87%;animation-duration:12.5s,2.5s;animation-delay:-3.4s,0s;--s:0.96"></i><i style="left:89%;animation-duration:8.0s,3.8s;animation-delay:-11.6s,0s;--s:1.14"></i><i style="left:72%;animation-duration:7.6s,3.5s;animation-delay:-7.6s,0s;--s:1.19"></i><i style="left:34%;animation-duration:8.7s,2.6s;animation-delay:-10.2s,0s;--s:1.19"></i><i style="left:11%;animation-duration:9.1s,2.6s;animation-delay:-10.8s,0s;--s:0.61"></i></div><img class="hlogo" src="art/home_logo.webp" alt="CRAYON DEFENSE 내 텃밭에서 나가!"><span class="hsun" id="hsun"></span><button class="hsign" id="hsS" style="left:2%;top:31%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sword.webp" alt=""><span>스테이지</span></button><button class="hsign" id="hsF" style="right:2%;top:30%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_carrot.webp" alt=""><span>나의 텃밭</span></button><button class="hsign" id="hsG" style="right:2%;top:44%"><img class="hs" src="art/home_sign.webp" alt=""><img class="hic" src="art/home_ic_sprout.webp" alt=""><span>식물 강화</span></button><img class="hchars" src="art/home_chars.webp" alt=""><button class="hbtn" id="hbSet" style="left:3%"><img src="art/home_btn_set.webp" alt="설정"></button><button class="hbtn" id="hbHelp" style="right:3%"><img src="art/home_btn_help.webp" alt="도움말"></button><button id="startBtn" disabled>불러오는 중…</button><img id="crawl" src="art/char_cat_walk.webp" alt=""></div>
 <div id="app">
   <header>
     <div class="hrow"><div class="pill stg" data-tip="stage"><b id="stg">1 ☀️</b><span id="stars" class="stars">★★★</span></div><div class="pill"><small>생명</small><b id="lives">20</b></div><div class="pill"><span class="coin"></span><b id="gold">150</b></div><div class="pill" data-tip="bugs"><small>🚩</small><b id="wave">0/20</b></div><button id="pause" class="pill round" aria-label="일시정지">❚❚</button></div>
@@ -420,7 +432,8 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-j';
+const BUILD='12.11-k';
+const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
 {
@@ -772,8 +785,8 @@ function end(win){
   const gTxt=gs.length?`<p class="gseed">🌱 텃밭 씨앗: ${gs.map(k=>CROPS[k].name+' '+CROPS[k].em[3]).join(', ')}</p>`:'';
   const seedTxt=nfTxt+misLine+gTxt+rateTxt+intro+bugTxt+`<p class="seeds">${got?`햇살 +${got}${first?' (첫 클리어 보너스 포함)':''}`:''}</p><p>${newRec?'새 기록! ':''}최고 기록 ${bestW}웨이브</p>`;
   if(win)showCard(`${chName(S.stage)} 클리어`,'정원을 지켰어요! 🎉',
-    [...(featNew()?[[`🎉 ${FEATURES[featNew()].name} 열어 보기`,()=>featIntro(featNew())]]:[]),['다음 스테이지',()=>{reset(S.stage+1);hideCard()}],['이 판 계속하기 (5웨이브마다 햇살)',()=>{S.state='play';hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt,'cat_happy');
-  else showCard('정원이 털렸어요',`${chName(S.stage)}, ${S.wave-1}웨이브까지 버텼어요.${S.won?' 보너스 햇살은 5웨이브마다 이미 받았어요.':''}`,[['다시 하기',()=>{reset(S.stage);hideCard()}],['식물 강화 · 스테이지 선택',()=>menu()]],seedTxt,'cactus_sweat');
+    [...(featNew()?[[`🎉 ${FEATURES[featNew()].name} 열어 보기`,()=>featIntro(featNew())]]:[]),['다음 스테이지',()=>{reset(S.stage+1);hideCard()}],['이 판 계속하기 (5웨이브마다 햇살)',()=>{S.state='play';hideCard()}],['스테이지 지도',()=>menu()],['홈으로',()=>showHome()]],seedTxt,'cat_happy');
+  else showCard('정원이 털렸어요',`${chName(S.stage)}, ${S.wave-1}웨이브까지 버텼어요.${S.won?' 보너스 햇살은 5웨이브마다 이미 받았어요.':''}`,[['다시 하기',()=>{reset(S.stage);hideCard()}],['스테이지 지도',()=>menu()],['홈으로',()=>showHome()]],seedTxt,'cactus_sweat');
 }
 
 /* ===== 그리기 (ART에 이미지가 있으면 이미지, 없으면 아래 기본 그림) ===== */
@@ -1009,7 +1022,7 @@ function panel(){
   if(key!==pkey){pkey=key;box.innerHTML='';const ib=$('items');ib.innerHTML='';
     for(const k in ITEMS){const n=meta.items[k]||0,b=btn(itemIc(k)+n,S.item===k?'on':'',()=>{if(S.state!=='play')return;if(k==='water'){useItem('water');return}S.item=S.item===k?null:k;S.arm=null;S.sel=null;pkey='';dirty=true;if(S.item)toast(ITEMS[k].i+' '+ITEMS[k].txt)});b.disabled=!n||k==='water'&&S.boost>S.t;ib.append(b)}
     {
-      for(const k of ORDER){const d=T[k],b=btn(`<span class="pic"><img src="art/${k}_1.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{style:'background:${d.col}'}))">${d.el?elSvg(d.el):''}${open(k)&&star(k)>1?`<em>★${star(k)}</em>`:''}${!open(k)?'<span class="lk">🔒</span>':!allowed(k)?'<span class="lk">🚫</span>':''}</span><span class="pr">${open(k)?`<span class="coin"></span>${d.cost}`:chName(UA[k])+' 클리어'}</span>`,'seed');b.dataset.k=k;if(open(k)&&!allowed(k))b.classList.add('ban');
+      for(const k of ORDER){const d=T[k],b=btn(`<span class="pic"><img src="art/${k}_1.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{style:'background:${d.col}'}))">${d.el?elSvg(d.el):''}${open(k)&&star(k)>1?`<em>★${star(k)}</em>`:''}${!open(k)?`<span class="lk">${LOCK}</span>`:!allowed(k)?'<span class="lk">🚫</span>':''}</span><span class="pr">${open(k)?`<span class="coin"></span>${d.cost}`:chName(UA[k])+' 클리어'}</span>`,'seed');b.dataset.k=k;if(open(k)&&!allowed(k))b.classList.add('ban');
         b.onpointerdown=ev=>{if(S.state!=='play')return;if(!open(k)){toast(`${d.name}은(는) ${chName(UA[k])}을 처음 깨면 열려요`);return}if(!allowed(k)){toast(`이번 판은 ${limTxt(sdef(S.stage).lim)}`);return}ev.preventDefault();drag={type:k,from:null,sx:ev.clientX,sy:ev.clientY,moved:false,c:null};S.sel=null};
         box.append(b)}
     }
@@ -1036,7 +1049,7 @@ function hud(){
 $('go').onclick=startWave;
 $('spd').onclick=()=>{S.speed=S.speed%3+1;$('spd').firstChild.textContent=S.speed+'배속'};
 $('sell').onclick=()=>{const t=S.sel&&towerAt(S.sel.c,S.sel.r);if(!t)return;S.gold+=Math.round(t.spent*.7);S.sold=1;S.towers=S.towers.filter(x=>x!==t);S.sel=null;dirty=true};
-function pauseMenu(){if(S.state!=='play'||!$('ov').hidden)return;showCard('일시정지',`${chName(S.stage)} · 웨이브 ${S.wave}<br>🎯 ${misTxt(sdef(S.stage).mis)}${limTxt(sdef(S.stage).lim)?'<br>⚠️ '+limTxt(sdef(S.stage).lim):''}`,[['계속하기',hideCard],['처음부터 다시',()=>{recordBest(S.won?S.wave-1:0);reset(S.stage);hideCard()}],['나가기 (첫 화면으로)',()=>{recordBest(S.won?S.wave-1:0);menu()}]],'','cactus_sleep')}
+function pauseMenu(){if(S.state!=='play'||!$('ov').hidden)return;showCard('일시정지',`${chName(S.stage)} · 웨이브 ${S.wave}<br>🎯 ${misTxt(sdef(S.stage).mis)}${limTxt(sdef(S.stage).lim)?'<br>⚠️ '+limTxt(sdef(S.stage).lim):''}`,[['계속하기',hideCard],['처음부터 다시',()=>{recordBest(S.won?S.wave-1:0);reset(S.stage);hideCard()}],['나가기 (홈으로)',()=>{recordBest(S.won?S.wave-1:0);showHome()}]],'','cactus_sleep')}
 $('pause').onclick=pauseMenu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.q.length||S.en.length))pauseMenu()});
 
@@ -1046,16 +1059,14 @@ function showCard(h,p,btns,extra,ch){
   btns.forEach(([l,fn],i)=>{const b=btn(l,i?'':'main',fn);if(i)b.style.cssText='width:100%;margin-top:6px';$('card').append(b)});
   $('ov').hidden=false;
 }
-function hideCard(){$('ov').hidden=true;dirty=true;$('app').classList.remove('endc')}
+function hideCard(){$('ov').hidden=true;$('ov').classList.remove('solid');dirty=true;$('app').classList.remove('endc')}
 function menu(tab){
   $('app').classList.remove('endc');
   tab=tab==='g'?'g':'s';S.state='menu';
-  showCard('내 텃밭에서 나가!','',[],`<div class="tabs"><button id="tb-s" class="${tab==='s'?'on':''}">스테이지</button><button id="tb-f" class="${featOpen('farm')?'':'lockt'}">${featOpen('farm')?'':'🔒 '}내 텃밭${featOpen('farm')&&farmReady()?` <i class="fdot">${farmReady()}</i>`:''}</button><button id="tb-g" class="${tab==='g'?'on':''}">식물 강화</button></div><div id="tabbody"></div>`);
-  $('card').querySelector('p').remove();
-  $('tb-s').onclick=()=>menu('s');$('tb-g').onclick=()=>menu('g');$('tb-f').onclick=()=>featOpen('farm')?openFarm():toast(featLockMsg('farm'));
-  {const nf=featNew();if(nf&&!$('title')){featIntro(nf);return}}/* 첫 화면이 떠 있으면 시작하기 뒤에 소개 */
-  const body=$('tabbody');
-  if(tab==='s'){
+  {const nf=featNew();if(nf&&!homeOn()){mapHide();featIntro(nf);return}}/* 홈 화면이 떠 있으면 홈을 닫은 뒤에 소개 */
+  let body;
+  if(tab==='s'){hideCard();S.state='menu';$('say').classList.remove('on');let mv=$('mapv');if(!mv){mv=document.createElement('div');mv.id='mapv';document.body.append(mv)}mv.hidden=false;
+    mv.innerHTML='<button class="homebtn" id="mvHome">🏠 홈으로</button><div id="tabbody" style="display:contents"></div>';$('mvHome').onclick=()=>showHome();body=$('tabbody');
     /* 지도식 스테이지 화면: art/map_bg.webp 를 넣으면 배경이 그 그림으로 바뀜 (없으면 잔디) */
     const n=Math.ceil((cleared+1)/CH)*CH,ma=MAPART&&!mapArtBad,nc=n/CH;let H=n*110+70,P=[];
     if(ma){H=nc*450;for(let i=0;i<n;i++){const c=Math.floor(i/CH),fl=c%2,[ix,iy]=MAPART.nodes[i%CH];P.push([fl?300-ix*300/1024:ix*300/1024,(nc-1-c)*450+iy*450/1536])}}/* 시험: 그림 지도 (챕터마다 한 장, 그림 없는 챕터는 좌우 뒤집어 재사용) */
@@ -1066,28 +1077,30 @@ function menu(tab){
       const nk=unlockAt(st),side=x>150?'l':'r',nb=stageBugs(st);
       const sts=[1,2,3].map(k=>`<i class="${k<=rt?'on':''}">★</i>`).join('');
       if(ma)h+=`<button class="node stump ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${chName(st)}</b><span class="sst">${sts}</span></button>`;/* 그루터기 발판: art/stump.webp */
-      else h+=`<button class="node ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${lock?'🔒':st}</b></button>`;
+      else h+=`<button class="node ${done?'done':cur?'cur':'lock'}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%" ${lock?'disabled':''}><b>${lock?LOCK:st}</b></button>`;
       if(done&&!ma)h+=`<span class="nst" style="left:${x/3}%;top:${y/H*100}%">${[1,2,3].map(k=>`<i class="${k<=rt?'on':''}">★</i>`).join('')}</span>`;/* 발판 위 별 3칸 */
       h+=`<div class="nlab ${side}${ma&&!cur?' hid':''}" data-s="${st}" style="left:${x/3}%;top:${y/H*100}%;max-width:calc(${side==='r'?100-x/3:x/3}% - 48px)"><b>${chName(st)} ${ru.i} ${ru.n}</b>${layTxt(st)?`<span class="pv">${layTxt(st)}</span>`:''}${limTxt(sdef(st).lim)?`<span class="lim">⚠️ ${limTxt(sdef(st).lim)}</span>`:''}<span class="ms">${(meta.mis||{})[st]?'✅':'🎯'} ${misTxt(sdef(st).mis)}</span>${done&&bw>LAST?`<span class="rt">끝없이 최고 ${bw}</span>`:''}${ma?'<span class="go">발판을 한 번 더 누르면 시작!</span>':''}${!done&&(nk||nb.length)?`<span class="pv">${nk?`깨면 <img src="art/${nk}_1.webp" onerror="this.remove()">${T[nk].name}`:''}${nk&&nb.length?'<br>':''}${nb.length?'새 벌레: '+nb.join(', '):''}</span>`:''}</div>`}
-    body.innerHTML=h+'</div>'+`<details class="help"><summary><img class="hch" src="art/char_cat_stand.webp" alt="">게임 방법 <small>(눌러서 자세히)</small></summary><ul><li data-more="식물 카드를 풀밭으로 끌어다 놓으면 그 자리에 심어져요.<br>카드를 톡 누르면 알아서 심어져요.<br>같은 식물 1단계 옆자리를 먼저, 없으면 길 가까운 곳을 골라요. 연타하면 계속 심어져요.">카드를 끌거나 톡! 누르면 심어요</li><li data-more="같은 식물, 같은 단계끼리 겹치면 합체해서 커져요.<br>3단계: 속성 효과 (물 느려짐 · 불 화상 · 바람 밀기 · 번개 튐)<br>4단계: 거대 식물, 노란 게이지가 차면 필살기">같은 식물끼리 겹치면 합체!</li><li data-more="심은 식물을 빈 칸으로 끌면 옮겨져요.<br>다른 식물 위로 끌면 자리를 바꿔요.<br>누르면 팔 수 있어요.">끌면 옮기고, 누르면 팔아요</li><li data-more="스테이지를 깨면 햇살을 얻어요.<br>식물 강화 탭에서 햇살로 별을 올려 미리 키워요.">깨면 햇살! 강화 탭에서 키워요</li><li data-more="처음엔 식물 3종으로 시작해요.<br>스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요.">깰 때마다 새 식물·벌레 등장</li><li data-more="💧 물뿌리개: 누르면 10초 동안 공격 속도 2배<br>🌱 비료: 누르고 식물 선택, 1단계 업<br>🍯 끈끈이: 누르고 길 선택, 벌레 6마리를 2초 붙잡기<br>깰 때마다 하나씩 받고, 강화 탭에서 살 수 있어요.">💧빨리 쏘기 🌱레벨업 🍯붙잡기</li><li data-more="식물마다 속성(물·바람·불·번개)이 있어요.<br>벌레 머리 위 아이콘과 둘레 색이 약점이에요.<br>약점을 맞히면 피해 1.75배. 약점은 스테이지마다 바뀌어요.">약점 색을 맞히면 1.75배!</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;
-    body.querySelectorAll('.node').forEach(b=>b.onclick=()=>{const l=body.querySelector(`.nlab[data-s="${b.dataset.s}"]`);if(ma&&l.classList.contains('hid')){body.querySelectorAll('.wmap.art .nlab').forEach(x=>x.classList.toggle('hid',x!==l));return}reset(+b.dataset.s);hideCard()});/* 그림 지도: 처음 톡=정보, 한 번 더=시작 */
-    body.insertAdjacentHTML('beforeend',`<p class="ver" id="ver">버전 ${BUILD}${localStorage.getItem(DEVBAK)?' · 🔧 개발자 모드':''}</p>`);
-    {let n=0,t;$('ver').onclick=()=>{clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n>=5){n=0;devPanel()}}}/* 버전 글자 5번 톡 */
-    setTimeout(()=>{const c=body.querySelector('.node.cur')||[...body.querySelectorAll('.node.done')].pop();if(c)c.scrollIntoView({block:'center'})},0);
+    body.innerHTML=h+'</div>';
+    mv.querySelectorAll('.node').forEach(b=>b.onclick=()=>{const l=mv.querySelector(`.nlab[data-s="${b.dataset.s}"]`);if(ma&&l.classList.contains('hid')){mv.querySelectorAll('.wmap.art .nlab').forEach(x=>x.classList.toggle('hid',x!==l));return}mapHide();reset(+b.dataset.s);hideCard()});/* 그림 지도: 처음 톡=정보, 한 번 더=시작 */
+    setTimeout(()=>{const c=mv.querySelector('.node.cur')||[...mv.querySelectorAll('.node.done')].pop();if(c)c.scrollIntoView({block:'center'})},0);
     return;
-  }else{
+  }else{mapHide();$('ov').classList.add('solid');showCard('식물 강화','',[],`<button class="homebtn" id="cdHome">🏠 홈으로</button><div id="tabbody"></div>`);$('card').querySelector('p').remove();$('cdHome').onclick=()=>showHome();body=$('tabbody');
     body.innerHTML=`<div class="gtop">${chImg('cat_eat')}<p class="seeds">햇살 ${meta.seeds}</p></div><p style="font-size:13px">햇살로 식물을 미리 키워요 <button class="qm" data-tip="star">?</button></p><div class="plist" id="plist"></div><h3 style="margin:14px 0 6px">1회용 아이템</h3><div class="plist" id="ilist"></div>`;
     for(const k in ITEMS){const it=ITEMS[k],row=document.createElement('div');row.className='prow';row.innerHTML=`${itemIc(k,34)}<span><b>${it.name} <span class="st">×${meta.items[k]||0}</span></b><small>${it.txt}</small></span>`;
       const b=btn(`<span class="n">사기</span><span class="c">햇살 ${it.cost}</span>`,'',()=>{if(meta.seeds<it.cost)return;meta.seeds-=it.cost;meta.items[k]=(meta.items[k]||0)+1;saveMeta();pkey='';menu('g')});b.disabled=meta.seeds<it.cost;row.append(b);$('ilist').append(row)}
     for(const k of ORDER){const d=T[k],n=star(k),cost=starCost(n),row=document.createElement('div');row.className='prow';
       row.innerHTML=`<img class="pic" src="art/icon_${k}.webp" alt="" onerror="this.outerHTML='<i style=&quot;background:${d.col}&quot;></i>'"><span><b>${d.el?elSvg(d.el)+' ':''}${d.name} <span class="st">${stars(n)}</span></b><small>${d.desc}</small></span>`;
-      if(!owned(k)){row.classList.add('lock');row.append(btn(`<span class="n">🔒 잠김</span><span class="c">${chName(UA[k])} 클리어</span>`));row.lastChild.disabled=true;$('plist').append(row);continue}
+      if(!owned(k)){row.classList.add('lock');row.append(btn(`<span class="n">${LOCK} 잠김</span><span class="c">${chName(UA[k])} 클리어</span>`));row.lastChild.disabled=true;$('plist').append(row);continue}
       const b=btn(n>=MAXSTAR?'최대':`<span class="n">강화</span><span class="c">햇살 ${cost}</span>`,'',()=>{if(meta.seeds<cost)return;meta.seeds-=cost;meta.star[k]=n+1;saveMeta();pkey='';menu('g')});
       b.disabled=n>=MAXSTAR||meta.seeds<cost;row.append(b);$('plist').append(row)}
   }
   $('ov').scrollTop=0;
 }
 
+const HELP_HTML=()=>`<details class="help"><summary><img class="hch" src="art/char_cat_stand.webp" alt="">게임 방법 <small>(눌러서 자세히)</small></summary><ul><li data-more="식물 카드를 풀밭으로 끌어다 놓으면 그 자리에 심어져요.<br>카드를 톡 누르면 알아서 심어져요.<br>같은 식물 1단계 옆자리를 먼저, 없으면 길 가까운 곳을 골라요. 연타하면 계속 심어져요.">카드를 끌거나 톡! 누르면 심어요</li><li data-more="같은 식물, 같은 단계끼리 겹치면 합체해서 커져요.<br>3단계: 속성 효과 (물 느려짐 · 불 화상 · 바람 밀기 · 번개 튐)<br>4단계: 거대 식물, 노란 게이지가 차면 필살기">같은 식물끼리 겹치면 합체!</li><li data-more="심은 식물을 빈 칸으로 끌면 옮겨져요.<br>다른 식물 위로 끌면 자리를 바꿔요.<br>누르면 팔 수 있어요.">끌면 옮기고, 누르면 팔아요</li><li data-more="스테이지를 깨면 햇살을 얻어요.<br>식물 강화 탭에서 햇살로 별을 올려 미리 키워요.">깨면 햇살! 강화 탭에서 키워요</li><li data-more="처음엔 식물 3종으로 시작해요.<br>스테이지를 처음 깰 때마다 새 식물이 하나씩 열리고, 새 벌레도 나와요.">깰 때마다 새 식물·벌레 등장</li><li data-more="💧 물뿌리개: 누르면 10초 동안 공격 속도 2배<br>🌱 비료: 누르고 식물 선택, 1단계 업<br>🍯 끈끈이: 누르고 길 선택, 벌레 6마리를 2초 붙잡기<br>깰 때마다 하나씩 받고, 강화 탭에서 살 수 있어요.">💧빨리 쏘기 🌱레벨업 🍯붙잡기</li><li data-more="식물마다 속성(물·바람·불·번개)이 있어요.<br>벌레 머리 위 아이콘과 둘레 색이 약점이에요.<br>약점을 맞히면 피해 1.75배. 약점은 스테이지마다 바뀌어요.">약점 색을 맞히면 1.75배!</li></ul><div class="wk">${Object.keys(E).filter(bugOn).map(k=>`<span>${elSvg(weakOf(k))} ${E[k].name}${AB[k]?` <small>(${AB[k]})</small>`:''}</span>`).join('')}</div></details>`;/* 게임 방법(홈 화면 ? 버튼) */
+const mapHide=()=>{const mv=$('mapv');if(mv)mv.hidden=true};
+const homeOn=()=>{const t=$('title');return t&&t.style.display!=='none'};
+let showHome=()=>{};/* 홈 화면 다시 보이기 (아래 홈 화면 코드에서 채움) */
 
 /* ===================== 스토리 장면 =====================
    대사 표: 챕터마다 한 줄씩 추가하면 돼요. who = 캐릭터 그림 이름(art/char_<who>.webp, 없으면 .svg 임시)
@@ -1194,7 +1207,7 @@ function farmGift(stage,first){/* 스테이지를 깨면 텃밭 씨앗 1개(첫 
   saveFarm();return out}
 let farmT,farmSel=null;
 let tut=0;/* 텃밭 첫 안내 단계: 1 심기 → 2 자라는 중 → 3 거두기 → 0 끝 */
-function openFarm(first){if(first)tut=1;
+function openFarm(first){if(first)tut=1;mapHide();
   if(!$('farm')){const d=document.createElement('div');d.id='farm';document.body.append(d)}
   const F=$('farm');F.hidden=false;
   F.innerHTML=`<div class="fhead"><button id="fback">← 돌아가기</button><b>나의 텃밭</b><span class="fsun">☀️ <b id="fsun">${meta.seeds}</b></span></div>
@@ -1203,7 +1216,7 @@ function openFarm(first){if(first)tut=1;
   <div class="fbag" id="fbag"></div>
   ${farm.speed>1?'<p class="fdev">⏩ 테스트용 빠르게 켜짐 (개발자 모드)</p>':''}`;
   {const im=new Image();im.onload=()=>{F.classList.add('hasbg');drawFarm()};im.src='art/garden_bg.webp'}/* 배경 그림 있으면 흙 땅 안에 심는 칸 */
-  $('fback').onclick=()=>{F.hidden=true;clearInterval(farmT);menu('s')};
+  $('fback').onclick=()=>{F.hidden=true;clearInterval(farmT);showHome()};
   drawFarm();drawBag(false);clearInterval(farmT);farmT=setInterval(drawFarm,1000);
   if(tut===1)fmsg('① 여기가 텃밭이야! 빈 흙을 눌러 봐');else fmsg(farm.plots.length?farmReady()?'다 자랐어요! 눌러서 거둬요':'쑥쑥 자라는 중! 꺼 둬도 자라요':'빈 땅을 눌러 씨앗을 심어요');
   F.classList.toggle('night',isNight());if(nightVisit()){drawFarm();setTimeout(nightShow,700)}
@@ -1279,18 +1292,20 @@ reset(cleared+1);fit();menu();
 {/* 그림을 다 불러오면 시작 버튼이 켜져요 (최대 6초). 그동안 애벌레가 기어가요 */
   const ready=()=>{const b=$('startBtn');if(!b||!b.disabled)return;b.disabled=false;b.innerHTML='이어하기'+PLAY;$('crawl').classList.add('done');const sp=$('splash');if(sp){sp.classList.add('ready');}};
   /* 첫 메인(타이틀) 화면: 준비되면 아무 곳이나 눌러 홈 화면으로 */
-  $('splash').onclick=()=>{const sp=$('splash');if(!sp.classList.contains('ready'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),550)};
   let n=0;const tick=setInterval(()=>{if(++n>60||imgLeft<=0){clearInterval(tick);ready()}},100);
   const last=meta.last||0;meta.last=Date.now();saveMeta();
   /* 홈 화면: 표지판 3개(스테이지·나의 텃밭·식물 강화) + 이어하기 + 설정·도움말 */
-  const closeHome=after=>{$('title').classList.add('out');setTimeout(()=>{$('title').remove();if(featNew())menu();else if(after)after()},600)};
+  const closeHome=after=>{const t=$('title');t.classList.add('out');setTimeout(()=>{t.style.display='none';t.classList.remove('out');mapHide();if(featNew())menu();else if(after)after()},600)};
+  showHome=()=>{hideCard();mapHide();const F=$('farm');if(F&&!F.hidden){F.hidden=true;clearInterval(farmT)}S.state='menu';$('say').classList.remove('on');
+    $('hsun').innerHTML=`☀️ <b>${meta.seeds||0}</b>`;$('hsF').classList.toggle('lock',!featOpen('farm'));$('title').style.display=''};/* 게임·지도·텃밭·강화 어디서든 홈으로 */
   $('hsun').innerHTML=`☀️ <b>${meta.seeds||0}</b>`;
   if(!featOpen('farm'))$('hsF').classList.add('lock');
   $('hsS').onclick=()=>closeHome(()=>menu('s'));
   $('hsG').onclick=()=>closeHome(()=>menu('g'));
-  $('hsF').onclick=()=>featOpen('farm')?closeHome(()=>openFarm()):tip('🔒 '+featLockMsg('farm'));
-  $('hbSet').onclick=()=>tip(`<b>설정</b><br>버전 ${BUILD}<em>지도 맨 아래 버전 글자를 5번 누르면 개발자 모드</em>`);
-  $('hbHelp').onclick=()=>{const u=document.querySelector('.help ul');tip(`<b>게임 방법</b><div class="wk">${u?[...u.children].map(li=>'· '+li.textContent).join('<br>'):''}</div>`)};
+  $('hsF').onclick=()=>featOpen('farm')?closeHome(()=>openFarm()):tip(LOCK+' '+featLockMsg('farm'));
+  $('hbSet').onclick=()=>{tip(`<b>설정</b><br><span class="verbtn" id="ver">버전 ${BUILD}${localStorage.getItem(DEVBAK)?' · 🔧 개발자 모드':''}</span>`);
+    let n=0,t;$('ver').onclick=e=>{e.stopPropagation();clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n>=5){$('tip').remove();S.hold=0;closeHome(()=>devPanel())}}};/* 버전 글자 5번 톡 = 개발자 모드 */
+  $('hbHelp').onclick=()=>{const u=new DOMParser().parseFromString(HELP_HTML(),'text/html').querySelector('ul');tip(`<b>게임 방법</b><div class="wk">${u?[...u.children].map(li=>'· '+li.textContent).join('<br>'):''}</div>`)};
   $('startBtn').onclick=()=>{const first=!cleared&&!storySeen('ch1_start');closeHome(first?null:()=>{reset(cleared+1);hideCard()});/* 이어하기: 다음 판 바로 시작 */
     if(first)setTimeout(()=>playStory('ch1_start',()=>{reset(1);hideCard()}),350);
     if(last&&Date.now()-last>3*864e5)setTimeout(()=>say('cat_sleep','오랜만이에요! 정원이 기다리고 있었어요',3500),700)}}
