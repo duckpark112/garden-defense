@@ -449,6 +449,9 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 .fdbar b{position:absolute;left:80%;right:4%;top:50%;transform:translateY(-50%);text-align:center;font:min(4.4vw,20px)/1 "Dongdong",sans-serif;font-weight:400;color:#5a2e0e}
 .fdslots{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;justify-content:center;gap:2%;z-index:2}
 .fdit{position:relative;flex:0 0 30%;min-height:0;padding:0;background:none;display:block}.fdit img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0005)}
+.fdit b.sm{font-size:min(2.7vw,12px)}
+.fdit.fl b{left:12%;right:10%;bottom:14.5%}
+.fdbar.fl i{left:16%;top:23%;height:50%;max-width:66%}.fdbar.fl b{left:83%;right:3%}
 .fdit b{position:absolute;left:10%;right:10%;bottom:5%;height:16%;display:flex;align-items:center;justify-content:center;text-align:center;font:min(3.2vw,14px)/1.05 "Dongdong",sans-serif;font-weight:400;letter-spacing:-.04em;color:#5a2e0e;word-break:keep-all}
 html:has(#forestv:not([hidden])){background:#9fd0ea}
 
@@ -728,7 +731,7 @@ let wakeL=null;function wakeSet(){const on=meta.wake!==0&&document.visibilitySta
 document.addEventListener('visibilitychange',wakeSet);addEventListener('pointerdown',wakeSet,{passive:true});
 /* ===== 우리의 숲 (12.11-s, 화면 틀만): 홈 표지판 → 세계지도(아래→위 숲 4곳, 시작의 숲만 열림) → 시작의 숲(그림 준비 중)
    회복 %·특별 아이템은 아직 미정 → meta.forest={pct:{start:0}} 자리만. 숲 추가는 FORESTS 표에 한 줄 */
-const FORESTS=[{id:'start',name:'시작의 숲',x:50,y:84,items:['비옥한 비료','마르지 않는 샘물','따뜻한 햇살']},{id:'flower',name:'꽃의 숲',x:28,y:63,cl:[34,62,78,0],items:['생명의 꽃씨','영롱한 이슬','꽃잎을 부르는 바람']},{id:'fruit',name:'열매의 숲',x:62,y:43,cl:[60,42,76,1]},{id:'myst',name:'신비의 숲',x:40,y:19,cl:[46,18,84,0]}];/* items 없는 숲(열매·신비)=아이템 미정 */
+const FORESTS=[{id:'start',name:'시작의 숲',x:50,y:84,items:['비옥한 비료','마르지 않는 샘물','따뜻한 햇살']},{id:'flower',name:'꽃의 숲',x:28,y:63,cl:[34,62,78,0],ui:'flower',items:['생명의 꽃씨','영롱한 이슬','꽃잎을 부르는 바람']},{id:'fruit',name:'열매의 숲',x:62,y:43,cl:[60,42,76,1]},{id:'myst',name:'신비의 숲',x:40,y:19,cl:[46,18,84,0]}];/* items 없는 숲(열매·신비)=아이템 미정 */
 /* 저장(garden-meta 안): meta.forest.pct[숲id]=회복률 0~100, meta.forest.found[숲id]=[0/1,0/1,0/1] 아이템 발견. 둘은 따로 움직임 */
 const FSTEP=[0,25,50,75,100],forestStep=pc=>FSTEP.filter(n=>pc>=n).pop();/* 배경 = art/forest_<숲id>_<단계>.webp */
 const forestFound=(id,n)=>!!(((meta.forest||{}).found||{})[id]||[])[n];
@@ -747,13 +750,14 @@ function forestOpen(){const v=forestView();
 function forestDetail(i){const v=forestView(),f=FORESTS[i],pc=forestPct(f.id),stp=forestStep(pc);
   storyUnlock(st=>st.forest&&st.forest[0]===f.id&&pc>=st.forest[1]||st.item&&st.item[0]===f.id&&forestFound(f.id,st.item[1]));
   /* 아이템 칸: 못 찾음=물음표 상자(fd_card_q), 찾음=art/fd_card_<숲id>_<n>.webp (그림 없으면 물음표 상자 그대로) */
-  const its=(f.items||['???','???','???']).map((nm,n)=>{const g=f.items&&forestFound(f.id,n);
-    return `<button class="fdit${g?' got':''}" data-n="${n}"><img src="art/${g?`fd_card_${f.id}_${n}`:'fd_card_q'}.webp" alt="${nm}" onerror="this.onerror=null;this.src='art/fd_card_q.webp'"><b>${nm}</b></button>`}).join('');
+  /* 숲마다 다른 UI 조각(ui:'flower' → fd_title_flower·fd_bar_flower, 꽃 카드는 이름 띠 위치가 달라 .fl) */
+  const ui=f.ui?'_'+f.ui:'',its=(f.items||['???','???','???']).map((nm,n)=>{const g=f.items&&forestFound(f.id,n);
+    return `<button class="fdit${g?' got':''}${g&&f.ui?' fl':''}" data-n="${n}"><img src="art/${g?`fd_card_${f.id}_${n}`:'fd_card_q'}.webp" alt="${nm}" onerror="this.onerror=null;this.src='art/fd_card_q.webp';this.parentNode.classList.remove('fl')"><b${nm.length>8?' class="sm"':''}>${nm}</b></button>`}).join('');
   v.innerHTML=`<div class="fdet"><img class="fdbg" src="art/forest_${f.id}_${stp}.webp" alt="" onerror="this.remove();document.querySelector('.fdph').hidden=false">
     <p class="fdph" hidden>${f.name} ${stp}% 그림 자리<br><small>그림을 받으면 이 자리에 들어가요</small></p>
     <div class="fdtop"><button class="fdback2" id="fdBack"><img src="art/fd_back.webp" alt="숲 지도로"></button>
-    <div class="fdhead"><img src="art/fd_title.webp" alt=""><b>${f.name}</b></div>
-    <div class="fdbar" aria-label="숲 회복 진행률 ${pc}%"><img src="art/fd_bar.webp" alt=""><i style="width:${pc*.584}%"></i><b>${pc}%</b></div></div>
+    <div class="fdhead"><img src="art/fd_title${ui}.webp" alt=""><b>${f.name}</b></div>
+    <div class="fdbar${f.ui?' fl':''}" aria-label="숲 회복 진행률 ${pc}%"><img src="art/fd_bar${ui}.webp" alt=""><i style="width:${pc*(f.ui?.66:.584)}%"></i><b>${pc}%</b></div></div>
     <div class="fdslots">${its}</div></div>`;
   $('fdBack').onclick=()=>forestOpen();
   v.querySelectorAll('.fdit').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;tip(f.items&&forestFound(f.id,n)?`<b>${f.items[n]}</b><br>${f.name}에서 찾은 특별한 물건이에요`:'아직 찾지 못했어요<br>스테이지를 하다 보면 찾을 수 있어요')})}
