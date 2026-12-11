@@ -352,6 +352,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 스테이지 지도 화면: 지도만 꽉 차게 + 홈으로 버튼 */
 #mapv{position:fixed;inset:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;max-width:520px;margin:0 auto;background:linear-gradient(#98e3f4 50%,#eefa86 50%)}
 #mapv[hidden]{display:none}
+#title.fin{animation:hfin .3s ease-out}@keyframes hfin{from{opacity:0}}
 #mapv::before,#mapv::after{content:"";position:fixed;left:max(0px,calc(50% - 260px));right:max(0px,calc(50% - 260px));height:50%;background:url(art/map_ch1.webp) 50% 0/100% 8000% no-repeat;filter:blur(4px);pointer-events:none}#mapv::before{top:0}#mapv::after{bottom:0;background-position:50% 100%}#mapv .wmap{z-index:1}#mapv .homebtn{position:fixed;z-index:6}
 #ov.solid{background:#1b2a1f}
 #mapv .wmap{flex:none;margin:auto 0;border-radius:0}
@@ -432,7 +433,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-k';
+const BUILD='12.11-l';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
@@ -1216,7 +1217,7 @@ function openFarm(first){if(first)tut=1;mapHide();
   <div class="fbag" id="fbag"></div>
   ${farm.speed>1?'<p class="fdev">⏩ 테스트용 빠르게 켜짐 (개발자 모드)</p>':''}`;
   {const im=new Image();im.onload=()=>{F.classList.add('hasbg');drawFarm()};im.src='art/garden_bg.webp'}/* 배경 그림 있으면 흙 땅 안에 심는 칸 */
-  $('fback').onclick=()=>{F.hidden=true;clearInterval(farmT);showHome()};
+  $('fback').onclick=()=>showHome();/* 홈이 덮은 뒤 텃밭을 닫음 */
   drawFarm();drawBag(false);clearInterval(farmT);farmT=setInterval(drawFarm,1000);
   if(tut===1)fmsg('① 여기가 텃밭이야! 빈 흙을 눌러 봐');else fmsg(farm.plots.length?farmReady()?'다 자랐어요! 눌러서 거둬요':'쑥쑥 자라는 중! 꺼 둬도 자라요':'빈 땅을 눌러 씨앗을 심어요');
   F.classList.toggle('night',isNight());if(nightVisit()){drawFarm();setTimeout(nightShow,700)}
@@ -1295,9 +1296,11 @@ reset(cleared+1);fit();menu();
   let n=0;const tick=setInterval(()=>{if(++n>60||imgLeft<=0){clearInterval(tick);ready()}},100);
   const last=meta.last||0;meta.last=Date.now();saveMeta();
   /* 홈 화면: 표지판 3개(스테이지·나의 텃밭·식물 강화) + 이어하기 + 설정·도움말 */
-  const closeHome=after=>{const t=$('title');t.classList.add('out');setTimeout(()=>{t.style.display='none';t.classList.remove('out');mapHide();if(featNew())menu();else if(after)after()},600)};
-  showHome=()=>{hideCard();mapHide();const F=$('farm');if(F&&!F.hidden){F.hidden=true;clearInterval(farmT)}S.state='menu';$('say').classList.remove('on');
-    $('hsun').innerHTML=`☀️ <b>${meta.seeds||0}</b>`;$('hsF').classList.toggle('lock',!featOpen('farm'));$('title').style.display=''};/* 게임·지도·텃밭·강화 어디서든 홈으로 */
+  let homeT;const closeHome=after=>{clearTimeout(homeT);const t=$('title');mapHide();if(featNew())menu();else if(after)after();/* 갈 화면을 홈 뒤에 먼저 띄우고 홈만 흐려지게 → 전투 화면이 안 비침 */
+    t.classList.remove('fin');t.classList.add('out');setTimeout(()=>{t.style.display='none';t.classList.remove('out')},500)};
+  showHome=()=>{S.state='menu';$('say').classList.remove('on');const t=$('title');
+    $('hsun').innerHTML=`☀️ <b>${meta.seeds||0}</b>`;$('hsF').classList.toggle('lock',!featOpen('farm'));t.classList.remove('out');t.classList.add('fin');t.style.display='';
+    clearTimeout(homeT);homeT=setTimeout(()=>{hideCard();mapHide();const F=$('farm');if(F&&!F.hidden){F.hidden=true;clearInterval(farmT)}},300)};/* 홈이 먼저 서서히 덮은 뒤 뒤 화면 정리 *//* 게임·지도·텃밭·강화 어디서든 홈으로 */
   $('hsun').innerHTML=`☀️ <b>${meta.seeds||0}</b>`;
   if(!featOpen('farm'))$('hsF').classList.add('lock');
   $('hsS').onclick=()=>closeHome(()=>menu('s'));
