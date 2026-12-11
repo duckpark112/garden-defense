@@ -301,7 +301,7 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 #title.home #crawl{bottom:calc(env(safe-area-inset-bottom) + 4% + 70px)}
 #stage:has(#ov:not([hidden])) #irow{visibility:hidden}
 /* 나의 텃밭 */
-#farm{position:fixed;inset:0;bottom:auto;height:100vh;height:100lvh;z-index:40;display:flex;flex-direction:column;background:linear-gradient(#cfe8a8,#9fcf78);padding:calc(env(safe-area-inset-top) + 4px) 8px env(safe-area-inset-bottom);max-width:520px;margin:0 auto;color:#4a2f16}
+#farm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:linear-gradient(#cfe8a8,#9fcf78);padding:calc(env(safe-area-inset-top) + 4px) 8px env(safe-area-inset-bottom);max-width:520px;margin:0 auto;color:#4a2f16}
 #farm[hidden]{display:none}
 #farm.hasbg{background:#afc42f;overflow:hidden}
 #farm .fland{display:contents}
@@ -338,10 +338,10 @@ canvas{box-shadow:0 0 0 3px #7a4f2a,0 0 0 6px #fff5dc,0 6px 16px #0005}
 @keyframes fpop{to{transform:translate(-50%,-260%);opacity:0}}
 .fsay{display:flex;align-items:flex-end;gap:4px;margin:6px 0 2px;min-height:52px}.fsay img{width:52px;height:52px;object-fit:contain}
 .fsay span{background:#fff8e6;border:2px solid #7a4f2a;border-radius:12px 12px 12px 4px;padding:5px 10px;font:14px/1.35 "Dongdong",sans-serif;margin-bottom:10px}
-.fbag{margin-bottom:8px;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:14px;padding:6px;display:flex;gap:5px;overflow-x:auto;flex-wrap:wrap;align-items:stretch}
+.fbag{flex:none;margin-bottom:8px;background:#fff5dc;border:2.5px solid #7a4f2a;border-radius:14px;padding:6px;display:flex;gap:5px;overflow-x:auto;flex-wrap:wrap;align-items:stretch}
 .fbt{width:100%;font:14px "Dongdong",sans-serif;display:flex;justify-content:space-between;align-items:center}
 .fbt button{min-height:0;padding:2px 10px;font-size:13px;background:#e8dcc0;color:#5a3a1c;border-radius:999px}
-.fseed{flex:1 0 70px;max-width:110px;min-height:0;flex-direction:column;gap:0;padding:4px 2px;background:#fdebc4;border:2px solid #7a4f2a;border-radius:12px;color:#5a3a1c}
+.fseed{flex:1 0 62px;max-width:96px;min-height:0;flex-direction:column;gap:0;padding:4px 2px;background:#fdebc4;border:2px solid #7a4f2a;border-radius:12px;color:#5a3a1c}
 .fseed:disabled{opacity:1}.fseed .fe{font-size:26px}.fseed .sic{width:44px;height:44px;object-fit:contain;margin:-2px 0}.prow .pic{width:38px;height:38px;object-fit:contain;flex:none}.iic{object-fit:contain;vertical-align:middle;flex:none}.fseed b{font:14px "Dongdong",sans-serif}.fseed small{font-size:11px;color:#8a6a48}
 .fnone{margin:4px;font-size:13px}
 .fdev{font-size:11px;color:#3d5a2a;margin:4px 2px 6px;display:flex;gap:4px;align-items:center}
@@ -413,6 +413,16 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 .sbox.r b{float:right}
 .sbox p{clear:both;margin:0;font:17px/1.5 "Dongdong",sans-serif;color:#3a2414}
 .sbox i{position:absolute;right:14px;bottom:6px;font-style:normal;font-size:12px;color:#b08a5a;animation:cbob 1s infinite}
+
+/* ===== 전투 화면 꽉 채우기(12.11-q): 판이 화면 끝까지, 위아래 남는 곳은 판 끝을 뒤집어 흐리게 깐 띠, 정보줄·카드는 위에 떠 있게 ===== */
+#app.bleed{padding-left:0;padding-right:0;background-repeat:no-repeat}
+#app.bleed canvas{box-shadow:0 3px 8px #0004;border-radius:0}
+#app.bleed #stage{padding-top:0;align-items:flex-start}
+#app.bleed header{padding:4px 6px 2px}
+#app.bleed .pill{background:#fff5dcee}
+#app.bleed #panel{background:none;border:0;box-shadow:none;margin:4px 0 2px;padding:0 6px}
+#app.bleed #ctrl{padding:0 6px}
+#app.bleed .seed{box-shadow:0 3px 0 #7a4f2a77,0 4px 10px #0003}
 </style>
 </head>
 <body>
@@ -441,7 +451,7 @@ html:has(#farm:not([hidden])){background:#afc42f}html:has(#mapv:not([hidden])){b
 /* 시험 지도 그림: 되돌리려면 MAPART=null */
 const MAPART={art:'map_ch1',nodes:[[357,1328],[426,1144],[297,1007],[182,867],[476,809],[638,693],[558,544],[298,533],[338,392],[614,368]]};let mapArtBad=0;
 const PLAY='<svg class="play" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 6.5 Q9.5 6 9.8 8 L10.5 32 Q10.8 34.2 12.8 33 L33 21.6 Q34.8 20.3 33 19 L12.6 6.9 Z" fill="#ef7f2f" stroke="#6b3a12" stroke-width="3" stroke-linejoin="round" filter="url(#crx)"/><path d="M14 12 L15 27" stroke="#ffc36a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><defs><filter id="crx"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs></svg>';
-const BUILD='12.11-p';
+const BUILD='12.11-q';
 const LOCK='<img class="lki" src="art/ui_lock.webp" alt="잠김">';/* 잠김 자물쇠 그림(막힘 시트의 자물쇠 덩굴에서 따냄) */
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('reloadTo')!==m[1]){sessionStorage.setItem('reloadTo',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
@@ -646,7 +656,7 @@ const pat=(k,tiles)=>PAT[k]||(PAT[k]=(()=>{const p=cx.createPattern(IMG[k],'repe
 
 function reset(stage){sunShow(0);
   sayQ=[];$('say')?.classList?.remove('on','stop');S={stage,hold:0,gold:150,lives:20,wave:0,towers:[],en:[],shots:[],fx:[],q:[],spawnT:0,speed:1,paused:false,sel:null,arm:null,item:null,glues:[],boost:0,state:'play',won:false,t:0,nextBonus:LAST+ENDLESS_STEP,startBest:(meta.best||{})[stage]||0};
-  const D=sdef(stage);loadMap(stageLayout(stage),stageBg(stage),D.lay==='ch'?{routes:chRoutes(stage),allow:CHMAP[1].allow}:D.lay==='fit'?STAGE_FIT[1]:null);S.rr=0;S.gold+=80*(D.lay==='ch'?new Set(D.r.map(n=>n[0])).size:ROUTES.filter(r=>!r.burrow).length)-80;
+  const D=sdef(stage);loadMap(stageLayout(stage),stageBg(stage),D.lay==='ch'?{routes:chRoutes(stage),allow:CHMAP[1].allow}:D.lay==='fit'?STAGE_FIT[1]:null);S.rr=0;if(cv.width)fit();S.gold+=80*(D.lay==='ch'?new Set(D.r.map(n=>n[0])).size:ROUTES.filter(r=>!r.burrow).length)-80;
   S.peakT=0;S.sold=0;S.usedItem=0;S.madeGiant=0;S.rocks=[];const L=D.lim||{};if(L.half)S.gold=Math.round(S.gold/2);
   if(L.rock){let sd=stage*131;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,c=[];for(let r=1;r<ROWS-1;r++)for(let q=1;q<COLS-1;q++)if(canPlace(q,r)&&[...onPath].some(k=>{const[x,y]=k.split(',').map(Number);return Math.abs(x-q)+Math.abs(y-r)===1}))c.push([q,r]);
     for(let i=0;i<L.rock&&c.length;i++){const[q,r]=c.splice(Math.floor(rnd()*c.length),1)[0];S.rocks.push([q,r]);blocked.add(q+','+r);ZONE.add(q+','+r)}}dirty=true;pkey='';drag=null;
@@ -656,9 +666,14 @@ function reset(stage){sunShow(0);
 }
 
 function fit(){
-  const st=$('stage');tile=Math.floor(Math.min((st.clientWidth-12)/COLS,(st.clientHeight-12)/ROWS));
+  const st=$('stage'),A=$('app'),sa=S&&S.stage&&stageArt(),bl=!!sa;A.classList.toggle('bleed',bl);
+  tile=bl?Math.floor(Math.min(st.clientWidth/COLS,st.clientHeight/ROWS)):Math.floor(Math.min((st.clientWidth-12)/COLS,(st.clientHeight-12)/ROWS));
   dpr=window.devicePixelRatio||1;cv.width=tile*COLS*dpr;cv.height=tile*ROWS*dpr;
   cv.style.width=tile*COLS+'px';cv.style.height=tile*ROWS+'px';
+  if(bl){const a=A.getBoundingClientRect(),c=cv.getBoundingClientRect(),n=sa.src.split('/').pop().replace(/\.\w+$/,''),ct=c.top-a.top,bh=a.width*330/1024;
+    /* 위아래 띠 = art/<판그림>_top/_bot.webp (판 위·아래 끝 330px를 거울처럼 뒤집고 흐리게) → 정원이 이어지는 느낌 */
+    A.style.backgroundImage=`url(art/${n}_top.webp),url(art/${n}_bot.webp)`;A.style.backgroundSize=`100% ${bh}px,100% ${bh}px`;
+    A.style.backgroundPosition=`0 ${ct-bh+1}px,0 ${ct+ROWS*tile-1}px`;A.style.backgroundColor='#7fae4e'}else{A.style.backgroundImage='';A.style.backgroundColor=''}
   const ir=$('irow');if(ir){const ox=(st.clientWidth-tile*COLS)/2,gap=st.clientHeight-tile*ROWS-6;ir.style.left=ox+6+'px';ir.style.right=ox+6+'px';ir.style.bottom=(gap>=46?gap-46:gap+8)+'px'}
 }
 const stageRO=new ResizeObserver(fit);stageRO.observe($('stage'));
@@ -1259,7 +1274,8 @@ function nightShow(){const z=$('fzone');if(!z)return;const lv=nfLv(),d=document.
   T.push(setTimeout(bye,lv>=3?3200:2800));
   fmsg(['','밤사이 누가 다녀갔나 봐… 반짝이는 흔적이 있어요','수풀 뒤에 그림자가…? 작물이 조금 더 자랐어요','뿔 달린 그림자가 달빛을 뿌리고 숨었어요!','밤의 친구가 또 왔어요! 작물이 쑥 자랐어요'][lv])}
 let sunT;function sunShow(on){const h=$('hsun');if(!h)return;h.classList.toggle('on',!!on);if(on&&!sunT)h.innerHTML=`☀️ <b>${meta.seeds||0}</b>`}
-function sunCount(a,b){/* 수확하면 오른쪽 위 햇살 숫자가 톡톡 올라가요 */const el=$('hsun').querySelector('b');if(!el)return;clearInterval(sunT);let v=a;const st=Math.max(1,Math.ceil((b-a)/12));
+function sunCount(a,b){/* 밭 크기는 화면 높이로만 정함(씨앗 칸·말풍선 높이와 무관) → 땅을 눌러도 화면이 안 흔들려요 */
+/* 수확하면 오른쪽 위 햇살 숫자가 톡톡 올라가요 */const el=$('hsun').querySelector('b');if(!el)return;clearInterval(sunT);let v=a;const st=Math.max(1,Math.ceil((b-a)/12));
   el.parentNode.classList.remove('bump');void el.offsetWidth;el.parentNode.classList.add('bump');sunT=setInterval(()=>{v=Math.min(b,v+st);el.textContent=v;if(v>=b){clearInterval(sunT);sunT=0}},45)}
 function fmsg(m){const el=$('fmsg');if(el)el.textContent=m}
 function drawBag(pick){const B=$('fbag'),ks=Object.keys(CROPS).filter(k=>farm.seeds[k]>0);
@@ -1280,7 +1296,7 @@ function harvest(p){const c=CROPS[p.crop],gold=Math.random()<.05,sun=rint(c.sun)
   drawFarm();drawBag(false);if(tut===3){tut=0;setTimeout(()=>fmsg('⑤ 햇살·씨앗 얻었다! 이제 진짜 시간으로 자라. 가끔 들러 줘!'),1300)}}
 /* 화면 높이에 맞춰 배경을 키움(비율 그대로). 그림 아래 끝이 말풍선 아래까지 오게(빈 초록 없앰), 양옆은 최대 10%까지만 잘림. 작은 화면은 그대로 */
 function farmLayout(){const F=$('farm'),L=F&&F.querySelector('.fland'),sy=F&&F.querySelector('.fsay');if(!L||!F.classList.contains('hasbg'))return;
-  const W=F.clientWidth,yb=sy.offsetTop,H=Math.max(W*1.5,Math.min(yb+sy.offsetHeight,W*1.5*1.25)),Wf=H/1.5,cut=(Wf-W)/2/Wf*100,m=Math.max(7,cut+1.5);
+  const W=F.clientWidth,H=Math.max(W*1.5,Math.min(F.clientHeight-128,W*1.5*1.25)),Wf=H/1.5,cut=(Wf-W)/2/Wf*100,m=Math.max(7,cut+1.5);
   L.style.cssText=`width:${Wf}px;height:${H}px;left:${(W-Wf)/2}px;right:auto;background-size:100% 100%`;
   const z=$('fzone');z.style.left=m+'%';z.style.width=(100-2*m)+'%'}
 function drawFarm(){const z=$('fzone');if(!z||$('farm').hidden)return;sunShow(1);
